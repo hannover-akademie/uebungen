@@ -1,0 +1,6 @@
+# Hannover Sprachakademie
+User-agent: *
+Allow: /
+Disallow: /uebungen/data/k/
+
+Sitemap: https://hannover-akademie.github.io/uebungen/sitemap.xml
