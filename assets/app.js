@@ -50,14 +50,18 @@
     var old = load();
     if (old && old.name) { state = old; state.hinweise = state.hinweise || {}; state.plays = state.plays || {}; state.korr = state.korr || {}; }
     if (state.submitted && state.result) { renderExercises(); showResult(state.result, true); return; }
+    if (!meinCode()) { renderStart(); return; }                         // Anmeldung mit persönlichem Code nötig
     if (state.submitted) { renderExercises(); abgeben(); return; }   // Abgabe wurde unterbrochen → erneut senden
-    if (state.name) { renderExercises(); return; }
+    if (state.name && state.sid) { renderExercises(); return; }
     renderStart();
   }
 
-  function kursCode() { try { return localStorage.getItem('ha_kurscode') || ''; } catch (e) { return ''; } }
+  // persönlicher Code (vom Lehrer) – bleibt auf diesem Gerät gespeichert, bis man sich abmeldet
+  function meinCode() { try { return localStorage.getItem('ha_code') || ''; } catch (e) { return ''; } }
+  function meinName() { try { return localStorage.getItem('ha_name') || ''; } catch (e) { return ''; } }
+  function abmelden() { try { localStorage.removeItem('ha_code'); localStorage.removeItem('ha_name'); } catch (e) {} }
 
-  function renderStart(meldung, mitCode) {
+  function renderStart(meldung) {
     app.innerHTML = '';
     var c = el('section', 'card start');
     c.appendChild(el('p', 'sub', U.kurs));
@@ -65,34 +69,44 @@
     c.appendChild(el('p', 'ar', U.titelAr ? U.titelAr + ' — ' + totalItems() + ' سؤال' : ''));
     if (U.hinweis) c.appendChild(el('p', 'lesetext', U.hinweis));
     if (U.hinweisAr) c.appendChild(el('p', 'ar', U.hinweisAr));
-    c.appendChild(el('p', null, 'Bitte schreiben Sie Ihren vollen Namen:'));
-    c.appendChild(el('p', 'ar', 'اكتب اسمك الكامل ليتعرّف المحاضر على إجاباتك:'));
-    var inp = el('input'); inp.type = 'text'; inp.placeholder = 'Vorname Nachname'; inp.autocomplete = 'name'; inp.maxLength = 80; inp.value = state.name || '';
-    c.appendChild(inp);
-    var code = null;
-    if (mitCode) {
-      c.appendChild(el('p', null, 'Kurscode (von Ihrer Lehrkraft):'));
-      c.appendChild(el('p', 'ar', 'رمز الدورة (يعطيك إياه المحاضر):'));
-      code = el('input'); code.type = 'text'; code.autocomplete = 'off'; code.maxLength = 40; code.value = kursCode(); c.appendChild(code);
+    if (U.kapitel === 'final' || /final/i.test(U.id || '')) c.appendChild(el('p', 'err', 'Finaltest: nur EIN Versuch. · الامتحان النهائي: محاولة واحدة فقط.'));
+    var code = meinCode(), inp = null;
+    if (code && meinName()) {
+      c.appendChild(el('p', null, 'Angemeldet als: ' + meinName()));
+      c.appendChild(el('p', 'ar', 'أنت مسجَّل باسم: ' + meinName()));
+      var aus = el('button', 'small-btn', 'Nicht Sie? Abmelden · لست أنت؟ تسجيل الخروج');
+      aus.onclick = function () { abmelden(); renderStart(); };
+      c.appendChild(aus);
+    } else {
+      c.appendChild(el('p', null, 'Ihr persönlicher Code (von Ihrer Lehrkraft):'));
+      c.appendChild(el('p', 'ar', 'اكتب رمزك الشخصي الذي أعطاك إياه المحاضر (مثال: K7MQ-2QXA):'));
+      inp = el('input'); inp.type = 'text'; inp.placeholder = 'XXXX-XXXX'; inp.autocomplete = 'off'; inp.maxLength = 12; inp.spellcheck = false;
+      inp.style.textTransform = 'uppercase'; c.appendChild(inp);
     }
     var err = el('p', 'err', meldung || ''); c.appendChild(err);
     var row = el('div', 'row'); var b = el('button', 'btn gold', 'Los geht\'s!'); row.appendChild(b); c.appendChild(row);
     function go() {
-      var n = inp.value.replace(/\s+/g, ' ').trim();
-      if (n.length < 3 || n.indexOf(' ') < 0) { err.textContent = 'Bitte Vor- und Nachnamen schreiben. · اكتب الاسم الأول واسم العائلة.'; return; }
-      if (code) { try { localStorage.setItem('ha_kurscode', code.value.trim()); } catch (e) {} }
+      if (inp) {
+        var cc = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (cc.length !== 8) { err.textContent = 'Der Code hat 8 Zeichen. · الرمز مكوَّن من 8 خانات.'; return; }
+        code = cc;
+      }
       b.disabled = true; err.textContent = 'Einen Moment … · لحظة من فضلك…';
-      starten(n).then(function (j) {
+      starten(code).then(function (j) {
         b.disabled = false;
-        if (j.ok) { state = neu(); state.name = n; state.sid = j.sid; save(); renderExercises(); return; }
-        if (j.fehler === 'KURSCODE') { renderStart(code ? HA.fehlerText(j) : '', true); return; }
+        if (j.ok) {
+          try { localStorage.setItem('ha_code', code); localStorage.setItem('ha_name', j.name); } catch (e) {}
+          if (state.name !== j.name) state = neu();      // anderer Schüler → leere Übung; sonst Antworten behalten
+          state.name = j.name; state.sid = j.sid; state.submitted = false; state.result = null; save(); renderExercises(); return;
+        }
+        if (j.fehler === 'CODE' || j.fehler === 'GESPERRT') { abmelden(); renderStart(HA.fehlerText(j)); return; }
         err.textContent = HA.fehlerText(j);
       });
     }
-    b.onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
-    app.appendChild(c); inp.focus();
+    b.onclick = go; if (inp) { inp.onkeydown = function (e) { if (e.key === 'Enter') go(); }; }
+    app.appendChild(c); if (inp) inp.focus();
   }
-  function starten(name) { return HA.api('start', { pruefung: U.id, v: U.v, name: name, geraet: HA.geraet(), code: kursCode() }, 30000); }
+  function starten(code) { return HA.api('start', { pruefung: U.id, v: U.v, code: code || meinCode() }, 30000); }
 
   // ---------- Übungen ----------
   var renderers = {};
@@ -303,7 +317,7 @@
   function abgeben() {
     document.querySelectorAll('.teil input, .teil select, .teil textarea').forEach(function (x) { x.disabled = true; });
     warteKarte('Ihre Antworten werden ausgewertet … · جارٍ تقييم إجاباتك…', false);
-    var p = state.sid ? Promise.resolve({ ok: true, sid: state.sid }) : starten(state.name);
+    var p = state.sid ? Promise.resolve({ ok: true, sid: state.sid }) : starten();
     p.then(function (j) {
       if (!j.ok) return j;
       state.sid = j.sid; save();
@@ -311,6 +325,10 @@
       Object.keys(state.answers).forEach(function (k) { if (k.indexOf('#') < 0) antw[k] = state.answers[k]; });
       return HA.api('abgabe', { sid: state.sid, antworten: antw, hinweise: state.hinweise, ohneTon: !!state.ohneTon }, 60000);
     }).then(function (j) {
+      if (j && (j.fehler === 'SITZUNG' || j.fehler === 'CODE' || j.fehler === 'GESPERRT')) {   // neu anmelden; die Antworten bleiben erhalten
+        state.sid = ''; state.submitted = false; save(); if (j.fehler !== 'SITZUNG') abmelden(); renderStart(HA.fehlerText(j)); return;
+      }
+      if (j && (j.fehler === 'FINAL' || j.fehler === 'NIVEAU')) { warteKarte(HA.fehlerText(j), false); var sp = document.querySelector('.spinner'); if (sp) sp.remove(); return; }
       if (!j || !j.ok) { warteKarte('Noch nicht gesendet. ' + HA.fehlerText(j), true); return; }
       state.result = j.ergebnis; save();
       renderExercises(); showResult(state.result, false);
@@ -369,14 +387,21 @@
     c.appendChild(el('div', 'pct', res.prozent + ' % – ' + msg));
     c.appendChild(el('p', 'ar', res.loesungen ? 'الإجابات الخاطئة مميّزة باللون الأحمر، وبجانب كل منها الحل الصحيح. راجعها جيدًا.' : 'الإجابات الخاطئة مميّزة باللون الأحمر. في الامتحان النهائي لا تُعرض الحلول، ويمكنك مراجعتها مع المحاضر.'));
     c.appendChild(el('div', 'send ok', '✓ An die Lehrkraft gesendet' + (res.versuch > 1 ? ' (Versuch ' + res.versuch + ')' : '') + '. · أُرسلت إلى المحاضر.'));
+    if (res.uebung) c.appendChild(el('p', 'ar', 'هذه محاولة تدريب: الدرجة المحتسبة هي درجة محاولتك الأولى فقط.'));
     var row = el('div', 'row');
-    var again = el('button', 'btn ghost', 'Noch einmal üben'); again.onclick = function () {
-      if (!confirm('Neuer Versuch: Auch dieser Versuch wird an die Lehrkraft gesendet (als Wiederholung).\nمحاولة جديدة: تُرسَل هذه المحاولة أيضًا إلى المحاضر على أنها إعادة.')) return;
-      var n = state.name; state = neu(); state.name = n; save();
-      starten(n).then(function (j) { if (j.ok) { state.sid = j.sid; save(); } renderExercises(); window.scrollTo(0, 0); });
-    };
+    if (res.loesungen) {   // Finaltest: kein zweiter Versuch
+      var again = el('button', 'btn ghost', 'Noch einmal üben'); again.onclick = function () {
+        if (!confirm('Neuer Versuch nur zum Üben: Es zählt nur Ihr erster Versuch.\nمحاولة جديدة للتدريب فقط: تُحتسب محاولتك الأولى فقط.')) return;
+        var n = state.name; state = neu(); state.name = n; save();
+        starten().then(function (j) {
+          if (j.ok) { state.sid = j.sid; save(); renderExercises(); window.scrollTo(0, 0); }
+          else { abmelden(); renderStart(HA.fehlerText(j)); }
+        });
+      };
+      row.appendChild(again);
+    }
     var home = el('a', 'btn', 'Zur Startseite'); home.href = 'index.html';
-    row.appendChild(again); row.appendChild(home); c.appendChild(row);
+    row.appendChild(home); c.appendChild(row);
     var oldR = document.getElementById('result'); if (oldR) oldR.remove();
     app.insertBefore(c, app.children[1] || null);
     Object.keys(state.korr || {}).forEach(function (id) { zeigeKorrektur(id, state.korr[id]); });

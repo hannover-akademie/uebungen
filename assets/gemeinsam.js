@@ -185,7 +185,11 @@
   HA.fehlerText = function (j) {
     var f = j && j.fehler;
     if (f === 'NETZ') return 'Keine Verbindung zum Server. Bitte prüfen Sie das Internet und versuchen Sie es erneut. · تعذّر الاتصال بالخادم. تحقّق من الإنترنت ثم أعد المحاولة.';
-    if (f === 'KURSCODE') return 'Der Kurscode ist falsch. · رمز الدورة غير صحيح.';
+    if (f === 'CODE') return 'Dieser Code ist nicht bekannt. Bitte prüfen Sie ihn oder fragen Sie Ihre Lehrkraft. · هذا الرمز غير معروف. تحقّق منه أو اسأل المحاضر.';
+    if (f === 'GESPERRT') return 'Dieser Code ist gesperrt. Bitte fragen Sie Ihre Lehrkraft. · هذا الرمز موقوف. تواصل مع المحاضر.';
+    if (f === 'NIVEAU') return 'Dieser Kurs ist für Ihren Code nicht freigeschaltet. · هذا المستوى غير مفعَّل لرمزك. تواصل مع المحاضر.';
+    if (f === 'FINAL') return 'Sie haben diesen Finaltest schon gemacht. Nur ein Versuch ist erlaubt. · لقد أدّيت هذا الامتحان النهائي من قبل، والمسموح محاولة واحدة فقط. تواصل مع المحاضر إذا احتجت إلى إعادته.';
+    if (f === 'SERVER') return 'Serverfehler. Bitte versuchen Sie es später erneut. · خطأ في الخادم، أعد المحاولة لاحقًا.';
     if (f === 'LIMIT') return 'Zu viele Anfragen. Bitte warten Sie einen Moment. · طلبات كثيرة جدًّا. انتظر قليلًا ثم أعد المحاولة.';
     if (f === 'SITZUNG') return 'Die Sitzung ist ungültig. Bitte laden Sie die Seite neu. · الجلسة غير صالحة. أعد تحميل الصفحة.';
     if (f === 'ALT') return 'Bitte laden Sie die Seite neu (neue Version). · أعد تحميل الصفحة، فهناك نسخة جديدة.';
