@@ -184,9 +184,21 @@
         .forEach(function (t) { ol.appendChild(el('li', null, t)); });
       wie.appendChild(ol); app.appendChild(wie);
 
+      // Kurswahl: Reiter A1 / A2 … ganz oben, damit kein Kurs unter einem anderen „verschwindet“
+      var sektionen = {}, reiter = {};
+      var wahl = add(el('section', 'card ws-kurswahl'), el('h2', null, 'Niveau wählen · اختر المستوى'));
+      var reihe = el('div', 'ws-kurs-reiter'); wahl.appendChild(reihe); app.appendChild(wahl);
+      function zeigeKurs(id) {
+        Object.keys(sektionen).forEach(function (k) { sektionen[k].hidden = k !== id; reiter[k].classList.toggle('aktiv', k === id); reiter[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); });
+        try { history.replaceState(null, '', 'wortschatz.html?kurs=' + id); } catch (e) {}
+      }
       kurse.forEach(function (id) {
         var K = kursInfo(id); if (!K) return;
-        var sec = add(el('section', 'card'), el('h2', null, K.name));
+        var b = el('button', 'ws-kurs-btn'); b.type = 'button';
+        add(b, el('b', null, id.toUpperCase()), el('small', null, K.name + ' · ' + WSCFG[id].length + ' ' + (WSCFG[id].length === 1 ? 'Kapitel' : 'Kapitel')));
+        b.addEventListener('click', function () { zeigeKurs(id); });
+        reihe.appendChild(b); reiter[id] = b;
+        var sec = add(el('section', 'card'), el('h2', null, K.name)); sektionen[id] = sec;
         var grid = el('div', 'ws-kap-grid');
         K.kapitel.forEach(function (c) {
           var D = window.WS_DATA && window.WS_DATA[id + '-' + c.nr], a = el(D ? 'a' : 'div', 'ws-kap' + (D ? '' : ' soon'));
@@ -199,6 +211,8 @@
         });
         sec.appendChild(grid); app.appendChild(sec);
       });
+      var ids = Object.keys(sektionen);
+      if (ids.length) zeigeKurs(KURS && sektionen[KURS] ? KURS : ids[0]);
     });
   }
 

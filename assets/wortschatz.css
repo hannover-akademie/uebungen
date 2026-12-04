@@ -422,3 +422,12 @@ a.ws-kap:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(18,53,
 .pr-gs-item { margin: 0 0 8px 20px; }
 @media (max-width: 700px) { .gs-blase { max-width: 94%; } .sk-stich { font-size: 28px; } .pr-gs-item { margin-left: 0; } }
 @media print { .gs-btns, .gs-mikro { display: none; } }
+
+/* Kurswahl (Reiter A1 / A2) */
+.ws-kurs-reiter { display: flex; flex-wrap: wrap; gap: 12px; }
+.ws-kurs-btn { flex: 1 1 180px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 16px; border: 2px solid #d0d7e2; border-radius: 14px; background: #fff; cursor: pointer; font: inherit; color: inherit; transition: border-color .15s, background .15s, transform .15s; }
+.ws-kurs-btn b { font-size: 1.6rem; line-height: 1; }
+.ws-kurs-btn small { color: #5b6575; }
+.ws-kurs-btn:hover { transform: translateY(-2px); border-color: #e3a008; }
+.ws-kurs-btn.aktiv { border-color: #e3a008; background: #fff6dc; box-shadow: 0 2px 8px rgba(227,160,8,.25); }
+@media print { .ws-kurswahl { display: none; } }
