@@ -272,9 +272,16 @@
     }
     var empf = I.faellig > 0 ? 'wiederholen' : 'karten';
     abschnitt('1 · Nachschlagen · اقرأ أولًا', [], 'liste');
-    abschnitt('2 · Lernen · تعلَّم', empf === 'wiederholen' ? ['karten'] : [], empf);
-    abschnitt('3 · Üben · تدرَّب', ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'dialog', 'paare']);
-    abschnitt('4 · Prüfen · اختبِر نفسك', ['test'], 'pruefung');
+    if (M.gespraeche.anzahl || M.fragen.anzahl) {      // Kurse mit Sprech-Schwerpunkt (ab A2)
+      abschnitt('2 · Sprechen · تكلَّم', ['fragen', 'dialog'].filter(function (k) { return M[k].anzahl; }), M.gespraeche.anzahl ? 'gespraeche' : null);
+      abschnitt('3 · Lernen · تعلَّم', empf === 'wiederholen' ? ['karten'] : [], empf);
+      abschnitt('4 · Üben · تدرَّب', ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'paare']);
+      abschnitt('5 · Prüfen · اختبِر نفسك', ['test'], 'pruefung');
+    } else {
+      abschnitt('2 · Lernen · تعلَّم', empf === 'wiederholen' ? ['karten'] : [], empf);
+      abschnitt('3 · Üben · تدرَّب', ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'dialog', 'paare']);
+      abschnitt('4 · Prüfen · اختبِر نفسك', ['test'], 'pruefung');
+    }
     var q = el('p', 'ws-quelle', 'Quelle: Netzwerk neu ' + D.kurs.toUpperCase() + ', Kapitel ' + D.k + ' – ' + (D.quelle || '') + '. Übersetzungen und Beispielsätze: Hannover Sprachakademie.');
     app.appendChild(q);
   }
@@ -315,6 +322,8 @@
       luecke: { ic: '🧩', de: 'Lückensätze', ar: 'أكمل الجملة بالكلمة الناقصة', anzahl: lue.length, start: los('Lückensätze', function () { return sitzWoerter(lue, 10, D).map(function (w) { return aufgLuecke(w); }); }) },
       konj: { ic: '🔧', de: 'Verben konjugieren', ar: 'صرّف الأفعال مع الضمائر', anzahl: vb.length, start: los('Verben konjugieren', function () { return shuffle(vb).slice(0, 10).map(function (x) { return aufgKonj(x.w, x.p); }); }) },
       satzbau: { ic: '🧱', de: 'Sätze bauen', ar: 'رتّب الكلمات لتكوين جملة صحيحة', anzahl: saetze.length, start: los('Sätze bauen', function () { return shuffle(saetze).slice(0, 8).map(function (x) { return { typ: 'ordnen', satz: x }; }); }) },
+      gespraeche: { ic: '🎭', de: 'Rollenspiele: ganze Gespräche hören, mitspielen, frei sprechen', ar: 'محادثات كاملة من الحياة اليومية: استمع، ثم العب دورك، ثم تكلّم بنفسك وبدّل الدور', anzahl: (D.gespraeche || []).length, start: function () { gespraecheSeite(D); } },
+      fragen: { ic: '🗣️', de: 'Sprechkarten: Fragen stellen und antworten', ar: 'بطاقات المحادثة: كوّن سؤالًا من كلمة، ثم أجب عن نفسك (مثل امتحان المحادثة)', anzahl: (D.fragen || []).length, start: function () { sprechkarten(D); } },
       dialog: { ic: '💬', de: 'Dialoge: Was passt?', ar: 'اختر الرد المناسب في المحادثة', anzahl: dlg.length, start: los('Dialoge', function () { return shuffle(dlg).slice(0, 10).map(function (x) { return aufgDialog(D, x); }); }) },
       paare: { ic: '⚡', de: 'Wortpaare', ar: 'لعبة: صِل كل كلمة بمعناها بسرعة', anzahl: P.length >= 5 ? P.length : 0, start: los('Wortpaare', function () { return [0, 1, 2].map(function () { return { typ: 'paare', ws: paarWoerter(P, D) }; }); }) },
       test: { ic: '⏱️', de: 'Schnelltest (20 Fragen)', ar: 'اختبار سريع من 20 سؤالًا مختلطًا', anzahl: D.w.length, start: los('Kapiteltest', function () { return testItems(D); }, { test: true }) }
@@ -688,11 +697,13 @@
     var inhalt = el('nav', 'wb-inhalt');
     D.gruppen.forEach(function (g, gi) { var a = el('a', null, g.de); a.href = '#wb-g' + gi; inhalt.appendChild(a); });
     if (D.dialog && D.dialog.length) { var ar0 = el('a', 'rm', '💬 Redemittel'); ar0.href = '#wb-rm'; inhalt.appendChild(ar0); }
+    if ((D.gespraeche || []).length) { var ag = el('a', 'rm', '🎭 Gespräche'); ag.href = '#wb-gs'; inhalt.appendChild(ag); }
+    if ((D.fragen || []).length) { var ak = el('a', 'rm', '🗣️ Sprechkarten'); ak.href = '#wb-sk'; inhalt.appendChild(ak); }
     app.appendChild(inhalt);
     var liste = el('div'); app.appendChild(liste);
     var ende = el('section', 'card wb-ende');
     add(ende, el('h2', null, 'Fertig gelesen? · هل انتهيت من القراءة؟'), arEl('p', null, 'الخطوة التالية: احفظ الكلمات بالبطاقات التعليمية، ثم تدرّب، ثم أدِّ امتحان الدرس.'),
-      add(el('div', 'ws-ende-btns'), btn('btn', '🃏 Karteikarten', function () { stopFolge(); modi(D, D.w).karten.start(); }), btn('btn ws-btn2', '🎓 Kapitelprüfung', function () { stopFolge(); pruefung(D); }), btn('btn ws-btn2', '← Kapitel', function () { stopFolge(); kapitelSeite(D); })));
+      add(el('div', 'ws-ende-btns'), (D.gespraeche || []).length ? btn('btn', '🎭 Rollenspiele', function () { stopFolge(); gespraecheSeite(D); }) : null, btn('btn', '🃏 Karteikarten', function () { stopFolge(); modi(D, D.w).karten.start(); }), btn('btn ws-btn2', '🎓 Kapitelprüfung', function () { stopFolge(); pruefung(D); }), btn('btn ws-btn2', '← Kapitel', function () { stopFolge(); kapitelSeite(D); })));
     app.appendChild(ende);
     suche.oninput = zeichnen;
 
@@ -770,10 +781,206 @@
         kopf.appendChild(spielKnopf(folge));
         liste.appendChild(rm);
       }
+      if ((D.gespraeche || []).length && !q) {
+        var gsS = el('section', 'card wb-gruppe wb-gs'); gsS.id = 'wb-gs';
+        var gKopf = add(el('div', 'wb-gkopf'), add(el('div'), el('h2', null, '🎭 Gespräche'), arEl('div', 'wb-gar', 'محادثات كاملة: اقرأها واستمع إليها، ثم العبها في «Rollenspiele»')), el('span', 'wb-anz', D.gespraeche.length + ' Gespräche'));
+        gsS.appendChild(gKopf);
+        var gFolge = [];
+        D.gespraeche.forEach(function (g) {
+          var block = add(el('div', 'wb-rm-block'), add(el('div', 'wb-rm-titel'), el('strong', null, g.titel), arEl('span', null, g.titelAr)), add(el('p', 'gs-sit'), el('strong', null, 'Situation: '), document.createTextNode(g.sit)), arEl('p', 'gs-sit-ar', g.sitAr));
+          var chat = el('div', 'wb-chat');
+          g.zeilen.forEach(function (z) {
+            var b = add(el('div', 'wb-blase gs-blase ' + (z.p === 'b' ? 'antwort' : 'frage')), el('div', 'gs-wer', z.p === 'a' ? g.a || 'A' : g.b || 'B'),
+              add(el('div', 'wb-bl-de'), audioKnopf(z.de, 'mini'), verdecken(el('span', null, z.de), verdeckt.de)), verdecken(arEl('div', 'wb-bl-ar', z.ar), verdeckt.ar));
+            chat.appendChild(b); gFolge.push({ text: z.de, el: b, pause: 450 });
+          });
+          gFolge[gFolge.length - 1].pause = 1400;
+          block.appendChild(chat); gsS.appendChild(block);
+        });
+        gKopf.appendChild(spielKnopf(gFolge));
+        liste.appendChild(gsS);
+      }
+      if ((D.fragen || []).length && !q) {
+        var skS = el('section', 'card wb-gruppe wb-sk'); skS.id = 'wb-sk';
+        var sKopf = add(el('div', 'wb-gkopf'), add(el('div'), el('h2', null, '🗣️ Sprechkarten: Fragen und Antworten'), arEl('div', 'wb-gar', 'كلمة البطاقة ← السؤال ← نموذج إجابة')), el('span', 'wb-anz', D.fragen.length + ' Karten'));
+        skS.appendChild(sKopf);
+        var sFolge = [], sGrid = el('div', 'wb-sk-grid');
+        D.fragen.forEach(function (f) {
+          var k = add(el('article', 'wb-sk-karte'), el('div', 'sk-stich klein', f.stich));
+          var fq = add(el('div', 'wb-sk-q'), add(el('div', 'wb-bl-de'), audioKnopf(f.q, 'mini'), verdecken(el('strong', null, f.q), verdeckt.de)), verdecken(arEl('div', 'wb-bl-ar', f.qa), verdeckt.ar));
+          var fa = add(el('div', 'wb-sk-a'), add(el('div', 'wb-bl-de'), audioKnopf(f.a, 'mini'), verdecken(el('span', null, f.a), verdeckt.de)), verdecken(arEl('div', 'wb-bl-ar', f.aa), verdeckt.ar));
+          add(k, fq, fa); sGrid.appendChild(k);
+          sFolge.push({ text: f.q, el: k, pause: 400 }, { text: f.a, el: k, pause: 1000 });
+        });
+        sKopf.appendChild(spielKnopf(sFolge));
+        skS.appendChild(sGrid); liste.appendChild(skS);
+      }
       if (!liste.firstChild) liste.appendChild(add(el('section', 'card'), el('p', null, 'Nichts gefunden. · لا توجد نتائج.')));
     }
     zeichnen();
     window.addEventListener('pagehide', stopFolge);
+  }
+
+  // =====================================================================
+  //  Sprechen: Rollenspiele (ganze Gespräche) und Sprechkarten (Fragen & Antworten)
+  //  Daten: D.gespraeche[{titel,titelAr,sit,sitAr,a,b,zeilen[{p:'a'|'b',de,ar,d:[falsch,falsch]}]}]
+  //         D.fragen[{stich,q,qa,a,aa}]
+  // =====================================================================
+  function sagen(t) {           // ohne cancel: Sätze laufen nacheinander
+    if (!synth || !t) return;
+    try { var u = new SpeechSynthesisUtterance(sprechText(t)); u.lang = stimme ? stimme.lang : 'de-DE'; if (stimme) u.voice = stimme; u.rate = 0.9; synth.speak(u); } catch (e) {}
+  }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function aehnlich(gesagt, ziel) {   // Anteil der Zielwörter, die gesagt wurden
+    function w(s) { return fold(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean); }
+    var set = {}; w(gesagt).forEach(function (x) { set[x] = 1; });
+    var Z = w(ziel); return Z.length ? Math.round(Z.filter(function (x) { return set[x]; }).length / Z.length * 100) : 0;
+  }
+  function mikroKnopf(ziel, ausgabe) {
+    if (!SR) return null;
+    var b = btn('btn ws-btn2 gs-mikro', '🎤 Sprechen · تكلّم', function () {
+      try {
+        var r = new SR(); r.lang = 'de-DE'; r.interimResults = false; r.maxAlternatives = 1;
+        b.disabled = true; b.textContent = '🎙 Ich höre zu … · أستمع إليك …'; ausgabe.textContent = ''; ausgabe.className = 'gs-erkannt';
+        r.onresult = function (e) { var t = e.results[0][0].transcript, p = aehnlich(t, ziel); ausgabe.className = 'gs-erkannt ' + (p >= 80 ? 'ok' : p >= 50 ? 'fast' : 'falsch'); ausgabe.textContent = 'Sie: „' + t + '“ · ' + p + ' %'; };
+        r.onerror = function () { ausgabe.className = 'gs-erkannt'; ausgabe.textContent = 'Mikrofon nicht verfügbar. · الميكروفون غير متاح. قل الجملة بصوت عالٍ ثم اضغط «أظهر».'; };
+        r.onend = function () { b.disabled = false; b.textContent = '🎤 Nochmal sprechen · تكلّم مرة أخرى'; };
+        r.start();
+      } catch (e) { b.disabled = false; }
+    });
+    b.title = 'Spracherkennung (Chrome/Edge) · التعرّف على الكلام'; return b;
+  }
+  function zurueckLink(D, hero) {
+    var cr = el('div', 'crumb'), zur = el('a', null, '← Kapitel ' + D.k); zur.href = 'wortschatz.html?kurs=' + D.kurs + '&k=' + D.k;
+    zur.onclick = function (e) { e.preventDefault(); stopFolge(); kapitelSeite(D); };
+    cr.appendChild(zur); hero.appendChild(cr);
+  }
+
+  function gespraecheSeite(D) {
+    leeren(app); nachOben(); document.onkeydown = null; stopFolge(); obenStats();
+    var hero = el('section', 'ws-hero'); zurueckLink(D, hero);
+    add(hero, el('h1', null, '🎭 Rollenspiele · Kapitel ' + D.k + ': ' + D.titel),
+      arEl('p', null, 'محادثات كاملة من مواقف الحياة اليومية. ١) استمع إلى المحادثة. ٢) العب دورك واختر الرد الصحيح. ٣) تكلّم بنفسك بدون اختيارات، ثم بدّل الدور.'));
+    app.appendChild(hero);
+    S.gs = S.gs || {};
+    D.gespraeche.forEach(function (g, gi) {
+      var best = S.gs[dKey(D) + '|' + gi];
+      var c = add(el('section', 'card gs-karte'),
+        add(el('div', 'gs-kopf'), el('span', 'gs-nr', String(gi + 1)), add(el('div', 'gs-tt'), el('h2', null, g.titel), arEl('div', 'gs-titel-ar', g.titelAr)), best != null ? el('span', 'gs-best', '✓ ' + best + ' %') : null),
+        add(el('p', 'gs-sit'), el('strong', null, 'Situation: '), document.createTextNode(g.sit)), arEl('p', 'gs-sit-ar', g.sitAr),
+        add(el('div', 'ws-ende-btns'),
+          btn('btn ws-btn2', '▶ 1 · Anhören · استمع', function () { rollenspiel(D, gi, 'hoeren'); }),
+          btn('btn', '🎭 2 · Mitspielen · العب دورك', function () { rollenspiel(D, gi, 'waehlen'); }),
+          btn('btn ws-btn2', '🗣️ 3 · Frei sprechen · تكلّم بنفسك', function () { rollenspiel(D, gi, 'sprechen'); })));
+      app.appendChild(c);
+    });
+    app.appendChild(add(el('section', 'card'), add(el('div', 'ws-ende-btns'), btn('btn ws-btn2', '← Kapitel', function () { kapitelSeite(D); }))));
+  }
+
+  function rollenspiel(D, gi, modus, rolle) {
+    leeren(app); nachOben(); document.onkeydown = null; stopFolge(); obenStats();
+    var g = D.gespraeche[gi], ich = rolle || 'b', Z = g.zeilen, i = 0, punkte = 0, n = 0, lauf = folgeLauf;
+    var namen = { a: g.a || 'A', b: g.b || 'B' };
+    var box = el('section', 'card gs-spiel');
+    var andere = namen[ich === 'a' ? 'b' : 'a'];
+    var rolleDe = namen[ich] === 'Sie' ? 'Sie sprechen mit „' + andere + '“.' : 'Sie sind „' + namen[ich] + '“.';
+    var rolleAr = namen[ich] === 'Sie' ? 'أنت تتحدّث مع «' + andere + '».' : 'أنت «' + namen[ich] + '».';
+    var info = modus === 'hoeren' ? '▶ Hören und lesen Sie das ganze Gespräch. · استمع إلى المحادثة كاملة واقرأها.'
+      : modus === 'waehlen' ? '🎭 ' + rolleDe + ' Wählen Sie Ihren Satz. · ' + rolleAr + ' اختر جملتك.'
+      : '🗣️ ' + rolleDe + ' Sagen Sie Ihren Satz laut auf Deutsch, dann prüfen Sie. · ' + rolleAr + ' قل جملتك بالألمانية بصوت عالٍ، ثم تحقّق.';
+    add(box, add(el('div', 'gs-kopf'), add(el('div', 'gs-tt'), el('h2', null, g.titel), arEl('div', 'gs-titel-ar', g.titelAr)), btn('ws-x', '✕', function () { stopFolge(); gespraecheSeite(D); })),
+      add(el('p', 'gs-sit'), el('strong', null, 'Situation: '), document.createTextNode(g.sit)), arEl('p', 'gs-sit-ar', g.sitAr), el('p', 'gs-modus', info));
+    var chat = el('div', 'gs-chat'), wahl = el('div', 'gs-wahl');
+    add(box, chat, wahl); app.appendChild(box);
+    function blase(z) {
+      var b = el('div', 'wb-blase gs-blase ' + (z.p === 'b' ? 'antwort' : 'frage') + (modus !== 'hoeren' && z.p === ich ? ' ich' : ''));
+      add(b, el('div', 'gs-wer', namen[z.p]), add(el('div', 'wb-bl-de'), audioKnopf(z.de, 'mini'), el('span', null, z.de)), arEl('div', 'wb-bl-ar', z.ar));
+      chat.appendChild(b); if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    function weiter() {
+      if (lauf !== folgeLauf) return;
+      leeren(wahl);
+      if (i >= Z.length) return ende();
+      var z = Z[i];
+      if (modus === 'hoeren' || z.p !== ich) { blase(z); sagen(z.de); i++; return setTimeout(weiter, modus === 'hoeren' ? 1100 : 700); }
+      n++;
+      if (modus === 'waehlen' && (z.d || []).length) {
+        var erster = true;
+        wahl.appendChild(el('div', 'gs-frage', 'Was sagen Sie? · ماذا تقول؟'));
+        shuffle([{ t: z.de, ok: true }].concat(z.d.map(function (d) { return { t: d }; }))).forEach(function (o, k) {
+          var b = btn('ws-opt gs-opt', null, function () {
+            if (b.disabled) return;
+            if (o.ok) { ton('ok'); if (erster) punkte++; i++; [].forEach.call(wahl.querySelectorAll('button'), function (x) { x.disabled = true; }); blase(z); sagen(z.de); setTimeout(weiter, 500); }
+            else { ton('falsch'); erster = false; b.classList.add('falsch'); b.disabled = true; }
+          });
+          b._o = o; add(b, el('span', 'k', 'abcd'[k]), el('span', null, o.t)); wahl.appendChild(b);
+        });
+      } else {
+        var aus = el('div', 'gs-erkannt');
+        add(wahl, add(el('div', 'gs-auftrag'), el('small', null, 'Sagen Sie auf Deutsch: · قل بالألمانية:'), arEl('strong', null, z.ar)), aus,
+          add(el('div', 'gs-btns'), mikroKnopf(z.de, aus),
+            btn('btn gs-zeigen', '👁 Lösung zeigen · أظهر الحل', function () {
+              leeren(wahl); blase(z); sagen(z.de);
+              add(wahl, el('div', 'gs-frage', 'Hatten Sie es richtig? · هل قلتها صحيحة؟'), add(el('div', 'gs-btns'),
+                btn('btn gs-ja', '✓ Ja · نعم', function () { punkte++; ton('ok'); i++; weiter(); }),
+                btn('btn ws-btn2 gs-nein', '✗ Nicht ganz · ليس تمامًا', function () { i++; weiter(); })));
+            })));
+      }
+    }
+    function ende() {
+      var pz = n ? Math.round(punkte / n * 100) : 100, e = el('div', 'gs-ende');
+      if (modus !== 'hoeren') {
+        var key = dKey(D) + '|' + gi; S.gs = S.gs || {}; S.gs[key] = Math.max(S.gs[key] || 0, pz);
+        xpPlus(pz >= 80 ? 30 : 10); speichern(); obenStats(); ton('ende'); if (pz === 100) konfetti();
+        add(e, el('div', 'gs-pz', pz + ' %'), el('p', null, punkte + ' von ' + n + ' Sätzen beim ersten Mal richtig · ' + punkte + ' من ' + n + ' صحيحة من أول مرة'));
+      } else add(e, el('p', 'gs-dran', 'Jetzt sind Sie dran! · الآن دورك!'));
+      add(e, add(el('div', 'ws-ende-btns'),
+        modus !== 'waehlen' ? btn('btn', '🎭 Mitspielen · العب دورك', function () { rollenspiel(D, gi, 'waehlen'); }) : btn('btn', '🗣️ Frei sprechen · تكلّم بنفسك', function () { rollenspiel(D, gi, 'sprechen'); }),
+        modus === 'sprechen' ? btn('btn ws-btn2', '🔄 Rolle tauschen · بدّل الدور', function () { rollenspiel(D, gi, 'sprechen', ich === 'a' ? 'b' : 'a'); }) : null,
+        modus !== 'hoeren' ? btn('btn ws-btn2', '🔁 Nochmal · مرة أخرى', function () { rollenspiel(D, gi, modus, ich); }) : null,
+        gi + 1 < D.gespraeche.length ? btn('btn ws-btn2 gs-naechstes', '➜ Nächstes Gespräch · المحادثة التالية', function () { rollenspiel(D, gi + 1, 'hoeren'); }) : null,
+        btn('btn ws-btn2', '← Alle Gespräche · كل المحادثات', function () { gespraecheSeite(D); })));
+      wahl.appendChild(e);
+    }
+    weiter();
+  }
+
+  function sprechkarten(D) {
+    leeren(app); nachOben(); document.onkeydown = null; stopFolge(); obenStats();
+    var F = shuffle(D.fragen).map(function (f) { return { f: f }; }), pos = 0, gut = 0;
+    var box = el('section', 'card gs-spiel sk'), kopf = el('div', 'ws-s-kopf'), bar = el('div', 'ws-bar'), bi = el('i'), zahl = el('span', 'ws-s-zahl'); bar.appendChild(bi);
+    add(kopf, btn('ws-x', '✕', function () { stopFolge(); kapitelSeite(D); }), bar, zahl);
+    var bue = el('div'); add(box, kopf, bue); app.appendChild(box);
+    function zeig() {
+      leeren(bue); bi.style.width = Math.round(pos / F.length * 100) + '%'; zahl.textContent = Math.min(pos + 1, F.length) + '/' + F.length;
+      if (pos >= F.length) return ende();
+      var x = F[pos], f = x.f;
+      add(bue, el('p', 'ws-anw', '1 · Stellen Sie eine Frage zum Wort auf der Karte.'), arEl('p', 'ws-mini', 'كوّن سؤالًا بالكلمة المكتوبة على البطاقة (مثل الجزء الأول من امتحان المحادثة).'),
+        add(el('div', 'sk-karte'), el('div', 'sk-label', 'Sprechen · Karte'), el('div', 'sk-stich', f.stich)));
+      var aus1 = el('div', 'gs-erkannt');
+      var s1 = add(el('div', 'gs-btns'), mikroKnopf(f.q, aus1), btn('btn sk-frage-zeigen', '👁 Frage zeigen · أظهر السؤال', function () {
+        s1.remove(); aus1.remove(); sagen(f.q);
+        add(bue, add(el('div', 'wb-blase frage gs-blase'), add(el('div', 'wb-bl-de'), audioKnopf(f.q, 'mini'), el('span', null, f.q)), arEl('div', 'wb-bl-ar', f.qa)),
+          el('p', 'ws-anw', '2 · Antworten Sie laut: Erzählen Sie von sich.'), arEl('p', 'ws-mini', 'أجب عن نفسك بصوت عالٍ بجملة أو جملتين، ثم قارن بنموذج الإجابة.'));
+        var aus2 = el('div', 'gs-erkannt');
+        var s2 = add(el('div', 'gs-btns'), mikroKnopf(f.a, aus2), btn('btn sk-antwort-zeigen', '👁 Musterantwort · نموذج الإجابة', function () {
+          s2.remove(); aus2.remove(); sagen(f.a);
+          add(bue, add(el('div', 'wb-blase antwort gs-blase'), add(el('div', 'wb-bl-de'), audioKnopf(f.a, 'mini'), el('span', null, f.a)), arEl('div', 'wb-bl-ar', f.aa)),
+            add(el('div', 'gs-btns'),
+              btn('btn gs-ja', '✓ Konnte ich · استطعت', function () { if (!x.noch) gut++; pos++; xpPlus(5); speichern(); obenStats(); ton('ok'); zeig(); }),
+              btn('btn ws-btn2 gs-nein', '↻ Noch üben · أحتاج تدريبًا', function () { if (!x.noch) { x.noch = true; F.push(x); } pos++; zeig(); })));
+        }));
+        add(bue, aus2, s2);
+      }));
+      add(bue, aus1, s1);
+    }
+    function ende() {
+      var n = D.fragen.length, pz = Math.round(gut / n * 100);
+      ton('ende'); if (pz === 100) konfetti();
+      add(bue, add(el('div', 'gs-ende'), el('div', 'gs-pz', pz + ' %'), el('p', null, gut + ' von ' + n + ' Karten sofort gekonnt · ' + gut + ' من ' + n + ' بطاقة من أول مرة'),
+        add(el('div', 'ws-ende-btns'), btn('btn', '🔁 Nochmal · مرة أخرى', function () { sprechkarten(D); }), btn('btn ws-btn2', '← Kapitel', function () { kapitelSeite(D); }))));
+    }
+    zeig();
   }
 
   // =====================================================================
@@ -937,6 +1144,23 @@
       t5.items.push(iMC(k, a.opts, null));
     });
     if (t5.items.length) T.push(t5);
+
+    // Teil 5b: Gespräche (ab A2): zwei ganze Gespräche, eigene Sätze wählen
+    if ((D.gespraeche || []).length) {
+      var tg = { sek: 25, titel: 'Gespräche: Was sagen Sie?', titelAr: 'المحادثات: ماذا تقول؟', anw: 'Lesen Sie die Gespräche. Wählen Sie für jede Lücke den passenden Satz (a, b oder c).', anwAr: 'اقرأ المحادثتين، واختر لكل فراغ الجملة المناسبة.', items: [], texte: [] };
+      shuffle(D.gespraeche).slice(0, 2).forEach(function (g) {
+        var tb = add(el('div', 'pr-text pr-gs'), add(el('div', 'pr-text-titel'), el('strong', null, g.titel), arEl('span', null, g.titelAr)), el('p', 'pr-sit', g.sit));
+        g.zeilen.forEach(function (z) {
+          var wer = el('b', 'pr-gs-wer', (z.p === 'a' ? g.a || 'A' : g.b || 'B') + ':');
+          if (z.p !== 'b' || !(z.d || []).length) { tb.appendChild(add(el('div', 'pr-gs-zeile'), wer, el('span', null, z.de))); return; }
+          var nrEl = el('span', 'pr-nr klein');
+          var it = iMC(add(el('div', 'pr-gs-zeile luecke'), nrEl, wer, el('span', 'pr-gs-leer', '……')), [{ t: z.de, ok: true }].concat(z.d.map(function (d) { return { t: d }; })), null);
+          it.nrEl = nrEl; it.el.classList.add('pr-gs-item'); tb.appendChild(it.el); tg.items.push(it);
+        });
+        tg.texte.push(tb);
+      });
+      if (tg.items.length) T.push(tg);
+    }
 
     // Teil 6: Lückentext
     if ((D.texte || []).length) {
@@ -1109,7 +1333,7 @@
   //  Start
   // =====================================================================
   // für die automatischen Tests (tools\test): keine Geheimnisse, die Daten sind ohnehin öffentlich
-  var INTERN = window.WS_INTERN = { modi: modi, testItems: testItems, pruefeText: pruefeText, pluralAblenker: pluralAblenker, satzListe: satzListe, artikel: artikel, luecken: luecken, kapitelSeite: kapitelSeite, sprechbar: sprechbar, woerterbuch: function (D) { woerterbuch(D); }, pruefung: function (D) { pruefung(D); }, baueTeile: baueTeile };
+  var INTERN = window.WS_INTERN = { modi: modi, testItems: testItems, pruefeText: pruefeText, pluralAblenker: pluralAblenker, satzListe: satzListe, artikel: artikel, luecken: luecken, kapitelSeite: kapitelSeite, sprechbar: sprechbar, woerterbuch: function (D) { woerterbuch(D); }, pruefung: function (D) { pruefung(D); }, baueTeile: baueTeile, rollenspiel: rollenspiel, sprechkarten: sprechkarten, gespraecheSeite: gespraecheSeite };
   obenStats();
   if (KURS && KAP) {
     ladeSkript('wortschatz/' + KURS + '/k' + KAP + '.js').then(function () {

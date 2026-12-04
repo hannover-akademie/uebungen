@@ -7,7 +7,7 @@ window.HA_CONFIG = {
   whatsapp: '201118833314',
   anmeldeUrl: '',
   // Wortschatztrainer: fertige Kapitel je Kurs (Dateien wortschatz/<kurs>/k<N>.js)
-  wortschatz: { a1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+  wortschatz: { a1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], a2: [1] },
   kurse: [
     {
       id: 'a1',
