@@ -6,6 +6,8 @@ window.HA_CONFIG = {
   // Einstufungstest: WhatsApp-Nummer für die Anmeldung (international, ohne + und ohne 00) und optional ein Anmeldeformular
   whatsapp: '201118833314',
   anmeldeUrl: '',
+  // Wortschatztrainer: fertige Kapitel je Kurs (Dateien wortschatz/<kurs>/k<N>.js)
+  wortschatz: { a1: [1] },
   kurse: [
     {
       id: 'a1',
