@@ -143,5 +143,44 @@ window.WS_DATA['a1-1'] = {
     { k: 'befinden', q: 'Wie geht es Ihnen?', qa: 'كيف حالك؟ (رسمي)', r: 'Danke, sehr gut. Und Ihnen?', ra: 'بخير جدًّا، شكرًا. وأنت؟' },
     { k: 'befinden', q: 'Wie geht\'s dir?', qa: 'كيف حالك؟', r: 'Danke, gut. Und dir?', ra: 'بخير، شكرًا. وأنت؟' },
     { k: 'befinden', q: 'Wie geht\'s?', qa: 'كيف الحال؟', r: 'Ganz gut.', ra: 'لا بأس.' }
+  ],
+  dialogThemen: {
+    gruss: ['grüßen', 'التحية'], abschied: ['sich verabschieden', 'الوداع'], name: ['nach dem Namen fragen', 'السؤال عن الاسم'],
+    wer: ['sich vorstellen', 'التعريف بالنفس'], werdas: ['andere vorstellen', 'تقديم شخص آخر'], wohnort: ['nach dem Wohnort fragen', 'السؤال عن مكان السكن'],
+    herkunft: ['nach der Herkunft fragen', 'السؤال عن البلد'], sprache: ['nach Sprachen fragen', 'السؤال عن اللغات'],
+    telefon: ['nach der Telefonnummer fragen', 'السؤال عن رقم الهاتف'], email: ['nach der E-Mail-Adresse fragen', 'السؤال عن البريد الإلكتروني'],
+    befinden: ['nach dem Befinden fragen und reagieren', 'السؤال عن الحال والرد']
+  },
+
+  /* Situationen für die Kapitelprüfung: a = richtige Wendung (= Eintrag in w), d = 3 Ablenker, die in der Situation NICHT passen */
+  sit: [
+    { a: 'Hallo!', d: ['Gute Nacht.', 'Wie bitte?', 'Danke, gut.'], s: 'Sie treffen Ihre Freundin Nina.', sa: 'تقابل صديقتك نينا وتحيّيها.' },
+    { a: 'Guten Morgen.', d: ['Guten Abend.', 'Gute Nacht.', 'Tschüs.'], s: 'Es ist 8:10 Uhr. Sie kommen in den Kurs.', sa: 'الساعة 8:10 صباحًا، وتدخل إلى الدرس.' },
+    { a: 'Guten Tag.', d: ['Guten Morgen.', 'Gute Nacht.', 'Auf Wiedersehen.'], s: 'Es ist 13:20 Uhr. Sie treffen Herrn Hansen.', sa: 'الساعة 13:20 ظهرًا، وتقابل السيد هانزن.' },
+    { a: 'Guten Abend.', d: ['Guten Morgen.', 'Gute Nacht.', 'Bis bald!'], s: 'Es ist 19:30 Uhr. Sie treffen Frau Weber.', sa: 'الساعة 19:30 مساءً، وتقابل السيدة فيبر.' },
+    { a: 'Gute Nacht.', d: ['Guten Morgen.', 'Guten Tag.', 'Hallo!'], s: 'Es ist 23:40 Uhr. Sie gehen schlafen.', sa: 'الساعة 23:40 ليلًا، وتذهب إلى النوم.' },
+    { a: 'Tschüs.', d: ['Guten Tag.', 'Wie geht\'s?', 'Sehr gut.'], s: 'Sie gehen nach Hause. Sie verabschieden sich von Ihrem Freund Tim.', sa: 'تعود إلى البيت وتودّع صديقك تيم.' },
+    { a: 'Ciao.', d: ['Hallo!', 'Guten Morgen.', 'Wie bitte?'], s: 'Ihre Freundin Lisa geht und sagt: „Tschüs!“ Sie antworten.', sa: 'صديقتك ليزا تغادر وتقول: «Tschüs!». بماذا تردّ؟' },
+    { a: 'Bis bald!', d: ['Guten Abend.', 'Danke, gut.', 'Das verstehe ich nicht.'], s: 'Sie verabschieden sich. Sie sehen Ihre Freundin morgen wieder.', sa: 'تودّع صديقتك، وستراها غدًا مرة أخرى.' },
+    { a: 'Auf Wiedersehen.', d: ['Hallo!', 'Guten Morgen.', 'Wie geht\'s?'], s: 'Der Kurs ist zu Ende. Sie verabschieden sich von Ihrer Lehrerin.', sa: 'انتهى الدرس، وتودّع معلّمتك بصيغة رسمية.' },
+    { a: 'Wie geht\'s?', d: ['Wie bitte?', 'Gute Nacht.', 'Sehr gut.'], s: 'Sie möchten wissen: Wie geht es Ihrem Freund?', sa: 'تريد أن تسأل صديقك عن حاله.' },
+    { a: 'Sehr gut.', d: ['Guten Tag.', 'Wie bitte?', 'Auf Wiedersehen.'], s: 'Ihre Freundin fragt: „Wie geht\'s?“ Es geht Ihnen super. 😀😀', sa: 'صديقتك تسألك: كيف الحال؟ وأنت في أحسن حال.' },
+    { a: 'Danke, gut.', d: ['Gute Nacht.', 'Hallo!', 'Bis bald!'], s: 'Herr Hansen fragt: „Wie geht es Ihnen?“ Es geht Ihnen gut. 😀', sa: 'السيد هانزن يسألك: كيف حالك؟ وأنت بخير.' },
+    { a: 'Ganz gut.', d: ['Hallo!', 'Das verstehe ich nicht.', 'Ciao.'], s: 'Ihr Freund fragt: „Wie geht\'s?“ Es geht Ihnen nicht super, aber okay. 😐', sa: 'صديقك يسألك: كيف الحال؟ وحالك لا بأس به.' },
+    { a: 'Entschuldigung, noch einmal, bitte.', d: ['Bis bald!', 'Sehr gut.', 'Guten Abend.'], s: 'Die Lehrerin sagt ein Wort. Sie hören es nicht gut.', sa: 'المعلمة تقول كلمة، ولم تسمعها جيدًا، وتريد أن تسمعها مرة أخرى.' },
+    { a: 'Wie bitte?', d: ['Danke, gut.', 'Gute Nacht.', 'Tschüs.'], s: 'Ein Mann sagt etwas. Es ist sehr laut, Sie hören ihn nicht.', sa: 'رجل يقول شيئًا، والمكان صاخب جدًّا فلا تسمعه.' },
+    { a: 'Das verstehe ich nicht.', d: ['Guten Morgen.', 'Ganz gut.', 'Ciao.'], s: 'Die Lehrerin sagt ein Wort. Sie kennen das Wort nicht.', sa: 'المعلمة تقول كلمة لا تعرف معناها.' },
+    { a: 'Bitte ein bisschen langsamer.', d: ['Sehr gut.', 'Gute Nacht.', 'Hallo!'], s: 'Ihr Partner spricht sehr schnell.', sa: 'زميلك يتكلم بسرعة كبيرة.' },
+    { a: 'Das ist Herr/Frau …', d: ['Wie geht\'s?', 'Wie bitte?', 'Bis bald!'], s: 'Sie stellen Ihrem Partner Frau Lang vor.', sa: 'تقدّم السيدة لانغ إلى زميلك.' },
+    { a: 'Welche Sprachen sprechen Sie?', d: ['Woher kommen Sie?', 'Wo wohnen Sie?', 'Wie heißen Sie?'], s: 'Sie fragen Frau Tanaka: Deutsch? Englisch? Japanisch?', sa: 'تسأل السيدة تاناكا عن اللغات التي تتحدّثها.' }
+  ],
+
+  /* Lückentexte für die Kapitelprüfung: (n:Lösung) im Text, bank = Auswahl für alle Lücken (jedes Wort passt nur an EINE Stelle) */
+  texte: [
+    {
+      titel: 'Im Deutschkurs', titelAr: 'في درس اللغة الألمانية',
+      text: 'Lehrerin: Guten Morgen! Ich (1:bin) Eva Schulz. Wie (2:heißen) Sie?\nAli: Ich heiße Ali Hassan.\nLehrerin: (3:Woher) kommen Sie, Herr Hassan?\nAli: Ich komme (4:aus) Ägypten.\nLehrerin: Und wo (5:wohnen) Sie?\nAli: Ich wohne (6:in) Hannover.\nLehrerin: Welche (7:Sprachen) sprechen Sie?\nAli: Ich (8:spreche) Arabisch, Englisch und ein bisschen Deutsch.',
+      bank: ['aus', 'bin', 'heißen', 'in', 'kommt', 'Sprachen', 'spreche', 'wer', 'Woher', 'wohnen']
+    }
   ]
 };

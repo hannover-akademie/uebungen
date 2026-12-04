@@ -262,3 +262,40 @@ textarea { width: 100%; min-height: 150px; resize: vertical; }
 .banner .slide.bg-berlin { background-image: url(bg/berlin.jpg); background-position: center 22%; }
 .banner .slide.bg-uni { background-image: url(bg/hannover-uni.jpg); background-position: center 35%; }
 .banner .slide.bg-schloss { background-image: url(bg/neuschwanstein.jpg); background-position: center 40%; }
+/* ---------- Navigationsleiste (assets/nav.js) ---------- */
+.hauptnav { position: sticky; top: 0; z-index: 30; background: rgba(13,31,54,.94); backdrop-filter: saturate(160%) blur(10px); -webkit-backdrop-filter: saturate(160%) blur(10px); box-shadow: 0 6px 18px rgba(10,25,45,.22); }
+.hauptnav::before { content: ''; display: block; height: 4px; background: linear-gradient(90deg, #000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6% 100%); }
+.nav-in { max-width: 1100px; margin: 0 auto; display: flex; gap: 8px; padding: 9px 14px; overflow-x: auto; scrollbar-width: none; justify-content: center; }
+.nav-in::-webkit-scrollbar { display: none; }
+.nav-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 40px; color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; line-height: 1.15;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); transition: background .2s, transform .15s, border-color .2s, box-shadow .2s; white-space: nowrap; }
+.nav-btn:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); border-color: rgba(255,255,255,.3); }
+.nav-btn:focus-visible { outline: 3px solid #ffce00; outline-offset: 2px; }
+.nav-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: rgba(255,255,255,.12); }
+.nav-t { display: flex; flex-direction: column; }
+.nav-t small { font-family: "Cairo", sans-serif; font-weight: 600; font-size: 11.5px; color: #c9d6ea; text-align: left; direction: rtl; line-height: 1.2; }
+.nav-lv { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
+.nav-btn .nav-lv + .nav-t { font-size: 13px; font-weight: 600; color: #dbe4f2; }
+.n-a1 .nav-lv { background: linear-gradient(135deg, #22b573, #148a52); }
+.n-a2 .nav-lv { background: linear-gradient(135deg, #14b8a6, #0d8a7d); }
+.n-b1 .nav-lv { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+.n-b2 .nav-lv { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+.n-c1 .nav-lv { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+.n-einst .nav-ic { background: linear-gradient(135deg, #ffd34d, #e8a33d); }
+.n-wort .nav-ic { background: linear-gradient(135deg, #ff5a5a, #dd0000); }
+.nav-btn.aktiv { background: #fff; color: var(--navy); border-color: #fff; box-shadow: 0 0 0 2px #ffce00, 0 6px 16px rgba(0,0,0,.25); }
+.nav-btn.aktiv .nav-t small { color: var(--muted); }
+.nav-btn.aktiv .nav-lv + .nav-t { color: var(--navy); }
+@media (max-width: 760px) {
+  .nav-in { justify-content: flex-start; padding: 8px 10px; gap: 6px; }
+  .nav-btn { padding: 5px 11px 5px 5px; font-size: 14px; }
+  .nav-btn .nav-lv + .nav-t { display: none; }
+  .nav-btn:has(.nav-lv) { padding-right: 5px; }
+}
+#einstufung, #wortschatz, [id^="kurs-"] { scroll-margin-top: 78px; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.nach-oben { position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; font-size: 22px; font-weight: 800; color: var(--navy);
+  background: linear-gradient(135deg, #ffd34d, #e8a33d); box-shadow: 0 6px 18px rgba(0,0,0,.25); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.nach-oben.zeigen { opacity: 1; transform: none; pointer-events: auto; }
+.ws .topbar { position: relative; }

@@ -11,7 +11,7 @@
     (function () {
       var box = document.getElementById('kurse');
       HA_CONFIG.kurse.forEach(function (k) {
-        var sec = document.createElement('section'); sec.className = 'card';
+        var sec = document.createElement('section'); sec.className = 'card'; sec.id = 'kurs-' + k.id;
         var h = document.createElement('h2'); h.textContent = k.name; sec.appendChild(h);
         var grid = document.createElement('div'); grid.className = 'kap-grid';
         k.kapitel.forEach(function (c) {

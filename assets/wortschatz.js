@@ -227,8 +227,8 @@
     add(cr, a1, document.createTextNode(' › ' + K.name));
     add(hero, cr, el('h1', null, 'Kapitel ' + D.k + ': ' + D.titel), arEl('p', null, 'كل كلمات الدرس ' + D.k + ' وتعبيراته في تمارين تفاعلية'));
     var stats = el('div', 'ws-stats');
-    var best = S.best[dKey(D)];
-    [[I.n, 'Wörter · كلمة'], [I.gelernt, 'gelernt · محفوظة'], [I.faellig, 'fällig · للمراجعة'], [best != null ? best + '%' : '–', 'Kapiteltest · الاختبار']].forEach(function (x) {
+    var best = (S.pruef || {})[dKey(D)] ? S.pruef[dKey(D)].best : null;
+    [[I.n, 'Wörter · كلمة'], [I.gelernt, 'gelernt · محفوظة'], [I.faellig, 'fällig · للمراجعة'], [best != null ? best + '%' : '–', 'Prüfung · الامتحان']].forEach(function (x) {
       add(stats, add(el('div', 'ws-stat'), el('b', null, String(x[0])), el('small', null, x[1])));
     });
     var bar = el('div', 'ws-bar'), bi = el('i'); bar.appendChild(bi); setTimeout(function () { bi.style.width = I.prozent + '%'; }, 30);
@@ -271,9 +271,10 @@
       s.appendChild(g); app.appendChild(s);
     }
     var empf = I.faellig > 0 ? 'wiederholen' : 'karten';
-    abschnitt('1 · Lernen · تعلَّم', ['liste'].concat(empf === 'wiederholen' ? ['karten'] : []), empf);
-    abschnitt('2 · Üben · تدرَّب', ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'dialog', 'paare']);
-    abschnitt('3 · Prüfen · اختبِر نفسك', [], 'test');
+    abschnitt('1 · Nachschlagen · اقرأ أولًا', [], 'liste');
+    abschnitt('2 · Lernen · تعلَّم', empf === 'wiederholen' ? ['karten'] : [], empf);
+    abschnitt('3 · Üben · تدرَّب', ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'dialog', 'paare']);
+    abschnitt('4 · Prüfen · اختبِر نفسك', ['test'], 'pruefung');
     var q = el('p', 'ws-quelle', 'Quelle: Netzwerk neu ' + D.kurs.toUpperCase() + ', Kapitel ' + D.k + ' – ' + (D.quelle || '') + '. Übersetzungen und Beispielsätze: Hannover Sprachakademie.');
     app.appendChild(q);
   }
@@ -302,7 +303,8 @@
     function los(titel, items, opt) { var o = opt || {}; o.neu = function () { var x = items(); if (x.length) sitzung(D, titel, x, o); }; return o.neu; }
     return {
       karten: { ic: '🃏', de: 'Karteikarten', ar: 'بطاقات تعليمية: الكلمة والنطق والمعنى ومثال', anzahl: P.length, start: los('Karteikarten', function () { return sitzWoerter(P, 12, D).map(function (w) { return { typ: 'karte', w: w }; }); }, { karten: true }) },
-      liste: { ic: '📋', de: 'Wortliste', ar: 'كل كلمات الدرس مع النطق والمعنى، وإمكانية الطباعة', anzahl: D.w.length, start: function () { wortliste(D); } },
+      liste: { ic: '📖', de: 'Wörterbuch des Kapitels: alle Wörter und Redemittel', ar: 'المرجع: كل كلمات الدرس وتعبيراته مع النطق والمعنى والأمثلة. اقرأه واستمع إليه قبل التمارين.', anzahl: D.w.length, start: function () { woerterbuch(D); } },
+      pruefung: { ic: '🎓', de: 'Kapitelprüfung: alle ' + D.w.length + ' Wörter und Wendungen · 8 Teile', ar: 'امتحان شامل على نمط الامتحانات الدولية يغطي كل كلمات الدرس وتعبيراته، بتقدير ونتيجة لكل جزء', anzahl: D.w.length, start: function () { pruefung(D); } },
       wiederholen: { ic: '🔁', de: 'Wiederholen (' + faellig.length + ' fällig)', ar: 'راجِع الكلمات التي حان وقت مراجعتها', anzahl: faellig.length, cls: 'faellig', start: los('Wiederholen', function () { return sitzWoerter(faellig, 12, D).map(function (w, i) { return i % 2 && sprechbar(w) ? aufgSchreiben(D, w) : aufgDeutsch(D, w); }); }) },
       bedeutung: { ic: '🎯', de: 'Was bedeutet das?', ar: 'اختر المعنى العربي للكلمة الألمانية', anzahl: P.length, start: los('Was bedeutet das?', function () { return sitzWoerter(P, 10, D).map(function (w) { return aufgBedeutung(D, w); }); }) },
       deutsch: { ic: '🔤', de: 'Wie heißt das auf Deutsch?', ar: 'اختر الكلمة الألمانية للمعنى العربي', anzahl: P.length, start: los('Auf Deutsch', function () { return sitzWoerter(P, 10, D).map(function (w) { return aufgDeutsch(D, w); }); }) },
@@ -315,7 +317,7 @@
       satzbau: { ic: '🧱', de: 'Sätze bauen', ar: 'رتّب الكلمات لتكوين جملة صحيحة', anzahl: saetze.length, start: los('Sätze bauen', function () { return shuffle(saetze).slice(0, 8).map(function (x) { return { typ: 'ordnen', satz: x }; }); }) },
       dialog: { ic: '💬', de: 'Dialoge: Was passt?', ar: 'اختر الرد المناسب في المحادثة', anzahl: dlg.length, start: los('Dialoge', function () { return shuffle(dlg).slice(0, 10).map(function (x) { return aufgDialog(D, x); }); }) },
       paare: { ic: '⚡', de: 'Wortpaare', ar: 'لعبة: صِل كل كلمة بمعناها بسرعة', anzahl: P.length >= 5 ? P.length : 0, start: los('Wortpaare', function () { return [0, 1, 2].map(function () { return { typ: 'paare', ws: paarWoerter(P, D) }; }); }) },
-      test: { ic: '🏆', de: 'Kapiteltest (20 Fragen)', ar: 'اختبار شامل من 20 سؤالًا على كل كلمات الدرس وتعبيراته', anzahl: D.w.length, start: los('Kapiteltest', function () { return testItems(D); }, { test: true }) }
+      test: { ic: '⏱️', de: 'Schnelltest (20 Fragen)', ar: 'اختبار سريع من 20 سؤالًا مختلطًا', anzahl: D.w.length, start: los('Kapiteltest', function () { return testItems(D); }, { test: true }) }
     };
   }
   function paarWoerter(P, D) {
@@ -551,7 +553,7 @@
       if (it.hoeren) { card.appendChild(audioZeile(it.audio, true)); setTimeout(function () { sprich(it.audio); }, 250); }
       if (it.frageAr) card.appendChild(arEl('div', 'ws-frage', it.frageAr));
       if (it.satz) {
-        var s = el('div', 'ws-frage satz'), teile = it.satz.split(/\{[^}]+\}/);
+        var s = el('div', 'ws-frage satz'), teile = it.satz.replace(/\{[^}]+\}/, '\u0001').replace(/\{([^}]+)\}/g, '$1').split('\u0001');
         add(s, document.createTextNode(teile[0]), el('span', 'ws-luecke', ' ? '), document.createTextNode(teile[1] || ''));
         card.appendChild(s); if (it.satzAr) card.appendChild(arEl('p', 'ws-sub', it.satzAr));
       }
@@ -643,61 +645,471 @@
   };
 
   // =====================================================================
-  //  Wortliste
+  //  Wörterbuch des Kapitels (Nachschlagen vor dem Üben)
   // =====================================================================
-  function wortliste(D) {
-    leeren(app); nachOben(); document.onkeydown = null;
+  var folgeLauf = 0;
+  function sprichFolge(liste, beiJedem, fertig) {
+    if (!synth) return;
+    var lauf = ++folgeLauf, i = 0;
+    try { synth.cancel(); } catch (e) {}
+    (function next() {
+      if (lauf !== folgeLauf) return;
+      if (i >= liste.length) { if (fertig) fertig(); return; }
+      var x = liste[i++]; if (beiJedem) beiJedem(x);
+      var u = new SpeechSynthesisUtterance(sprechText(x.text));
+      u.lang = stimme ? stimme.lang : 'de-DE'; if (stimme) u.voice = stimme; u.rate = 0.9;
+      u.onend = function () { setTimeout(next, x.pause || 700); }; u.onerror = function () { setTimeout(next, 100); };
+      synth.speak(u);
+    })();
+  }
+  function stopFolge() { folgeLauf++; try { if (synth) synth.cancel(); } catch (e) {} }
+
+  function woerterbuch(D) {
+    leeren(app); nachOben(); document.onkeydown = null; stopFolge(); obenStats();
     var hero = el('section', 'ws-hero'), cr = el('div', 'crumb'), zur = el('a', null, '← Kapitel ' + D.k); zur.href = 'wortschatz.html?kurs=' + D.kurs + '&k=' + D.k;
-    zur.onclick = function (e) { e.preventDefault(); kapitelSeite(D); };
+    zur.onclick = function (e) { e.preventDefault(); stopFolge(); kapitelSeite(D); };
     cr.appendChild(zur);
-    add(hero, cr, el('h1', null, 'Wortliste · Kapitel ' + D.k + ': ' + D.titel), arEl('p', null, 'قائمة كل كلمات الدرس وتعبيراته. اضغط 🔊 للاستماع، أو أخفِ المعنى لتختبر نفسك.'));
-    app.appendChild(hero);
-    var sec = el('section', 'card'), tools = el('div', 'ws-liste-tools'), suche = el('input', 'ws-suche');
-    suche.type = 'search'; suche.placeholder = 'Suchen … · بحث …';
+    add(hero, cr, el('h1', null, '📖 Wörterbuch · Kapitel ' + D.k + ': ' + D.titel),
+      arEl('p', null, 'هذا مرجع الدرس: كل الكلمات والتعبيرات مرتبة حسب الموضوع. اقرأ كل كلمة، واستمع إلى نطقها، واقرأ المثال. بعد ذلك ابدأ التمارين ثم الامتحان.'));
+    var stats = el('div', 'ws-stats');
+    [[D.w.length, 'Wörter · كلمة'], [(D.dialog || []).length, 'Redemittel · تعبيرات'], [D.gruppen.length, 'Themen · مواضيع'], [D.w.filter(function (w) { return st(D, w).b >= 3; }).length, 'gelernt · محفوظة']]
+      .forEach(function (x) { add(stats, add(el('div', 'ws-stat'), el('b', null, String(x[0])), el('small', null, x[1]))); });
+    hero.appendChild(stats); app.appendChild(hero);
+
+    // Werkzeuge
+    var tools = el('div', 'ws-liste-tools wb-tools'), suche = el('input', 'ws-suche');
+    suche.type = 'search'; suche.placeholder = 'Wort suchen … · ابحث عن كلمة …';
     var verdeckt = { de: false, ar: false };
-    var tDe = btn('ws-toggle', 'Deutsch verdecken · أخفِ الألمانية', function () { verdeckt.de = !verdeckt.de; tDe.classList.toggle('on', verdeckt.de); zeichnen(); });
-    var tAr = btn('ws-toggle', 'Arabisch verdecken · أخفِ العربية', function () { verdeckt.ar = !verdeckt.ar; tAr.classList.toggle('on', verdeckt.ar); zeichnen(); });
+    var tDe = btn('ws-toggle', '🙈 Deutsch verdecken', function () { verdeckt.de = !verdeckt.de; tDe.classList.toggle('on', verdeckt.de); zeichnen(); });
+    var tAr = btn('ws-toggle', '🙈 أخفِ العربية', function () { verdeckt.ar = !verdeckt.ar; tAr.classList.toggle('on', verdeckt.ar); zeichnen(); });
     var druck = btn('ws-toggle', '🖨 Drucken · طباعة', function () { window.print(); });
     add(tools, suche, tDe, tAr, druck);
-    var leg = el('div', 'ws-legende');
-    [['', 'neu · جديدة'], ['b1', 'begonnen · بدأت'], ['b3', 'fast sicher · شبه محفوظة'], ['b5', 'sicher · محفوظة']].forEach(function (x) { add(leg, add(el('span'), el('i', 'ws-punkt ' + x[0]), document.createTextNode(x[1]))); });
-    var liste = el('div');
-    add(sec, tools, leg, liste); app.appendChild(sec);
+    app.appendChild(tools);
+    var inhalt = el('nav', 'wb-inhalt');
+    D.gruppen.forEach(function (g, gi) { var a = el('a', null, g.de); a.href = '#wb-g' + gi; inhalt.appendChild(a); });
+    if (D.dialog && D.dialog.length) { var ar0 = el('a', 'rm', '💬 Redemittel'); ar0.href = '#wb-rm'; inhalt.appendChild(ar0); }
+    app.appendChild(inhalt);
+    var liste = el('div'); app.appendChild(liste);
+    var ende = el('section', 'card wb-ende');
+    add(ende, el('h2', null, 'Fertig gelesen? · هل انتهيت من القراءة؟'), arEl('p', null, 'الخطوة التالية: احفظ الكلمات بالبطاقات التعليمية، ثم تدرّب، ثم أدِّ امتحان الدرس.'),
+      add(el('div', 'ws-ende-btns'), btn('btn', '🃏 Karteikarten', function () { stopFolge(); modi(D, D.w).karten.start(); }), btn('btn ws-btn2', '🎓 Kapitelprüfung', function () { stopFolge(); pruefung(D); }), btn('btn ws-btn2', '← Kapitel', function () { stopFolge(); kapitelSeite(D); })));
+    app.appendChild(ende);
     suche.oninput = zeichnen;
-    function verdecken(e, an) { if (an) { e.classList.add('ws-verdeckt'); e.title = 'Klicken zum Anzeigen'; e.onclick = function () { e.classList.remove('ws-verdeckt'); }; } return e; }
+
+    function verdecken(e, an) { if (an) { e.classList.add('ws-verdeckt'); e.title = 'Klicken zum Anzeigen · اضغط للإظهار'; e.onclick = function (ev) { ev.stopPropagation(); e.classList.remove('ws-verdeckt'); }; } return e; }
+    function spielKnopf(liste, karte) {
+      var b = btn('wb-play', '▶ Alles anhören · استمع للكل', function () {
+        if (b.classList.contains('an')) { stopFolge(); b.classList.remove('an'); b.textContent = '▶ Alles anhören · استمع للكل'; return; }
+        document.querySelectorAll('.wb-play.an').forEach(function (x) { x.classList.remove('an'); x.textContent = '▶ Alles anhören · استمع للكل'; });
+        b.classList.add('an'); b.textContent = '⏹ Stopp · إيقاف';
+        sprichFolge(liste, function (x) { document.querySelectorAll('.spielt').forEach(function (s) { s.classList.remove('spielt'); }); if (x.el) { x.el.classList.add('spielt'); if (x.el.scrollIntoView) x.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } },
+          function () { b.classList.remove('an'); b.textContent = '▶ Alles anhören · استمع للكل'; document.querySelectorAll('.spielt').forEach(function (s) { s.classList.remove('spielt'); }); });
+      });
+      return b;
+    }
+    function eintrag(w) {
+      var e = el('article', 'wb-eintrag wb-' + w.t), kopf = el('div', 'wb-kopf'), de = el('div', 'wb-de');
+      add(de, wortEl(w, 'strong'), zusatz(w) ? el('small', null, zusatz(w)) : null);
+      add(kopf, audioKnopf(w.de, 'klein'), verdecken(de, verdeckt.de), el('span', 'wb-typ', TYP[w.t][0] + ' · ' + TYP[w.t][1]), el('i', 'ws-punkt' + (st(D, w).b ? ' b' + st(D, w).b : '')));
+      add(e, kopf, verdecken(arEl('div', 'wb-ar', w.ar), verdeckt.ar));
+      if (w.konj) {
+        var k = el('div', 'wb-konj');
+        PERS.forEach(function (p) { add(k, add(el('span'), el('small', null, p[1]), el('b', null, w.konj[p[0]]))); });
+        e.appendChild(k);
+      }
+      if (w.s) {
+        var b = el('div', 'wb-bsp'), z = el('div', 'wb-bsp-de');
+        add(z, audioKnopf(ohneKlammern(w.s), 'mini'), el('span', null, ohneKlammern(w.s)));
+        add(b, z, w.sa ? arEl('div', 'wb-bsp-ar', w.sa) : null); e.appendChild(b);
+      }
+      return e;
+    }
+    function zahlKachel(w) {
+      var e = el('article', 'wb-zahl'); e.onclick = function () { sprich(w.de); };
+      var d = (w.alt || [])[0] || '';
+      add(e, el('b', null, d), verdecken(el('span', null, w.de), verdeckt.de), verdecken(arEl('small', null, w.ar.replace(/\s*\(\d+\)$/, '')), verdeckt.ar));
+      return e;
+    }
     function zeichnen() {
-      leeren(liste); var q = fold(suche.value);
+      stopFolge(); leeren(liste); var q = fold(suche.value), qa = suche.value.trim();
       D.gruppen.forEach(function (g, gi) {
-        var ws = D.w.filter(function (w) { return w.g === gi && (!q || fold(w.de).indexOf(q) >= 0 || w.ar.indexOf(suche.value.trim()) >= 0); });
+        var ws = D.w.filter(function (w) { return w.g === gi && (!q || fold(w.de).indexOf(q) >= 0 || (qa && w.ar.indexOf(qa) >= 0)); });
         if (!ws.length) return;
-        liste.appendChild(add(el('div', 'ws-gruppe-titel'), el('h3', null, g.de), arEl('h3', null, g.ar)));
+        var sec = el('section', 'card wb-gruppe'); sec.id = 'wb-g' + gi;
+        var folge = [];
+        var kopf = add(el('div', 'wb-gkopf'), add(el('div'), el('h2', null, g.de), arEl('div', 'wb-gar', g.ar)), el('span', 'wb-anz', ws.length + ' Wörter'));
+        sec.appendChild(kopf);
+        var nurZahlen = ws.every(function (w) { return w.t === 'z' || /^die Zahl/.test(w.de); });
+        var grid = el('div', nurZahlen ? 'wb-zahlen' : 'wb-grid');
         ws.forEach(function (w) {
-          var z = el('div', 'ws-zeile-w'), de = el('div', 'de');
-          add(de, wortEl(w, 'b'), zusatz(w) ? el('small', null, zusatz(w)) : null);
-          var b = st(D, w).b;
-          add(z, audioKnopf(w.de, 'klein'), verdecken(de, verdeckt.de), verdecken(arEl('div', null, w.ar), verdeckt.ar), el('i', 'ws-punkt' + (b ? ' b' + b : '')));
-          if (w.s) { var bs = el('div', 'bsp'); add(bs, el('span', null, '„' + ohneKlammern(w.s) + '“'), w.sa ? arEl('div', null, w.sa) : null); z.appendChild(bs); }
-          liste.appendChild(z);
+          var e = nurZahlen && w.t === 'z' ? zahlKachel(w) : eintrag(w);
+          grid.appendChild(e); folge.push({ text: w.de, el: e });
         });
+        kopf.appendChild(spielKnopf(folge));
+        sec.appendChild(grid); liste.appendChild(sec);
       });
       if (D.dialog && D.dialog.length && !q) {
-        liste.appendChild(add(el('div', 'ws-gruppe-titel'), el('h3', null, 'Redemittel: Fragen und Antworten'), arEl('h3', null, 'تعبيرات: أسئلة وأجوبة')));
-        D.dialog.forEach(function (x) {
-          var z = el('div', 'ws-zeile-w'), de = el('div', 'de');
-          add(de, el('b', null, x.q), el('small', null, '→ ' + x.r));
-          add(z, audioKnopf(x.q + ' ' + x.r, 'klein'), verdecken(de, verdeckt.de), verdecken(arEl('div', null, x.qa + ' ← ' + x.ra), verdeckt.ar), el('i'));
-          liste.appendChild(z);
+        var rm = el('section', 'card wb-gruppe wb-rm'); rm.id = 'wb-rm';
+        var folge = [];
+        var kopf = add(el('div', 'wb-gkopf'), add(el('div'), el('h2', null, '💬 Redemittel: Fragen und Antworten'), arEl('div', 'wb-gar', 'تعبيرات المحادثة: سؤال وجواب')), el('span', 'wb-anz', D.dialog.length + ' Dialoge'));
+        rm.appendChild(kopf);
+        var themen = D.dialogThemen || {}, reihen = {};
+        D.dialog.forEach(function (x) { (reihen[x.k] = reihen[x.k] || []).push(x); });
+        Object.keys(reihen).forEach(function (k) {
+          var t = themen[k] || [k, ''];
+          var block = add(el('div', 'wb-rm-block'), add(el('div', 'wb-rm-titel'), el('strong', null, t[0]), arEl('span', null, t[1])));
+          reihen[k].forEach(function (x) {
+            var chat = el('div', 'wb-chat');
+            var a = add(el('div', 'wb-blase frage'), add(el('div', 'wb-bl-de'), audioKnopf(x.q, 'mini'), verdecken(el('span', null, x.q), verdeckt.de)), verdecken(arEl('div', 'wb-bl-ar', x.qa), verdeckt.ar));
+            var b = add(el('div', 'wb-blase antwort'), add(el('div', 'wb-bl-de'), audioKnopf(x.r, 'mini'), verdecken(el('span', null, x.r), verdeckt.de)), verdecken(arEl('div', 'wb-bl-ar', x.ra), verdeckt.ar));
+            add(chat, a, b); block.appendChild(chat);
+            folge.push({ text: x.q, el: a, pause: 350 }, { text: x.r, el: b, pause: 900 });
+          });
+          rm.appendChild(block);
         });
+        kopf.appendChild(spielKnopf(folge));
+        liste.appendChild(rm);
       }
+      if (!liste.firstChild) liste.appendChild(add(el('section', 'card'), el('p', null, 'Nichts gefunden. · لا توجد نتائج.')));
     }
     zeichnen();
+    window.addEventListener('pagehide', stopFolge);
+  }
+
+  // =====================================================================
+  //  Kapitelprüfung (alle Wörter des Kapitels, 8 Teile, Note wie bei Goethe)
+  // =====================================================================
+  function note(pz) {
+    if (pz >= 90) return ['sehr gut', 'ممتاز', 'n1'];
+    if (pz >= 80) return ['gut', 'جيد جدًّا', 'n2'];
+    if (pz >= 70) return ['befriedigend', 'جيد', 'n3'];
+    if (pz >= 60) return ['ausreichend', 'مقبول (ناجح)', 'n4'];
+    return ['nicht bestanden', 'غير ناجح', 'n5'];
+  }
+  function verteilen(liste, groesse) {          // Blöcke ohne Synonyme im selben Block
+    var bloecke = [], n = Math.ceil(liste.length / groesse);
+    for (var i = 0; i < n; i++) bloecke.push([]);
+    shuffle(liste).forEach(function (w) {
+      var ziel = bloecke.filter(function (b) { return b.length < groesse && !b.some(function (x) { return w.sg && x.sg === w.sg; }); })
+        .sort(function (a, b) { return a.length - b.length; })[0] || bloecke.sort(function (a, b) { return a.length - b.length; })[0];
+      ziel.push(w);
+    });
+    return bloecke.filter(function (b) { return b.length; });
+  }
+
+  // ----- Bausteine: jedes Item hat el, beantwortet(), pruefe() → {res, richtig}, zeige(r), loesen() (für Tests) -----
+  function iMC(kopfEl, opts, w) {
+    var box = el('div', 'pr-item'), liste = el('div', 'pr-opts'), wahl = null, kn = [];
+    box.appendChild(kopfEl);
+    shuffle(opts).forEach(function (o, i) {
+      var b = btn('pr-opt' + (o.ar ? ' ar' : ''), null, function () { if (box._zu) return; kn.forEach(function (k) { k.classList.remove('sel'); }); b.classList.add('sel'); wahl = o; box.classList.add('fertig'); zaehle(); });
+      if (o.ar) b.dir = 'rtl';
+      add(b, el('span', 'k', 'abcd'[i]), o.w ? wortEl(o.w) : el('span', null, o.t)); b._o = o; kn.push(b); liste.appendChild(b);
+    });
+    box.appendChild(liste);
+    var ok = opts.filter(function (o) { return o.ok; })[0];
+    return { el: box, w: w, beantwortet: function () { return !!wahl; },
+      pruefe: function () { return { res: !!(wahl && wahl.ok), richtig: ok.t }; },
+      zeige: function (r) { box._zu = true; kn.forEach(function (k) { k.disabled = true; if (k._o.ok) k.classList.add('ok'); else if (k._o === wahl) k.classList.add('falsch'); }); },
+      loesen: function () { kn.filter(function (k) { return k._o.ok; })[0].click(); } };
+  }
+  function iSelect(optionen, richtig, w, sortiert) {
+    var s = el('select', 'pr-select'); s.appendChild(el('option', null, '—')).value = '';
+    (sortiert ? optionen.slice().sort(function (a, b) { return a.localeCompare(b, 'de'); }) : shuffle(optionen)).forEach(function (o) { var op = el('option', null, o); op.value = o; s.appendChild(op); });
+    s.onchange = function () { s.classList.toggle('gewaehlt', !!s.value); zaehle(); };
+    var hinweis = el('span', 'pr-korr');
+    return { el: s, nach: hinweis, w: w, beantwortet: function () { return !!s.value; },
+      pruefe: function () { return { res: s.value === richtig, richtig: richtig }; },
+      zeige: function (r) { s.disabled = true; s.classList.add(r.res ? 'ok' : 'falsch'); if (!r.res) hinweis.textContent = '✓ ' + richtig; },
+      loesen: function () { s.value = richtig; s.onchange(); } };
+  }
+  function iText(antworten, w, mitArtikel, breit) {
+    var inp = el('input', 'pr-input' + (breit ? ' breit' : '')); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.lang = 'de';
+    inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off');
+    inp.oninput = zaehle; inp.onfocus = function () { letztesFeld = inp; };
+    var hinweis = el('span', 'pr-korr');
+    return { el: inp, nach: hinweis, w: w, beantwortet: function () { return !!inp.value.trim(); },
+      pruefe: function () { var r = inp.value.trim() ? pruefeText(inp.value, antworten, mitArtikel ? w : null) : { res: false }; r.richtig = antworten[0]; return r; },
+      zeige: function (r) { inp.disabled = true; inp.classList.add(r.res === true ? 'ok' : r.res === 'fast' ? 'fast' : 'falsch'); if (r.res !== true) hinweis.textContent = '✓ ' + antworten[0] + (r.note ? '  (' + r.note.split(' · ')[0] + ')' : ''); },
+      loesen: function () { inp.value = antworten[0]; } };
+  }
+  function iOrdnen(satz) {
+    var box = el('div', 'pr-item'), ziel = satz.de.split(' '), zeile = el('div', 'ws-zeile'), bank = el('div', 'ws-bank'), gew = [], tk = [];
+    if (satz.ar) box.appendChild(arEl('div', 'pr-frage-ar', satz.ar));
+    var gemischt = shuffle(ziel.map(function (t, i) { return { t: t, i: i }; }));
+    if (gemischt.map(function (x) { return x.t; }).join(' ') === satz.de) gemischt.push(gemischt.shift());
+    gemischt.forEach(function (x) {
+      var b = btn('ws-token', x.t, function () {
+        if (box._zu || b.classList.contains('weg')) return; b.classList.add('weg');
+        var c = btn('ws-token', x.t, function () { if (box._zu) return; c.remove(); b.classList.remove('weg'); gew.splice(gew.indexOf(x), 1); zaehle(); });
+        zeile.appendChild(c); gew.push(x); zaehle();
+      }); b._x = x; tk.push(b); bank.appendChild(b);
+    });
+    var hinweis = el('div', 'pr-korr');
+    add(box, zeile, bank, hinweis);
+    return { el: box, beantwortet: function () { return gew.length === ziel.length; },
+      pruefe: function () { return { res: gew.length === ziel.length && gew.map(function (x) { return x.t; }).join(' ') === satz.de, richtig: satz.de }; },
+      zeige: function (r) { box._zu = true; zeile.classList.add(r.res ? 'ok' : 'falsch'); if (!r.res) hinweis.textContent = '✓ ' + satz.de; },
+      loesen: function () { ziel.forEach(function (t) { tk.filter(function (b) { return b._x.t === t && !b.classList.contains('weg'); })[0].click(); }); } };
+  }
+  var letztesFeld = null, zaehle = function () {};
+
+  function baueTeile(D) {
+    var T = [], erfasst = {};
+    function markiere(w) { erfasst[w.de] = 1; }
+    var nomenL = D.w.filter(artikel), zahlen = D.w.filter(function (w) { return w.t === 'z'; }), verben = D.w.filter(function (w) { return w.konj; });
+    var sitW = (D.sit || []).map(function (s) { return D.w.filter(function (w) { return w.de === s.a; })[0]; });
+
+    // Teil 2–5 zuerst bestimmen (für die Abdeckung), Teil 1 = alle übrigen Wörter
+    nomenL.forEach(markiere); zahlen.forEach(markiere); verben.forEach(markiere); sitW.forEach(function (w) { if (w) markiere(w); });
+    var rest = D.w.filter(function (w) { return !erfasst[w.de]; });
+
+    // Teil 1: Zuordnung
+    if (rest.length) {
+      var t1 = { sek: 12, titel: 'Wörter und Bedeutungen', titelAr: 'الكلمات ومعانيها', anw: 'Was passt? Wählen Sie für jedes Wort die richtige Bedeutung (a–f).', anwAr: 'اختر لكل كلمة المعنى المناسب من القائمة.', items: [], bloecke: [] };
+      verteilen(rest, 6).forEach(function (blk) {
+        var bed = shuffle(blk), buch = 'abcdefgh', karte = el('div', 'pr-zuord'), links = el('div', 'pr-zu-l'), rechts = el('ol', 'pr-zu-r');
+        bed.forEach(function (w, i) { var li = arEl('li', null, w.ar); li.setAttribute('data-b', buch[i]); rechts.appendChild(li); });
+        shuffle(blk).forEach(function (w) {
+          var it = iSelect(bed.map(function (x, i) { return buch[i]; }), buch[bed.indexOf(w)], w, true);
+          var z = add(el('div', 'pr-zu-zeile'), el('span', 'pr-nr'), add(el('span', 'pr-zu-wort'), wortEl(w)), it.el, it.nach);
+          it.zeile = z; links.appendChild(z); t1.items.push(it);
+        });
+        add(karte, links, rechts); t1.bloecke.push(karte);
+      });
+      T.push(t1);
+    }
+
+    // Teil 2: Nomen
+    if (nomenL.length) {
+      var t2 = { sek: 8, titel: 'Nomen: Artikel und Plural', titelAr: 'الأسماء: أداة التعريف والجمع', anw: 'A: Ergänzen Sie den Artikel (der, die, das). B: Wählen Sie den Plural.', anwAr: 'أ: اختر أداة التعريف. ب: اختر صيغة الجمع الصحيحة.', items: [], zeilen: [] };
+      shuffle(nomenL).forEach(function (w) {
+        var it = iSelect(['der', 'die', 'das'], artikel(w), w, true);
+        it.zeile = add(el('div', 'pr-zeile'), el('span', 'pr-nr'), it.el, el('strong', null, nomen(w)), arEl('span', 'pr-mini-ar', w.ar), it.nach);
+        t2.items.push(it);
+      });
+      t2.items.push({ trenner: 'B · Plural · الجمع' });
+      shuffle(nomenL.filter(function (w) { return w.pl; })).slice(0, 8).forEach(function (w) {
+        var it = iSelect([w.pl].concat(pluralAblenker(w)), w.pl, w);
+        it.zeile = add(el('div', 'pr-zeile'), el('span', 'pr-nr'), wortEl(w, 'strong'), el('span', 'pr-pfeil', '→'), it.el, it.nach);
+        t2.items.push(it);
+      });
+      T.push(t2);
+    }
+
+    // Teil 3: Zahlen
+    if (zahlen.length) {
+      var t3 = { sek: 20, titel: 'Zahlen hören und schreiben', titelAr: 'الأعداد: استماع وكتابة', anw: 'A: Hören Sie die Zahl (höchstens 2×) und schreiben Sie sie in Ziffern. B: Schreiben Sie die Zahl als Wort.', anwAr: 'أ: استمع إلى العدد (مرتين على الأكثر) واكتبه بالأرقام. ب: اكتب العدد بالحروف الألمانية.', items: [] };
+      var zs = shuffle(zahlen), haelfte = Math.ceil(zs.length / 2);
+      zs.slice(0, haelfte).forEach(function (w) {
+        var it = iText([].concat(w.alt || [], [w.de]), w);
+        it.zeile = add(el('div', 'pr-zeile'), el('span', 'pr-nr'), hoerKnopf(w.de), it.el, it.nach); t3.items.push(it);
+      });
+      t3.items.push({ trenner: 'B · als Wort schreiben · اكتب بالحروف' });
+      zs.slice(haelfte).forEach(function (w) {
+        var it = iText([w.de].concat((w.alt || []).filter(function (x) { return !/\d/.test(x); })), w);
+        it.zeile = add(el('div', 'pr-zeile'), el('span', 'pr-nr'), el('b', 'pr-ziffer', (w.alt || [])[0]), el('span', 'pr-pfeil', '='), it.el, it.nach); t3.items.push(it);
+      });
+      T.push(t3);
+    }
+
+    // Teil 4: Verben
+    if (verben.length) {
+      var t4 = { sek: 20, titel: 'Verben konjugieren', titelAr: 'تصريف الأفعال', anw: 'Ergänzen Sie die richtige Verbform.', anwAr: 'اكتب الفعل في الصيغة الصحيحة مع الضمير.', items: [] };
+      shuffle(verben).forEach(function (w) {
+        var p = zufall(PERS), it = iText([w.konj[p[0]]], w);
+        it.zeile = add(el('div', 'pr-zeile'), el('span', 'pr-nr'), el('strong', 'pr-pers', p[1]), it.el, el('span', 'pr-inf', '(' + w.de + ')'), arEl('span', 'pr-mini-ar', w.ar), it.nach);
+        t4.items.push(it);
+      });
+      T.push(t4);
+    }
+
+    // Teil 5: Redemittel
+    var t5 = { sek: 20, titel: 'Redemittel: Was sagen Sie?', titelAr: 'التعبيرات: ماذا تقول؟', anw: 'Lesen Sie die Situation. Was sagen Sie? Wählen Sie a, b, c oder d.', anwAr: 'اقرأ الموقف، ثم اختر ما تقوله.', items: [] };
+    shuffle(D.sit || []).forEach(function (s) {
+      var w = D.w.filter(function (x) { return x.de === s.a; })[0];
+      var k = add(el('div', 'pr-frage'), el('span', 'pr-nr'), add(el('div'), el('div', 'pr-sit', s.s), arEl('div', 'pr-frage-ar', s.sa)));
+      t5.items.push(iMC(k, [{ t: s.a, ok: true }].concat(s.d.map(function (d) { return { t: d }; })), w));
+    });
+    shuffle(D.dialog || []).slice(0, 8).forEach(function (x) {
+      var a = aufgDialog(D, x);
+      var k = add(el('div', 'pr-frage'), el('span', 'pr-nr'), add(el('div'), add(el('div', 'pr-sit'), document.createTextNode('Sie hören: „' + x.q + '“ – Was passt?')), arEl('div', 'pr-frage-ar', x.qa)));
+      t5.items.push(iMC(k, a.opts, null));
+    });
+    if (t5.items.length) T.push(t5);
+
+    // Teil 6: Lückentext
+    if ((D.texte || []).length) {
+      var t6 = { sek: 12, titel: 'Lesen: Lückentext', titelAr: 'قراءة: نص بفراغات', anw: 'Lesen Sie den Text und ergänzen Sie die Lücken. Jedes Wort passt nur einmal.', anwAr: 'اقرأ النص وأكمل الفراغات. كل كلمة تناسب فراغًا واحدًا فقط.', items: [], texte: [] };
+      D.texte.forEach(function (tx) {
+        var box = add(el('div', 'pr-text'), add(el('div', 'pr-text-titel'), el('strong', null, tx.titel), arEl('span', null, tx.titelAr)));
+        var bankEl = el('div', 'pr-bank'); tx.bank.slice().sort(function (a, b) { return a.localeCompare(b, 'de'); }).forEach(function (b) { bankEl.appendChild(el('span', null, b)); });
+        box.appendChild(bankEl);
+        tx.text.split('\n').forEach(function (zeile) {
+          var p = el('p');
+          zeile.split(/(\(\d+:[^)]+\))/).forEach(function (teil) {
+            var m = /^\((\d+):([^)]+)\)$/.exec(teil);
+            if (!m) { if (teil) p.appendChild(document.createTextNode(teil)); return; }
+            var it = iSelect(tx.bank, m[2], null, true); it.nrEl = el('span', 'pr-nr klein');
+            add(p, it.nrEl, it.el, it.nach); t6.items.push(it);
+          });
+          box.appendChild(p);
+        });
+        t6.texte.push(box);
+      });
+      T.push(t6);
+    }
+
+    // Teil 7: Schreiben
+    var sch = shuffle(D.w.filter(function (w) { return w.t !== 'z' && sprechbar(w) && w.de.split(' ').length <= 3; })).slice(0, 10);
+    if (sch.length) {
+      var t7 = { sek: 30, titel: 'Schreiben: Wie heißt das auf Deutsch?', titelAr: 'كتابة: ما الكلمة بالألمانية؟', anw: 'Schreiben Sie das Wort auf Deutsch. Nomen immer mit Artikel!', anwAr: 'اكتب الكلمة بالألمانية. اكتب الأسماء دائمًا مع أداة التعريف.', items: [] };
+      sch.forEach(function (w) {
+        var it = iText([w.de].concat(w.alt || []), w, true, true);
+        it.zeile = add(el('div', 'pr-zeile'), el('span', 'pr-nr'), arEl('strong', 'pr-ar-wort', w.ar), it.el, it.nach); t7.items.push(it);
+      });
+      T.push(t7);
+    }
+
+    // Teil 8: Sätze bauen
+    var saetze = shuffle(satzListe(D, D.w)).slice(0, 5);
+    if (saetze.length) {
+      var t8 = { sek: 40, titel: 'Sätze bauen', titelAr: 'تكوين الجمل', anw: 'Bringen Sie die Wörter in die richtige Reihenfolge.', anwAr: 'رتّب الكلمات لتكوين جملة صحيحة.', items: [] };
+      saetze.forEach(function (s) { var it = iOrdnen(s); it.el.insertBefore(el('span', 'pr-nr'), it.el.firstChild); t8.items.push(it); });
+      T.push(t8);
+    }
+    return T;
+  }
+  function hoerKnopf(text) {
+    var n = 0, b = btn('pr-hoer', '▶ 2×', function () { if (n >= 2) return; n++; sprich(text); b.textContent = n >= 2 ? '✓' : '▶ 1×'; if (n >= 2) b.disabled = true; });
+    b.title = 'Anhören (höchstens 2×) · استمع (مرتين على الأكثر)'; return b;
+  }
+  function alleItems(T) { var a = []; T.forEach(function (t) { t.items.forEach(function (i) { if (!i.trenner) a.push(i); }); }); return a; }
+
+  function pruefung(D) {
+    leeren(app); nachOben(); document.onkeydown = null; obenStats();
+    var T = baueTeile(D), items = alleItems(T), minuten = Math.max(15, Math.ceil(T.reduce(function (s, t) { return s + (t.sek || 25) * t.items.filter(function (x) { return !x.trenner; }).length; }, 0) / 60 / 5) * 5);
+    INTERN.pruefungTeile = T;
+    var karte = el('section', 'card pr-intro');
+    add(karte, el('div', 'pr-badge', 'Kapitelprüfung · امتحان الدرس'), el('h1', null, 'Kapitel ' + D.k + ': ' + D.titel), el('p', 'ws-mini', (kursInfo(D.kurs) || {}).name + ' · Wortschatz und Redemittel'));
+    var tab = el('table', 'pr-tab'), tb = el('tbody');
+    add(tab, add(el('thead'), add(el('tr'), el('th', null, 'Teil'), el('th', null, 'Inhalt'), el('th', null, 'المحتوى'), el('th', null, 'Punkte'))), tb);
+    T.forEach(function (t, i) { add(tb, add(el('tr'), el('td', null, String(i + 1)), el('td', null, t.titel), arEl('td', null, t.titelAr), el('td', null, String(t.items.filter(function (x) { return !x.trenner; }).length)))); });
+    add(tb, add(el('tr', 'summe'), el('td'), el('td', null, 'Gesamt'), arEl('td', null, 'المجموع'), el('td', null, String(items.length))));
+    karte.appendChild(tab);
+    var regeln = arEl('ul', 'pr-regeln');
+    ['يغطي الامتحان كل كلمات الدرس (' + D.w.length + ' كلمة وعبارة) وتعبيرات المحادثة.', 'المدة: ' + minuten + ' دقيقة. يظهر الوقت المتبقي في الشريط العلوي، وعند انتهائه يُسلَّم الامتحان تلقائيًّا.', 'يمكنك سماع كل عدد في جزء الاستماع مرتين على الأكثر.', 'الإجابة القريبة جدًّا (خطأ إملائي بسيط) تحصل على نصف درجة.', 'النجاح من 60 %. التقدير: ممتاز 90 % · جيد جدًّا 80 % · جيد 70 % · مقبول 60 %.', 'بعد التسليم ترى نتيجة كل جزء، والإجابات الصحيحة، والكلمات التي تحتاج إلى مراجعة.']
+      .forEach(function (t) { regeln.appendChild(el('li', null, t)); });
+    karte.appendChild(regeln);
+    var nameIn = el('input', 'ws-suche pr-name'); nameIn.placeholder = 'Ihr Name (für den Ausdruck, freiwillig) · اسمك (اختياري)'; nameIn.maxLength = 60;
+    try { nameIn.value = localStorage.getItem('ha_ws_name') || ''; } catch (e) {}
+    add(karte, nameIn, add(el('div', 'ws-ende-btns'), btn('btn gold pr-start', '▶ Prüfung beginnen · ابدأ الامتحان', function () { try { localStorage.setItem('ha_ws_name', nameIn.value.trim()); } catch (e) {} los(); }), btn('btn ws-btn2', '← Kapitel', function () { kapitelSeite(D); })));
+    app.appendChild(karte);
+
+    function los() {
+      leeren(app); nachOben();
+      var start = Date.now(), ende = start + minuten * 60000, abgegeben = false;
+      var leiste = el('div', 'pr-leiste'), uhr = el('span', 'pr-uhr'), stand = el('span', 'pr-stand'), sprung = el('div', 'pr-sprung');
+      var umBar = el('span', 'pr-umlaute');
+      ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].forEach(function (z) {
+        var b = btn(null, z, function () { var f = letztesFeld; if (!f || f.disabled) return; var p = f.selectionStart || f.value.length; f.value = f.value.slice(0, p) + z + f.value.slice(f.selectionEnd || p); f.focus(); f.setSelectionRange(p + 1, p + 1); zaehle(); });
+        b.tabIndex = -1; b.onmousedown = function (e) { e.preventDefault(); }; umBar.appendChild(b);
+      });
+      var abgabe = btn('btn gold', 'Abgeben · تسليم', function () { abgeben(false); });
+      add(leiste, add(el('div', 'pr-l1'), uhr, stand, umBar, abgabe), sprung);
+      app.appendChild(leiste);
+      var nr = 0;
+      T.forEach(function (t, ti) {
+        var sec = el('section', 'card pr-teil'); sec.id = 'pr-t' + (ti + 1);
+        var pk = t.items.filter(function (x) { return !x.trenner; }).length;
+        add(sec, add(el('div', 'pr-teil-kopf'), el('span', 'pr-teil-nr', 'Teil ' + (ti + 1)), add(el('div'), el('h2', null, t.titel), arEl('div', null, t.titelAr)), el('span', 'pr-punkte', pk + ' P.')),
+          el('p', 'pr-anw', t.anw), arEl('p', 'pr-anw-ar', t.anwAr));
+        var a = el('a', null, String(ti + 1)); a.href = '#pr-t' + (ti + 1); a.title = t.titel; sprung.appendChild(a); t._link = a;
+        if (t.bloecke) t.bloecke.forEach(function (b) { sec.appendChild(b); });
+        if (t.texte) t.texte.forEach(function (b) { sec.appendChild(b); });
+        t.items.forEach(function (it) {
+          if (it.trenner) { sec.appendChild(el('div', 'pr-trenner', it.trenner)); return; }
+          nr++;
+          var host = it.zeile || it.el;
+          var nrEl = it.nrEl || host.querySelector('.pr-nr'); if (nrEl) nrEl.textContent = nr;
+          if (!t.bloecke && !t.texte) sec.appendChild(host);
+          it.teil = t;
+        });
+        app.appendChild(sec);
+      });
+      var fuss = add(el('section', 'card pr-fuss'), arEl('p', null, 'راجع إجاباتك، ثم اضغط «تسليم».'), btn('btn gold pr-start', 'Prüfung abgeben · تسليم الامتحان', function () { abgeben(false); }));
+      app.appendChild(fuss);
+      zaehle = function () {
+        var n = items.filter(function (i) { return i.beantwortet(); }).length;
+        stand.textContent = '✎ ' + n + ' / ' + items.length;
+        T.forEach(function (t) { var its = t.items.filter(function (x) { return !x.trenner; }); t._link.classList.toggle('voll', its.every(function (i) { return i.beantwortet(); })); });
+      };
+      zaehle();
+      function tick() {
+        if (abgegeben) return;
+        var rest = Math.max(0, ende - Date.now()), m = Math.floor(rest / 60000), s = Math.floor(rest % 60000 / 1000);
+        uhr.textContent = '⏱ ' + m + ':' + ('0' + s).slice(-2); uhr.classList.toggle('knapp', rest < 300000);
+        if (rest <= 0) { abgeben(true); return; }
+        setTimeout(tick, 1000);
+      }
+      tick();
+      var warnen = function (e) { if (!abgegeben) { e.preventDefault(); e.returnValue = ''; } };
+      window.addEventListener('beforeunload', warnen);
+      INTERN.abgeben = function () { abgeben(true); };
+
+      function abgeben(auto) {
+        if (abgegeben) return;
+        var offen = items.filter(function (i) { return !i.beantwortet(); }).length;
+        if (!auto && offen && !confirm(offen + ' Aufgaben sind noch offen. Trotzdem abgeben?\nلم تُجب عن ' + offen + ' سؤالًا. هل تريد التسليم؟')) return;
+        abgegeben = true; window.removeEventListener('beforeunload', warnen);
+        var sum = 0, fehlerW = [], gesehen = {};
+        T.forEach(function (t) { t._p = 0; t._n = 0; });
+        items.forEach(function (it) {
+          var r = it.pruefe(); it.zeige(r);
+          var p = r.res === true ? 1 : r.res === 'fast' ? 0.5 : 0; sum += p; it.teil._p += p; it.teil._n++;
+          if (it.w) { lernen(D, it.w, r.res); if (r.res !== true && !gesehen[it.w.de]) { gesehen[it.w.de] = 1; fehlerW.push(it.w); } }
+        });
+        var pz = Math.round(sum / items.length * 100), N = note(pz), dauer = Math.round((Date.now() - start) / 1000);
+        S.pruef = S.pruef || {}; var alt = S.pruef[dKey(D)] || {};
+        S.pruef[dKey(D)] = { best: Math.max(alt.best || 0, pz), letzte: pz, datum: heute() };
+        xpPlus(pz >= 90 ? 100 : pz >= 60 ? 50 : 10); speichern(); obenStats();
+        leiste.classList.add('zu'); umBar.remove(); abgabe.remove(); fuss.remove(); uhr.textContent = '⏱ ' + Math.floor(dauer / 60) + ':' + ('0' + dauer % 60).slice(-2);
+        stand.textContent = sum + ' / ' + items.length + ' P.';
+        var erg = el('section', 'card pr-ergebnis ' + N[2]);
+        var nm = ''; try { nm = localStorage.getItem('ha_ws_name') || ''; } catch (e) {}
+        add(erg, el('div', 'pr-badge', 'Ergebnis · النتيجة' + (auto ? ' (Zeit abgelaufen · انتهى الوقت)' : '')),
+          el('h1', null, 'Kapitel ' + D.k + ': ' + D.titel), nm ? el('p', 'pr-name-z', nm + ' · ' + new Date().toLocaleDateString('de-DE')) : el('p', 'pr-name-z', new Date().toLocaleDateString('de-DE')),
+          add(el('div', 'pr-note'), el('div', 'pz', pz + ' %'), add(el('div'), el('strong', null, N[0]), arEl('div', null, N[1]), el('small', null, sum + ' von ' + items.length + ' Punkten · ' + Math.floor(dauer / 60) + ' Min.'))));
+        var tt = el('div', 'pr-teile-erg');
+        T.forEach(function (t, i) {
+          var q = t._n ? Math.round(t._p / t._n * 100) : 0, bar = el('div', 'ws-bar'), bi = el('i'); bar.appendChild(bi); bi.style.width = q + '%';
+          bi.style.background = q >= 80 ? 'var(--ok)' : q >= 60 ? 'var(--gold)' : 'var(--bad)';
+          add(tt, add(el('div', 'pr-te'), el('span', 'n', 'Teil ' + (i + 1)), add(el('span', 't'), document.createTextNode(t.titel), arEl('small', null, t.titelAr)), bar, el('b', null, t._p + '/' + t._n)));
+        });
+        erg.appendChild(tt);
+        if (fehlerW.length) {
+          erg.appendChild(el('p', 'ws-anw', 'Diese ' + fehlerW.length + ' Wörter sollten Sie wiederholen: · كلمات تحتاج إلى مراجعة:'));
+          var ul = el('div', 'pr-fehlerwoerter');
+          fehlerW.forEach(function (w) { add(ul, add(el('span', 'chip'), audioKnopf(w.de, 'mini'), wortEl(w), arEl('small', null, w.ar))); });
+          erg.appendChild(ul);
+        } else erg.appendChild(el('p', 'korr-lob', '🏆 Alles richtig! · كل الإجابات صحيحة!'));
+        add(erg, add(el('div', 'ws-ende-btns no-print'),
+          fehlerW.length ? btn('btn', '🔁 Fehler üben · تدرّب على الأخطاء', function () { sitzung(D, 'Fehler üben', fehlerW.map(function (w, i) { return i % 2 && sprechbar(w) ? aufgSchreiben(D, w) : aufgDeutsch(D, w); }), {}); }) : null,
+          btn('btn ws-btn2', '🖨 Drucken · طباعة', function () { window.print(); }),
+          btn('btn ws-btn2', '🎓 Neue Prüfung · امتحان جديد', function () { pruefung(D); }),
+          btn('btn ws-btn2', '← Kapitel', function () { kapitelSeite(D); })),
+          arEl('p', 'ws-mini', 'تحت النتيجة تجد الامتحان كاملًا: الإجابات الصحيحة باللون الأخضر، والخاطئة بالأحمر مع الحل الصحيح.'));
+        app.insertBefore(erg, leiste.nextSibling);
+        nachOben(); ton('ende'); if (pz >= 80) konfetti();
+      }
+    }
   }
 
   // =====================================================================
   //  Start
   // =====================================================================
   // für die automatischen Tests (tools\test): keine Geheimnisse, die Daten sind ohnehin öffentlich
-  var INTERN = window.WS_INTERN = { modi: modi, testItems: testItems, pruefeText: pruefeText, pluralAblenker: pluralAblenker, satzListe: satzListe, artikel: artikel, luecken: luecken, kapitelSeite: kapitelSeite, sprechbar: sprechbar };
+  var INTERN = window.WS_INTERN = { modi: modi, testItems: testItems, pruefeText: pruefeText, pluralAblenker: pluralAblenker, satzListe: satzListe, artikel: artikel, luecken: luecken, kapitelSeite: kapitelSeite, sprechbar: sprechbar, woerterbuch: function (D) { woerterbuch(D); }, pruefung: function (D) { pruefung(D); }, baueTeile: baueTeile };
   obenStats();
   if (KURS && KAP) {
     ladeSkript('wortschatz/' + KURS + '/k' + KAP + '.js').then(function () {
