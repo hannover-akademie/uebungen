@@ -166,9 +166,12 @@
   function uebersicht() {
     document.title = 'Wortschatztrainer | Hannover Sprachakademie';
     var kurse = Object.keys(WSCFG);
+    // Mit ?kurs=a1 (Kreise auf der Startseite): nur dieses Niveau, keine zweite Niveauwahl
+    var nurEiner = !!(KURS && WSCFG[KURS] && kursInfo(KURS));
+    if (nurEiner) { kurse = [KURS]; document.title = 'Wortschatztrainer ' + KURS.toUpperCase() + ' | Hannover Sprachakademie'; }
     Promise.all(kurse.map(function (id) { return Promise.all(WSCFG[id].map(function (n) { return ladeSkript('wortschatz/' + id + '/k' + n + '.js'); })); })).then(function () {
       leeren(app); obenStats();
-      var hero = add(el('section', 'ws-hero'), el('div', 'crumb'), el('h1', null, 'Wortschatztrainer'),
+      var hero = add(el('section', 'ws-hero'), el('div', 'crumb'), el('h1', null, nurEiner ? 'Wortschatztrainer ' + KURS.toUpperCase() : 'Wortschatztrainer'),
         arEl('p', null, 'تدرّب على كل كلمات الدرس وتعبيراته: بطاقات تعليمية، ونطق، وأدوات التعريف، وصيغ الجمع، والكتابة، والمحادثات، واختبار في نهاية كل درس.'));
       hero.querySelector('.crumb').appendChild(el('a', null, '← Übungen & Tests')).href = 'index.html';
       var gel = 0; Object.keys(S.w).forEach(function (k) { if (S.w[k].b >= 3) gel++; });
@@ -187,7 +190,8 @@
       // Kurswahl: Reiter A1 / A2 … ganz oben, damit kein Kurs unter einem anderen „verschwindet“
       var sektionen = {}, reiter = {};
       var wahl = add(el('section', 'card ws-kurswahl'), el('h2', null, 'Niveau wählen · اختر المستوى'));
-      var reihe = el('div', 'ws-kurs-reiter'); wahl.appendChild(reihe); app.appendChild(wahl);
+      var reihe = el('div', 'ws-kurs-reiter'); wahl.appendChild(reihe);
+      if (!nurEiner) app.appendChild(wahl);
       function zeigeKurs(id) {
         Object.keys(sektionen).forEach(function (k) { sektionen[k].hidden = k !== id; reiter[k].classList.toggle('aktiv', k === id); reiter[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); });
         try { history.replaceState(null, '', 'wortschatz.html?kurs=' + id); } catch (e) {}
@@ -237,7 +241,7 @@
     if (!auswahl) { auswahl = {}; D.gruppen.forEach(function (g, i) { auswahl[i] = true; }); }
     var I = kapInfo(D);
     var hero = el('section', 'ws-hero'), cr = el('div', 'crumb');
-    var a1 = el('a', null, 'Wortschatztrainer'); a1.href = 'wortschatz.html';
+    var a1 = el('a', null, 'Wortschatztrainer ' + D.kurs.toUpperCase()); a1.href = 'wortschatz.html?kurs=' + D.kurs;
     add(cr, a1, document.createTextNode(' › ' + K.name));
     add(hero, cr, el('h1', null, 'Kapitel ' + D.k + ': ' + D.titel), arEl('p', null, 'كل كلمات الدرس ' + D.k + ' وتعبيراته في تمارين تفاعلية'));
     var stats = el('div', 'ws-stats');
