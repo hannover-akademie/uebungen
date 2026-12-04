@@ -36,3 +36,13 @@
         box.appendChild(sec);
       });
     })();
+
+/* Wortschatztrainer-Kreise (Startseite): Kapitelzahl aus config.js; Niveaus ohne Kapitel = „bald“ (nicht klickbar) */
+(function () {
+  var W = (window.HA_CONFIG || {}).wortschatz || {};
+  [].forEach.call(document.querySelectorAll('.wt-kreis'), function (a) {
+    var n = (W[a.getAttribute('data-kurs')] || []).length, i = a.querySelector('i');
+    if (n) { i.textContent = n + ' Kapitel'; }
+    else { a.classList.add('bald'); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); i.textContent = 'bald · قريبًا'; }
+  });
+})();

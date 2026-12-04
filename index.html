@@ -72,22 +72,19 @@
       </a>
     </section>
     <section class="card" id="wortschatz">
-      <h2>Wortschatztrainer</h2>
-      <a class="final-card einst" href="wortschatz.html?kurs=a1">
-        <span class="trophy">🃏</span>
-        <span><strong>Wortschatztrainer A1 – Netzwerk neu</strong><small>Alle Wörter und Wendungen jedes Kapitels: Karteikarten · Hören · Artikel · Plural · Schreiben · Dialoge · Kapiteltest</small><em class="ar">تدريب تفاعلي على كل كلمات الدرس وتعبيراته، مع النطق والمعنى والمراجعة التلقائية</em></span>
-        <span class="go">Üben →</span>
-      </a>
-      <a class="final-card einst" href="wortschatz.html?kurs=a2">
-        <span class="trophy">🗣️</span>
-        <span><strong>Wortschatztrainer A2 – Netzwerk neu</strong><small>Alle Wörter und Wendungen jedes Kapitels mit Schwerpunkt Sprechen: Rollenspiele · Sprechkarten · Dialoge · Kapiteltest</small><em class="ar">تدريب تفاعلي على مفردات كل درس مع التركيز على المحادثة: لعب الأدوار وبطاقات التحدث والحوارات</em></span>
-        <span class="go">Üben →</span>
-      </a>
-      <a class="final-card einst" href="wortschatz.html?kurs=b1">
-        <span class="trophy">💬</span>
-        <span><strong>Wortschatztrainer B1 – Netzwerk neu</strong><small>Wortschatz, Redemittel und feste Wendungen jedes Kapitels: Situationen · Rollenspiele · Sprechkarten · Kapiteltest</small><em class="ar">تدريب تفاعلي على مفردات كل درس وتعبيراته الاصطلاحية، مع التركيز على العبارات الجاهزة (Redemittel) والمحادثة</em></span>
-        <span class="go">Üben →</span>
-      </a>
+      <div class="wt-kopf">
+        <h2>🃏 Wortschatztrainer</h2>
+        <p>Alle Wörter, Redemittel und Wendungen jedes Kapitels – mit Karteikarten, Hören, Dialogen, Rollenspielen und Kapiteltest.</p>
+        <p class="ar">تدريب تفاعلي على كل كلمات الدرس وتعبيراته، مع النطق والحوارات ولعب الأدوار واختبار في نهاية كل درس. اختر مستواك:</p>
+      </div>
+      <nav class="wt-kreise" aria-label="Wortschatztrainer: Niveau wählen">
+        <a class="wt-kreis" data-kurs="a1" href="wortschatz.html?kurs=a1" title="Netzwerk neu A1 · Grundwortschatz"><b>A1</b><small>Netzwerk neu</small><i></i></a>
+        <a class="wt-kreis" data-kurs="a2" href="wortschatz.html?kurs=a2" title="Netzwerk neu A2 · Schwerpunkt Sprechen"><b>A2</b><small>Netzwerk neu</small><i></i></a>
+        <a class="wt-kreis" data-kurs="b1" href="wortschatz.html?kurs=b1" title="Netzwerk neu B1 · Redemittel und Wendungen"><b>B1</b><small>Netzwerk neu</small><i></i></a>
+        <a class="wt-kreis" data-kurs="b2" href="wortschatz.html?kurs=b2" title="Aspekte neu B2"><b>B2</b><small>Aspekte neu</small><i></i></a>
+        <a class="wt-kreis" data-kurs="c1" href="wortschatz.html?kurs=c1" title="Aspekte neu C1"><b>C1</b><small>Aspekte neu</small><i></i></a>
+      </nav>
+
     </section>
     <div id="kurse"></div>  </main>
   <footer class="foot">© Hannover Sprachakademie
@@ -99,6 +96,7 @@
       zugeschnitten und verkleinert</small>
   </footer>
   <script src="config.js"></script>
+
   <script src="assets/index.js"></script>
   <script src="assets/nav.js"></script>
 </body>
