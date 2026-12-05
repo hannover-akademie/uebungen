@@ -10,7 +10,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function norm(s) { return String(s).toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[.,!?;:„“"'()]/g, '').replace(/\s+/g, ' ').trim(); }
 
-  var ARTEN = { 'Blog': 'تدوينة', 'Forum': 'منتدى', 'Interview': 'مقابلة', 'Informationstext': 'نص معلوماتي', 'Ratgeber': 'نصائح', 'E-Mail': 'رسالة إلكترونية', 'Zeitungsartikel': 'مقال صحفي', 'Anzeige': 'إعلان', 'Brief': 'رسالة', 'Dialog': 'حوار', 'Umfrage': 'استطلاع رأي', 'Leserbrief': 'رسائل القرّاء' };
+  var ARTEN = { 'Blog': 'تدوينة', 'Forum': 'منتدى', 'Interview': 'مقابلة', 'Informationstext': 'نص معلوماتي', 'Ratgeber': 'نصائح', 'E-Mail': 'رسالة إلكترونية', 'Zeitungsartikel': 'مقال صحفي', 'Anzeige': 'إعلان', 'Brief': 'رسالة', 'Dialog': 'حوار', 'Umfrage': 'استطلاع رأي', 'Leserbrief': 'رسائل القرّاء', 'Reportage': 'تحقيق صحفي', 'Kommentar': 'مقال رأي' };
 
   // Sätze trennen (nicht nach Zahlen wie „1.“ und nur vor einem Großbuchstaben, „ oder einer Zahl)
   function saetze(t) {
