@@ -76,3 +76,21 @@
 .bl-lv-kopf b { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; color: #fff; font: 800 18px 'Nunito', sans-serif; }
 .bl-lv-kopf h2 { margin: 0; color: var(--s-navy); font-size: 24px; }
 .bl-lv-kopf p { margin: 0; color: var(--s-muted); }
+
+/* Vorlesen (Hören + Lesen) */
+.ak-hoeren { margin: 0 0 16px; padding: 14px 18px; border-radius: 18px; background: #fff8e6; border: 1px solid #f1d58f; }
+.ak-h-kopf b { font: 800 16.5px 'Cairo', sans-serif; color: var(--s-navy); }
+.ak-h-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.ak-h-play { min-width: 150px; }
+.ak-h-k { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--s-line); background: #fff; color: var(--s-navy); font: 700 14px 'Cairo', sans-serif; cursor: pointer; }
+.ak-h-k.an { background: var(--s-navy); border-color: var(--s-navy); color: #fff; }
+.ak-h-k:disabled { opacity: .4; cursor: default; }
+.ak-h-tempo { display: inline-flex; gap: 4px; }
+.ak-h-info { margin: 10px 0 0; font: 600 13.5px/1.7 'Cairo', sans-serif; color: var(--s-muted); }
+.ak-s { cursor: pointer; border-radius: 5px; transition: background .2s, box-shadow .2s; }
+.ak-s:hover { background: #f3f6fb; }
+.ak-s.ak-jetzt { background: #ffe39a; box-shadow: 0 0 0 3px #ffe39a; }
+.ak-text.verdeckt { filter: blur(7px); user-select: none; }
+.ak-rolle { color: var(--s-navy); font-weight: 800; }
+.ak-dialog { padding-left: 12px; border-left: 3px solid var(--s-line); }
+@media print { .ak-hoeren { display: none; } }

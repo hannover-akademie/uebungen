@@ -10,6 +10,98 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function norm(s) { return String(s).toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[.,!?;:„“"'()]/g, '').replace(/\s+/g, ' ').trim(); }
 
+  var ARTEN = { 'Blog': 'تدوينة', 'Forum': 'منتدى', 'Interview': 'مقابلة', 'Informationstext': 'نص معلوماتي', 'Ratgeber': 'نصائح', 'E-Mail': 'رسالة إلكترونية', 'Zeitungsartikel': 'مقال صحفي', 'Anzeige': 'إعلان', 'Brief': 'رسالة' };
+
+  // Sätze trennen (nicht nach Zahlen wie „1.“ und nur vor einem Großbuchstaben, „ oder einer Zahl)
+  function saetze(t) {
+    var res = [], last = 0, m, re = /([.!?…]+)([“"»]?)(\s+)/g;
+    while ((m = re.exec(t))) {
+      var ende = m.index + m[1].length + m[2].length;
+      if (m[1] === '.' && /\d/.test(t.charAt(m.index - 1))) continue;
+      if (!/[A-ZÄÖÜ„"\d]/.test(t.charAt(re.lastIndex))) continue;
+      res.push(t.slice(last, ende)); last = re.lastIndex;
+    }
+    res.push(t.slice(last));
+    return res.filter(function (x) { return x.trim(); });
+  }
+
+  // ---------- Vorlesen mit der Sprachausgabe des Browsers (Satz für Satz, aktueller Satz markiert) ----------
+  var synth = window.speechSynthesis;
+  function deStimmen() { return synth ? synth.getVoices().filter(function (v) { return /^de([-_]|$)/i.test(v.lang); }) : []; }
+  function stimmenWaehlen() {
+    var rang = function (v) { return (/natural|online|neural|premium|enhanced/i.test(v.name) ? 0 : 1) + (/de[-_]DE/i.test(v.lang) ? 0 : 0.5); };
+    var vs = deStimmen().sort(function (x, y) { return rang(x) - rang(y); });
+    var W = /katja|hedda|anna|petra|helena|marlene|vicki|amala|seraphina|elke|gisela|louisa|maja|tanja|ingrid|klara|female|weiblich|google deutsch/i;
+    var M = /stefan|conrad|markus|yannick|hans|killian|florian|ralf|bernd|kasper|viktor|christoph|male|männlich/i;
+    var ws = vs.filter(function (v) { return W.test(v.name) && !M.test(v.name); }), ms = vs.filter(function (v) { return M.test(v.name); });
+    var w = ws[0] || vs[0] || null, mm = ms[0] || null;
+    return {
+      w: { v: w, pitch: 1 },
+      w2: ws[1] ? { v: ws[1], pitch: 1 } : { v: w, pitch: 1.2 },
+      m: mm ? { v: mm, pitch: 1 } : { v: w, pitch: 0.75 },
+      m2: ms[1] ? { v: ms[1], pitch: 1 } : (mm ? { v: mm, pitch: 0.85 } : { v: w, pitch: 0.65 })
+    };
+  }
+  function vorleser(spans, textBox) {
+    var box = el('section', 'ak-hoeren'); box.dir = 'rtl';
+    var kopf = el('div', 'ak-h-kopf');
+    kopf.appendChild(el('b', null, '🎧 استمع إلى النص واقرأ معه'));
+    box.appendChild(kopf);
+    var leiste = el('div', 'ak-h-leiste');
+    var play = el('button', 's-btn gold ak-h-play', '▶ استمع · Anhören'); play.type = 'button';
+    var stop = el('button', 'ak-h-k', '⏹'); stop.type = 'button'; stop.title = 'إيقاف'; stop.disabled = true;
+    var tempo = el('div', 'ak-h-tempo');
+    var rate = 1;
+    [['🐢 بطيء', 0.8], ['عادي', 1]].forEach(function (t) {
+      var b = el('button', 'ak-h-k' + (t[1] === 1 ? ' an' : ''), t[0]); b.type = 'button';
+      b.onclick = function () { rate = t[1]; [].forEach.call(tempo.children, function (x) { x.classList.remove('an'); }); b.classList.add('an'); if (laeuft) { starte(idx); } };
+      tempo.appendChild(b);
+    });
+    var verst = el('button', 'ak-h-k', '🙈 أخفِ النص'); verst.type = 'button';
+    verst.onclick = function () { var v = textBox.classList.toggle('verdeckt'); verst.textContent = v ? '👁 أظهر النص' : '🙈 أخفِ النص'; };
+    leiste.appendChild(play); leiste.appendChild(stop); leiste.appendChild(tempo); leiste.appendChild(verst);
+    box.appendChild(leiste);
+    var info = el('p', 'ak-h-info', 'اضغط «استمع» أو اضغط على أيّ جملة لتسمعها. الجملة التي تُقرأ الآن تظهر بلون مختلف. تدريب استماع: أخفِ النص واستمع أوّلًا، ثم اقرأ.');
+    box.appendChild(info);
+
+    var laeuft = false, pause = false, idx = 0, lauf = 0, stimmen = null;
+    function markiere(i) { spans.forEach(function (s, j) { s.classList.toggle('ak-jetzt', j === i); }); }
+    function sichtbar(s) { var r = s.getBoundingClientRect(); if (r.top < 70 || r.bottom > window.innerHeight - 20) s.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    function zustand() {
+      play.textContent = laeuft ? '⏸ إيقاف مؤقّت' : (pause ? '▶ تابِع' : '▶ استمع · Anhören');
+      stop.disabled = !laeuft && !pause;
+    }
+    function ende() { laeuft = false; pause = false; idx = 0; markiere(-1); zustand(); }
+    function starte(i) {
+      if (!synth) { info.textContent = 'متصفّحك لا يدعم القراءة الصوتية. جرّب Chrome أو Edge.'; return; }
+      if (!stimmen || !stimmen.w.v) stimmen = stimmenWaehlen();
+      if (!stimmen.w.v && synth.getVoices().length) { info.textContent = 'لا يوجد صوت ألماني على جهازك. جرّب متصفّح Chrome أو Edge، أو افتح الصفحة من الهاتف.'; }
+      lauf++; var mein = lauf;
+      try { synth.cancel(); } catch (e) {}
+      idx = i; laeuft = true; pause = false; zustand();
+      (function weiter() {
+        if (mein !== lauf) return;
+        if (idx >= spans.length) { ende(); return; }
+        var s = spans[idx]; markiere(idx); sichtbar(s);
+        var st = stimmen[s.stimme] || stimmen.w;
+        var u = new SpeechSynthesisUtterance(s.textContent);
+        u.lang = st.v ? st.v.lang : 'de-DE'; if (st.v) u.voice = st.v; u.pitch = st.pitch; u.rate = rate;
+        u.onend = function () { if (mein !== lauf) return; var p = s.absatzEnde ? 450 : 120; idx++; setTimeout(weiter, p); };
+        u.onerror = function () { if (mein !== lauf) return; idx++; setTimeout(weiter, 60); };
+        synth.speak(u);
+      })();
+    }
+    play.onclick = function () {
+      if (laeuft) { lauf++; try { synth.cancel(); } catch (e) {} laeuft = false; pause = true; zustand(); return; }
+      starte(pause ? idx : 0);
+    };
+    stop.onclick = function () { lauf++; try { synth.cancel(); } catch (e) {} ende(); };
+    spans.forEach(function (s, i) { s.title = 'اضغط لتسمع هذه الجملة'; s.onclick = function () { starte(i); }; });
+    if (synth && !deStimmen().length) synth.onvoiceschanged = function () { stimmen = null; };
+    window.addEventListener('pagehide', function () { lauf++; try { synth && synth.cancel(); } catch (e) {} });
+    return box;
+  }
+
   var s = document.createElement('script');
   s.src = 'blog/' + lv + '.js';
   s.onload = start;
@@ -34,6 +126,7 @@
     meta.appendChild(el('span', null, woerter + ' كلمة'));
     var min = Math.max(1, Math.round(woerter / 60));
     meta.appendChild(el('span', null, '⏱ ' + (min === 1 ? 'دقيقة واحدة' : min === 2 ? 'دقيقتان' : min + ' دقائق') + ' للقراءة'));
+    if (a.art) meta.appendChild(el('span', null, '📄 ' + (ARTEN[a.art] || a.art)));
     kopf.appendChild(meta);
     var h1 = el('h1', 'ak-titel', a.t); h1.lang = 'de'; h1.dir = 'ltr'; kopf.appendChild(h1);
     kopf.appendChild(el('p', 'ak-ar', a.ar + ' · ' + a.thema));
@@ -50,13 +143,25 @@
       fig.appendChild(cap); ziel.appendChild(fig);
     }
 
-    // Text
+    // Text: jeder Satz ein <span>, damit er beim Vorlesen markiert werden kann
     var text = el('div', 'ak-text'); text.lang = 'de'; text.dir = 'ltr';
+    var grundStimme = a.stimme || (a.n % 2 ? 'w' : 'm');
+    var spans = [];
     a.text.forEach(function (absatz) {
-      var p = el('p');
-      absatz.split('\n').forEach(function (z, i) { if (i) p.appendChild(el('br')); p.appendChild(document.createTextNode(z)); });
+      var p = el('p'), stimme = grundStimme;
+      var r = absatz.match(/^([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]+): ([\s\S]*)$/);
+      if (r && a.rollen && a.rollen[r[1]]) { stimme = a.rollen[r[1]]; p.appendChild(el('b', 'ak-rolle', r[1] + ': ')); absatz = r[2]; p.className = 'ak-dialog'; }
+      absatz.split('\n').forEach(function (z, i) {
+        if (i) p.appendChild(el('br'));
+        saetze(z).forEach(function (s, j) {
+          if (j) p.appendChild(document.createTextNode(' '));
+          var sp = el('span', 'ak-s', s); sp.stimme = stimme; spans.push(sp); p.appendChild(sp);
+        });
+      });
+      if (spans.length) spans[spans.length - 1].absatzEnde = true;
       text.appendChild(p);
     });
+    ziel.appendChild(vorleser(spans, text));
     ziel.appendChild(text);
 
     // Wörter
