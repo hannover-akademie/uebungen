@@ -12,7 +12,8 @@
 
   var punkte = [
     { id: 'einstufung', ic: '🧭', t: 'Einstufungstest', ar: 'تحديد المستوى', cls: 'n-einst' },
-    { id: 'wortschatz', ic: '🃏', t: 'Wortschatz', ar: 'المفردات', cls: 'n-wort', href: 'wortschatz.html' }
+    { id: 'wortschatz', ic: '🃏', t: 'Wortschatz', ar: 'المفردات', cls: 'n-wort', href: 'wortschatz.html' },
+    { id: 'meinungen', ic: '⭐', t: 'Meinungen', ar: 'آراء الطلاب', cls: 'n-mein', seite: 'meinungen.html' }
   ];
   (CFG.kurse || []).forEach(function (k) {
     punkte.push({ id: 'kurs-' + k.id, lv: k.id.toUpperCase(), t: k.name.replace(/\s*[ABC][12]$/, ''), cls: 'n-' + k.id });
@@ -21,7 +22,8 @@
   var innen = el('div', 'nav-in'), links = [];
   punkte.forEach(function (p) {
     var a = el('a', 'nav-btn ' + p.cls);
-    if (p.id === 'wortschatz' && hier === 'wortschatz') a.href = 'wortschatz.html';
+    if (p.seite) a.href = p.seite;
+    else if (p.id === 'wortschatz' && hier === 'wortschatz') a.href = 'wortschatz.html';
     else a.href = (start ? '' : 'index.html') + '#' + p.id;
     if (p.lv) { a.appendChild(el('b', 'nav-lv', p.lv)); a.appendChild(el('span', 'nav-t', p.t)); a.title = p.t + ' ' + p.lv; }
     else { a.appendChild(el('span', 'nav-ic', p.ic)); var s = el('span', 'nav-t'); s.appendChild(el('span', null, p.t)); s.appendChild(el('small', 'ar', p.ar)); a.appendChild(s); }
