@@ -149,7 +149,7 @@
     var spans = [];
     a.text.forEach(function (absatz) {
       var p = el('p'), stimme = grundStimme;
-      var r = absatz.match(/^([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]+): ([\s\S]*)$/);
+      var r = absatz.match(/^((?:Herr |Frau )?[A-ZÄÖÜ][A-Za-zÄÖÜäöüß]+): ([\s\S]*)$/);
       if (r && a.rollen && a.rollen[r[1]]) { stimme = a.rollen[r[1]]; p.appendChild(el('b', 'ak-rolle', r[1] + ': ')); absatz = r[2]; p.className = 'ak-dialog'; }
       absatz.split('\n').forEach(function (z, i) {
         if (i) p.appendChild(el('br'));
