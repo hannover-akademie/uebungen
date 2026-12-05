@@ -57,3 +57,16 @@
 .ds h2 { font-size: 18px; margin: 18px 0 6px; }
 .ds p, .ds li { font-size: 16px; }
 .ds.ar, .ds.ar p, .ds.ar li { color: var(--text); }
+
+/* Meine Zertifikate */
+.k-zert h2 { margin: 0; padding: 16px 18px 6px; color: var(--navy); font-size: 20px; }
+.k-zert-in { padding: 6px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+.k-zert-in p { margin: 0; }
+.k-zert-link { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+  text-decoration: none; color: var(--text); background: linear-gradient(120deg, #fffaf0, #fff); }
+.k-zert-link:hover { border-color: var(--gold); }
+.k-zert-lv { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+  background: var(--navy); color: var(--gold); flex: none; }
+.k-zert-t b { display: block; color: var(--navy); }
+.k-zert-t small { color: var(--muted); font-family: Consolas, monospace; }
+.k-zert-go { margin-left: auto; font-weight: 800; color: var(--navy-2); white-space: nowrap; }

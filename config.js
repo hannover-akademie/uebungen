@@ -4,6 +4,8 @@ window.HA_CONFIG = {
   akademie: 'Hannover Sprachakademie',
   // Anmeldung (Google Firebase, Projekt hannover-akademie-de). Der Web-API-Schlüssel ist öffentlich (kein Geheimnis).
   firebaseApiKey: 'AIzaSyCTdHqyg5wdZC6lQa3HuDCUuHhrSWRKyoE',
+  // Zertifikat: Name unter der Unterschriftslinie (leer = nur die Funktion)
+  zertifikat: { unterschrift: 'Ragab Elnaghi', funktion: 'Akademieleitung und Kursleitung' },
   apiUrl: 'https://script.google.com/macros/s/AKfycbxHLXh0ZC-odt3pExGLlj1qxJBTYPAlWupx0b5GbgJsHgsiD5hbH2jaLdyCrnB8shrH/exec',
   // Einstufungstest: WhatsApp-Nummer für die Anmeldung (international, ohne + und ohne 00) und optional ein Anmeldeformular
   whatsapp: '201118833314',

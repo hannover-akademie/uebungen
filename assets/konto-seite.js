@@ -243,6 +243,36 @@
     add(zz, los, aus); card.appendChild(zz);
     card.appendChild(el('p', 'k-klein ar', 'لتغيير الاسم أو رقم الهاتف تواصل مع الأكاديمية.'));
     app.appendChild(card);
+
+    // Zertifikate (vom Server, nach Freigabe durch die Lehrkraft)
+    var zc = add(el('section', 'card k-card k-zert'), el('h2', null, '🎓 Meine Zertifikate · شهاداتي'));
+    var zi = el('div', 'k-zert-in'); zi.appendChild(el('p', 'k-laden', 'Laden … · جارٍ التحميل …')); zc.appendChild(zi);
+    app.appendChild(zc);
+    neuesToken(k).then(function (tok) { return server({ action: 'konto', idToken: tok }); }).then(function (s) {
+      while (zi.firstChild) zi.removeChild(zi.firstChild);
+      if (!s || !s.ok) { zi.appendChild(el('p', 'ar', 'تعذّر تحميل الشهادات الآن. حاول لاحقًا.')); return; }
+      if (s.name && s.name !== k.name) { k.name = s.name; schreiben(SPEICHER, k); }
+      var liste = s.zertifikate || [];
+      if (!liste.length) {
+        zi.appendChild(el('p', null, 'Noch kein Zertifikat. Ihr Zertifikat erscheint hier, sobald die Lehrkraft es freigegeben hat.'));
+        zi.appendChild(el('p', 'ar', 'لا توجد شهادة بعد. ستظهر شهادتك هنا بعد أن يوافق عليها المحاضر.'));
+        return;
+      }
+      liste.forEach(function (z) {
+        var a = el('a', 'k-zert-link'); a.href = 'zertifikat.html?nr=' + encodeURIComponent(z.nr);
+        add(a, el('span', 'k-zert-lv', z.niveau), add(el('span', 'k-zert-t'), el('b', null, 'Zertifikat Deutsch ' + z.niveau), el('small', null, z.nr)), el('span', 'k-zert-go', 'Öffnen · فتح →'));
+        zi.appendChild(a);
+      });
+    });
+  }
+  function neuesToken(k) {   // frisches ID-Token aus dem Refresh-Token (Google securetoken)
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(KEY), {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(k.refreshToken)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.refresh_token && j.refresh_token !== k.refreshToken) { k.refreshToken = j.refresh_token; schreiben(SPEICHER, k); }
+      return j.id_token || '';
+    }).catch(function () { return ''; });
   }
 
   function zeige(was) { if (was === 'registrieren') registrieren(); else anmelden(); }

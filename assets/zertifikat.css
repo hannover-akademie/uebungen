@@ -1,0 +1,67 @@
+/* Hannover Sprachakademie – Zertifikat (A4 quer, 1123 × 794 px = 297 × 210 mm) und Prüfseite */
+.z-seite .wrap { max-width: 1180px; }
+.zt-leiste { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 10px 0 6px; }
+.zt-tipp { text-align: center; font-size: 14px; margin: 0 0 12px; }
+.zt-huelle { width: 100%; position: relative; overflow: hidden; }
+.zt {
+  width: 1123px; height: 794px; position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  background: #fffdf8; color: #1d2433; box-shadow: 0 6px 30px rgba(18,53,91,.25);
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif; overflow: hidden;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.zt-rahmen { position: absolute; inset: 18px; border: 3px solid #12355b; outline: 1px solid #c9a24a; outline-offset: -10px; pointer-events: none; z-index: 2; }
+.zt-rahmen::before, .zt-rahmen::after { content: ''; position: absolute; width: 70px; height: 70px; border: 3px solid #c9a24a; }
+.zt-rahmen::before { left: -3px; top: -3px; border-right: 0; border-bottom: 0; }
+.zt-rahmen::after { right: -3px; bottom: -3px; border-left: 0; border-top: 0; }
+.zt-wasser { position: absolute; left: 50%; top: 52%; width: 380px; transform: translate(-50%, -50%); opacity: .06; z-index: 0; }
+.zt > *:not(.zt-rahmen):not(.zt-wasser) { position: relative; z-index: 1; }
+.zt-kopf { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 46px; }
+.zt-logo { height: 74px; width: auto; }
+.zt-akad strong { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 28px; color: #12355b; letter-spacing: .5px; }
+.zt-akad span { display: block; font-size: 14px; color: #6b7487; letter-spacing: 3px; text-transform: uppercase; }
+.zt-flagge { width: 150px; height: 5px; margin: 12px auto 0; border-radius: 3px; background: linear-gradient(90deg, #000 0 33%, #dd0000 33% 66%, #ffcc00 66% 100%); }
+.zt-titel { margin: 14px 0 0; text-align: center; font-family: "Playfair Display", Georgia, serif; font-size: 62px; font-weight: 700;
+  color: #12355b; letter-spacing: 10px; text-transform: uppercase; }
+.zt-unter { margin: 0; text-align: center; font-size: 20px; color: #c9a24a; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; }
+.zt-text { margin: 12px auto 0; max-width: 820px; text-align: center; font-size: 18px; line-height: 1.5; color: #333b4d; }
+.zt-name { margin: 10px auto 0; max-width: 900px; text-align: center; font-family: "Playfair Display", Georgia, serif; font-size: 40px; font-weight: 700;
+  color: #12355b; padding-bottom: 6px; border-bottom: 2px solid #c9a24a; display: table; }
+.zt-praedikat { margin: 14px 0 0; text-align: center; font-size: 19px; }
+.zt-praedikat b { color: #12355b; font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
+.zt-fuss { position: absolute !important; left: 70px; right: 70px; bottom: 66px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 40px; align-items: end; }
+.zt-feld { display: flex; flex-direction: column; align-items: center; }
+.zt-wert { font-size: 17px; font-weight: 700; color: #12355b; min-height: 26px; }
+.zt-linie { width: 230px; border-top: 1.5px solid #12355b; margin: 4px 0; }
+.zt-label { font-size: 13px; color: #6b7487; }
+.zt-sig-platz { min-height: 40px; }
+.zt-sig-name { font-size: 15px; font-weight: 800; color: #12355b; }
+.zt-wert { min-height: 40px !important; display: flex; align-items: flex-end; }
+.zt-fuss { align-items: start; margin-top: 0; }
+.zt-qr { align-self: end; }
+.zt-qr { display: flex; align-items: center; gap: 10px; }
+.zt-qr svg { border: 1px solid #dde3ee; }
+.zt-qr-t { display: flex; flex-direction: column; font-size: 11px; color: #6b7487; line-height: 1.35; }
+.zt-qr-t b { font-family: Consolas, monospace; font-size: 14px; color: #12355b; margin-bottom: 4px; }
+.zt-hinweis { position: absolute !important; left: 70px; right: 70px; bottom: 30px; margin: 0; text-align: center; font-size: 10px; color: #8a92a3; }
+
+/* Prüfseite */
+.zp-form { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 16px auto; }
+.zp-form input { font: inherit; padding: 11px 12px; border: 2px solid var(--line); border-radius: 10px; font-family: Consolas, monospace; letter-spacing: 1px; }
+.zp-ergebnis { max-width: 520px; margin: 16px auto; text-align: center; }
+.zp-ergebnis .ar { text-align: center; }
+.zp-icon { font-size: 48px; }
+.zp-ergebnis.ok { border-color: var(--ok); background: var(--ok-bg); }
+.zp-ergebnis.bad { border-color: var(--bad); background: var(--bad-bg); }
+.zp-ergebnis.warn { background: var(--info-bg); }
+.zp-daten { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; text-align: left; background: #fff; border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+.zp-daten dt { color: var(--muted); }
+.zp-daten dd { margin: 0; font-weight: 800; color: var(--navy); }
+
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  html, body { background: #fff !important; }
+  body > *:not(main), .zt-leiste, .zt-tipp { display: none !important; }
+  main.wrap { max-width: none; padding: 0; margin: 0; }
+  .zt-huelle { height: auto !important; overflow: visible; }
+  .zt { position: static; transform: none !important; box-shadow: none; width: 297mm; height: 210mm; }
+}
