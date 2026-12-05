@@ -67,7 +67,7 @@ body.s { margin: 0; background: var(--s-bg); color: var(--s-text); font-family: 
 .s-kurs { display: flex; flex-direction: column; padding: 24px 22px; border-radius: 20px; background: #fff; border: 1px solid var(--s-line); box-shadow: 0 12px 28px -24px rgba(18, 53, 91, .6); transition: transform .2s, box-shadow .2s; }
 .s-kurs:hover { transform: translateY(-4px); box-shadow: 0 20px 34px -22px rgba(18, 53, 91, .55); }
 .s-kurs-kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-.s-kurs-kopf b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; color: #fff; font: 800 19px 'Nunito', sans-serif; flex: none; }
+.s-kurs-kopf b { display: grid; place-items: center; min-width: 52px; padding: 0 6px; box-sizing: border-box; height: 52px; letter-spacing: -.02em; border-radius: 14px; color: #fff; font: 800 19px 'Nunito', sans-serif; flex: none; }
 .s-kurs-kopf h3 { margin: 0; color: var(--s-navy); font-size: 18px; line-height: 1.4; }
 .s-kurs p { margin: 0 0 14px; color: var(--s-muted); line-height: 1.85; font-size: 15px; flex: 1; }
 .s-kurs-info { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }

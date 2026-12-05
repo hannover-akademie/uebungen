@@ -23,7 +23,9 @@
       var kopf = el('div', 's-kurs-kopf'); kopf.appendChild(el('b', null, k.lv)); kopf.appendChild(el('h3', null, k.t)); c.appendChild(kopf);
       c.appendChild(el('p', null, k.text));
       var info = el('div', 's-kurs-info');
-      info.appendChild(el('span', null, '⏱ ' + k.dauer)); info.appendChild(el('span', null, '🕒 ' + k.stunden + ' ساعة')); info.appendChild(el('span', null, '💻 أونلاين'));
+      if (k.dauer) info.appendChild(el('span', null, '⏱ ' + k.dauer));
+      if (k.stunden) info.appendChild(el('span', null, '🕒 ' + k.stunden + ' ساعة'));
+      info.appendChild(el('span', null, '💻 أونلاين'));
       c.appendChild(info);
       var pr = el('div', 's-preis'); pr.appendChild(el('b', null, k.preis.toLocaleString('en-US'))); pr.appendChild(el('span', null, 'جنيه مصري')); c.appendChild(pr);
       var a = el('a', 's-btn wa', 'احجز مكانك عبر واتساب'); a.href = waLink('السلام عليكم، أريد الاستفسار عن دورة: ' + k.t); a.target = '_blank'; a.rel = 'noopener';
