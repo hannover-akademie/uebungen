@@ -286,7 +286,7 @@
     });
 
     var end = el('div', 'row');
-    var home = el('a', 'btn ghost', 'Zur Startseite'); home.href = 'index.html';
+    var home = el('a', 'btn ghost', 'Zur Startseite'); home.href = 'uebungen.html';
     var re = el('button', 'small-btn', 'Test neu beginnen'); re.onclick = function () {
       if (!confirm('Den Test wirklich neu beginnen? Ihr Ergebnis wird auf diesem Gerät gelöscht.\nهل تريد فعلًا بدء الاختبار من جديد؟')) return;
       state = neu(); save(); renderStart();

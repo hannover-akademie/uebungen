@@ -18,8 +18,8 @@
   function schreiben(s, v) { try { if (v == null) localStorage.removeItem(s); else localStorage.setItem(s, JSON.stringify(v)); } catch (e) {} }
 
   var qs = new URLSearchParams(location.search);
-  var weiter = qs.get('weiter') || 'index.html';
-  if (!/^[a-z]+\.html(\?[^#\s]*)?(#[\w-]*)?$/.test(weiter) || /^konto\.html/.test(weiter)) weiter = 'index.html';
+  var weiter = qs.get('weiter') || 'uebungen.html';
+  if (!/^[a-z]+\.html(\?[^#\s]*)?(#[\w-]*)?$/.test(weiter) || /^konto\.html/.test(weiter)) weiter = 'uebungen.html';
 
   var FEHLER = {
     EMAIL_EXISTS: ['Diese E-Mail-Adresse hat schon ein Konto. Bitte melden Sie sich an.', 'هذا البريد الإلكتروني له حساب بالفعل. يُرجى تسجيل الدخول.'],
@@ -237,7 +237,7 @@
     });
     card.appendChild(dl);
     var zz = el('div', 'k-knoepfe');
-    var los = el('a', 'btn', 'Zu den Übungen · إلى التمارين'); los.href = 'index.html';
+    var los = el('a', 'btn', 'Zu den Übungen · إلى التمارين'); los.href = 'uebungen.html';
     var aus = el('button', 'btn ghost', 'Abmelden · تسجيل الخروج'); aus.type = 'button';
     aus.onclick = function () { schreiben(SPEICHER, null); anmelden(k.email, 'Sie sind abgemeldet. · تم تسجيل الخروج.'); };
     add(zz, los, aus); card.appendChild(zz);

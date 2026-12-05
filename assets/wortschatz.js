@@ -173,7 +173,7 @@
       leeren(app); obenStats();
       var hero = add(el('section', 'ws-hero'), el('div', 'crumb'), el('h1', null, nurEiner ? 'Wortschatztrainer ' + KURS.toUpperCase() : 'Wortschatztrainer'),
         arEl('p', null, 'تدرّب على كل كلمات الدرس وتعبيراته: بطاقات تعليمية، ونطق، وأدوات التعريف، وصيغ الجمع، والكتابة، والمحادثات، واختبار في نهاية كل درس.'));
-      hero.querySelector('.crumb').appendChild(el('a', null, '← Übungen & Tests')).href = 'index.html';
+      hero.querySelector('.crumb').appendChild(el('a', null, '← Übungen & Tests')).href = 'uebungen.html';
       var gel = 0; Object.keys(S.w).forEach(function (k) { if (S.w[k].b >= 3) gel++; });
       var stats = el('div', 'ws-stats');
       [['🔥 ' + serie(), 'Tage in Folge · أيام متتالية'], ['⭐ ' + S.xp, 'XP · نقاط'], ['✅ ' + gel, 'gelernte Wörter · كلمات محفوظة'], ['📅 ' + (S.tage[heute()] || 0), 'XP heute · نقاط اليوم']].forEach(function (x) {

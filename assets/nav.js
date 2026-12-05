@@ -10,25 +10,34 @@
   var hier = nav.getAttribute('data-seite') || '';
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  var punkte = [
-    { id: 'einstufung', ic: '🧭', t: 'Einstufungstest', ar: 'تحديد المستوى', cls: 'n-einst' },
-    { id: 'wortschatz', ic: '🃏', t: 'Wortschatz', ar: 'المفردات', cls: 'n-wort', href: 'wortschatz.html' },
-    { id: 'meinungen', ic: '⭐', t: 'Meinungen', ar: 'آراء الطلاب', cls: 'n-mein', seite: 'meinungen.html' }
+  // Zwei Kategorien, kompakt, damit alles auf eine Zeile passt (Meinungen stehen im Hauptmenü)
+  var gruppen = [
+    { t: 'أدوات', punkte: [
+      { id: 'einstufung', ic: '🧭', t: 'تحديد المستوى', de: 'Einstufungstest', cls: 'n-einst' },
+      { id: 'wortschatz', ic: '🃏', t: 'المفردات', de: 'Wortschatztrainer', cls: 'n-wort' }
+    ] },
+    { t: 'التمارين', punkte: (CFG.kurse || []).map(function (k) {
+      return { id: 'kurs-' + k.id, lv: k.id.toUpperCase(), de: k.name, cls: 'n-' + k.id };
+    }) }
   ];
-  (CFG.kurse || []).forEach(function (k) {
-    punkte.push({ id: 'kurs-' + k.id, lv: k.id.toUpperCase(), t: k.name.replace(/\s*[ABC][12]$/, ''), cls: 'n-' + k.id });
-  });
 
   var innen = el('div', 'nav-in'), links = [];
-  punkte.forEach(function (p) {
-    var a = el('a', 'nav-btn ' + p.cls);
-    if (p.seite) a.href = p.seite;
-    else if (p.id === 'wortschatz' && hier === 'wortschatz') a.href = 'wortschatz.html';
-    else a.href = (start ? '' : 'index.html') + '#' + p.id;
-    if (p.lv) { a.appendChild(el('b', 'nav-lv', p.lv)); a.appendChild(el('span', 'nav-t', p.t)); a.title = p.t + ' ' + p.lv; }
-    else { a.appendChild(el('span', 'nav-ic', p.ic)); var s = el('span', 'nav-t'); s.appendChild(el('span', null, p.t)); s.appendChild(el('small', 'ar', p.ar)); a.appendChild(s); }
-    if (p.id === hier) a.classList.add('aktiv');
-    a._id = p.id; links.push(a); innen.appendChild(a);
+  innen.setAttribute('dir', 'rtl');
+  gruppen.forEach(function (g) {
+    if (!g.punkte.length) return;
+    var box = el('div', 'nav-gruppe');
+    box.appendChild(el('span', 'nav-kat', g.t));
+    g.punkte.forEach(function (p) {
+      var a = el('a', 'nav-btn ' + p.cls + (p.lv ? ' nav-rund' : ''));
+      if (p.id === 'wortschatz' && hier === 'wortschatz') a.href = 'wortschatz.html';
+      else a.href = (start ? '' : 'uebungen.html') + '#' + p.id;
+      a.title = p.de;
+      if (p.lv) { a.appendChild(el('b', 'nav-lv', p.lv)); a.setAttribute('aria-label', p.de); }
+      else { a.appendChild(el('span', 'nav-ic', p.ic)); a.appendChild(el('span', 'nav-t', p.t)); }
+      if (p.id === hier) a.classList.add('aktiv');
+      a._id = p.id; links.push(a); box.appendChild(a);
+    });
+    innen.appendChild(box);
   });
   nav.appendChild(innen);
 

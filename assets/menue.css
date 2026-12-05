@@ -1,0 +1,54 @@
+/* Hannover Sprachakademie – Hauptmenü (assets/menue.js) */
+.sm-kopf { position: relative; z-index: 50; background: #fff; border-bottom: 1px solid #e6eaf1; box-shadow: 0 4px 18px -12px rgba(18, 53, 91, .35); font-family: 'Cairo', system-ui, sans-serif; }
+.menue-fest .sm-kopf { position: sticky; top: 0; }
+.sm-in { max-width: 1240px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 14px; }
+.sm-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; flex: none; }
+.sm-logo img { height: 46px; width: auto; display: block; }
+.sm-logo-t b { display: block; color: #12355b; font-size: 16px; line-height: 1.2; }
+.sm-logo-t small { display: block; color: #6b7588; font: 700 11px 'Nunito', sans-serif; direction: ltr; text-align: right; }
+.sm-nav { flex: 1; min-width: 0; }
+.sm-liste { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; }
+.sm-link { display: block; padding: 8px 11px; border-radius: 10px; color: #1d2433; text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap; position: relative; transition: color .2s, background .2s; }
+.sm-link:hover { color: #12355b; background: #f2f5fa; }
+.sm-link.aktiv { color: #12355b; font-weight: 800; }
+.sm-link.aktiv::after { content: ''; position: absolute; right: 11px; left: 11px; bottom: 2px; height: 3px; border-radius: 3px; background: #ffc72c; }
+.sm-aktionen { display: flex; align-items: center; gap: 10px; flex: none; }
+.sm-konto { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 12px; color: #12355b; text-decoration: none; font-weight: 700; font-size: 14px; }
+.sm-konto:hover { background: #f2f5fa; }
+.sm-konto-ic { font-size: 18px; }
+.sm-test { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: #ffc72c; color: #12355b; font-weight: 800; font-size: 14.5px; text-decoration: none; white-space: nowrap; box-shadow: 0 6px 14px -8px rgba(232, 163, 61, .9); transition: transform .2s, filter .2s; }
+.sm-test:hover { transform: translateY(-1px); filter: brightness(1.04); }
+.sm-burger { display: none; width: 42px; height: 42px; border: 0; border-radius: 10px; background: #f2f5fa; cursor: pointer; padding: 11px 10px; flex: none; }
+.sm-burger span { display: block; height: 3px; margin: 3px 0; border-radius: 3px; background: #12355b; transition: transform .25s, opacity .25s; }
+.sm-kopf.offen .sm-burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.sm-kopf.offen .sm-burger span:nth-child(2) { opacity: 0; }
+.sm-kopf.offen .sm-burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+@media (min-width: 1181px) and (max-width: 1420px) {
+  .sm-logo-t { display: none; }
+  .sm-link { padding: 8px 8px; font-size: 14.5px; }
+  .sm-link.aktiv::after { right: 8px; left: 8px; }
+  .sm-konto-t { display: none; }
+}
+@media (max-width: 1180px) {
+  .sm-in { flex-wrap: wrap; }
+  .sm-logo { margin-left: auto; }
+  .sm-burger { display: block; }
+  .sm-nav { order: 5; flex-basis: 100%; display: none; }
+  .sm-kopf.offen .sm-nav { display: block; }
+  .sm-liste { flex-direction: column; gap: 0; padding: 6px 0 10px; }
+  .sm-link { padding: 11px 8px; border-bottom: 1px solid #f0f2f6; border-radius: 0; }
+  .sm-link.aktiv::after { right: 0; left: auto; top: 10px; bottom: 10px; width: 4px; height: auto; }
+}
+@media (max-width: 560px) {
+  .sm-logo-t { display: none; }
+  .sm-test { padding: 9px 12px; font-size: 13px; }
+  .sm-test-ic { display: none; }
+  .sm-konto-t { display: none; }
+}
+
+/* Unterseiten mit eigener Kopfzeile: kein doppeltes Logo / kein doppelter Konto-Knopf */
+.mit-menue .topbar .logo-img { display: none; }
+.mit-menue .topbar .konto-knopf { display: none; }
+
+@media print { .sm-kopf, .sf { display: none !important; } }

@@ -35,7 +35,7 @@
     Array.prototype.splice.apply(U.teile, [pos, 0].concat(H[kap]));
     U._hoeren = true;
   }
-  function fail() { app.innerHTML = ''; var c = el('div', 'card'); c.appendChild(el('h2', null, 'Diese Übung gibt es noch nicht.')); c.appendChild(el('p', 'ar', 'هذا التمرين غير متاح بعد.')); var a = el('a', 'btn', 'Zur Startseite'); a.href = 'index.html'; c.appendChild(a); app.appendChild(c); }
+  function fail() { app.innerHTML = ''; var c = el('div', 'card'); c.appendChild(el('h2', null, 'Diese Übung gibt es noch nicht.')); c.appendChild(el('p', 'ar', 'هذا التمرين غير متاح بعد.')); var a = el('a', 'btn', 'Zur Startseite'); a.href = 'uebungen.html'; c.appendChild(a); app.appendChild(c); }
 
   function label() { return U.label || ('Kapitel ' + U.kapitel); }
   function full() { return U.label ? U.label + ': ' + U.titel : 'Kapitel ' + U.kapitel + ': ' + U.titel; }
@@ -400,7 +400,7 @@
       };
       row.appendChild(again);
     }
-    var home = el('a', 'btn', 'Zur Startseite'); home.href = 'index.html';
+    var home = el('a', 'btn', 'Zur Startseite'); home.href = 'uebungen.html';
     row.appendChild(home); c.appendChild(row);
     var oldR = document.getElementById('result'); if (oldR) oldR.remove();
     app.insertBefore(c, app.children[1] || null);
