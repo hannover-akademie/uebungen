@@ -300,7 +300,7 @@
       abschnitt('3 · Üben · تدرَّب', ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'dialog', 'paare']);
       abschnitt('4 · Prüfen · اختبِر نفسك', ['test'], 'pruefung');
     }
-    var q = el('p', 'ws-quelle', 'Quelle: Netzwerk neu ' + D.kurs.toUpperCase() + ', Kapitel ' + D.k + ' – ' + (D.quelle || '') + '. Übersetzungen und Beispielsätze: Hannover Sprachakademie.');
+    var q = el('p', 'ws-quelle', 'Quelle: ' + ((kursInfo(D.kurs) || {}).name || ('Netzwerk neu ' + D.kurs.toUpperCase())) + ', Kapitel ' + D.k + ' – ' + (D.quelle || '') + '. Übersetzungen und Beispielsätze: Hannover Sprachakademie.');
     app.appendChild(q);
   }
 
