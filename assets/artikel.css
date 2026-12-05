@@ -1,0 +1,78 @@
+/* Hannover Sprachakademie – Blog-Artikel (assets/artikel.js) und Artikelliste (assets/blog.js) */
+.ak { max-width: 860px; margin: 0 auto; padding: 26px 18px 56px; }
+.ak-crumb { font-size: 14px; color: var(--s-muted); margin-bottom: 10px; }
+.ak-crumb a { color: var(--s-navy2); font-weight: 700; text-decoration: none; }
+.ak-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.ak-meta span { padding: 3px 11px; border-radius: 999px; background: #fff; border: 1px solid var(--s-line); font-size: 13px; color: var(--s-muted); font-weight: 700; }
+.ak-meta .ak-lv { color: #fff; border: 0; font-family: 'Nunito', sans-serif; }
+.ak-lv.lv-a1 { background: #148a52; } .ak-lv.lv-a2 { background: #0d8a7d; } .ak-lv.lv-b1 { background: #1d4ed8; } .ak-lv.lv-b2 { background: #6d28d9; } .ak-lv.lv-c1 { background: #b91c1c; }
+.ak-titel { margin: 0; font: 800 clamp(28px, 4.6vw, 40px)/1.2 'Nunito', sans-serif; color: var(--s-navy); text-align: left; }
+.ak-ar { margin: 6px 0 18px; color: var(--s-muted); font-size: 16px; }
+.ak-bild { margin: 0 0 22px; border-radius: 20px; overflow: hidden; background: #dfe6f0; box-shadow: 0 18px 36px -26px rgba(18, 53, 91, .7); }
+.ak-bild img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.ak-bild figcaption { padding: 6px 12px; font: 600 11.5px 'Nunito', sans-serif; color: #6b7588; background: #fff; text-align: left; }
+.ak-bild figcaption a { color: inherit; }
+.ak-text { background: #fff; border: 1px solid var(--s-line); border-radius: 20px; padding: 26px 28px; font: 400 19px/1.85 'Nunito', sans-serif; color: #1d2433; text-align: left; }
+.ak-text p { margin: 0 0 14px; } .ak-text p:last-child { margin: 0; }
+.ak-woerter { margin: 24px 0; }
+.ak-woerter h2, .ak-blatt-t { color: var(--s-navy); font-size: 21px; margin: 0 0 12px; }
+.ak-wliste { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.ak-w { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--s-line); }
+.ak-w b { font: 800 15.5px 'Nunito', sans-serif; color: var(--s-navy); }
+.ak-w span { color: var(--s-muted); font-size: 14.5px; text-align: right; }
+
+/* Aufgabenblatt im Prüfungsstil */
+.ak-blatt { margin-top: 26px; background: #fff; border: 1px solid #d7dde8; border-radius: 6px; padding: 26px 26px 22px; box-shadow: 0 20px 40px -30px rgba(18, 53, 91, .7); font-family: 'Nunito', sans-serif; text-align: left; }
+.ak-blatt-t { font-family: 'Nunito', sans-serif; border-bottom: 3px solid var(--s-navy); padding-bottom: 8px; }
+.ak-teil { margin-top: 22px; }
+.ak-teil h3 { margin: 0; font-size: 17px; color: #1d2433; }
+.ak-teil h3 b { display: inline-block; margin-right: 6px; padding: 1px 10px; border-radius: 4px; background: var(--s-navy); color: #fff; }
+.ak-hilfe { margin: 4px 0 10px; font: 600 13.5px 'Cairo', sans-serif; color: var(--s-muted); text-align: right; }
+.ak-aufgabe { display: flex; gap: 12px; padding: 12px 10px; border-bottom: 1px dashed #e3e8f1; border-radius: 8px; transition: background .2s; }
+.ak-aufgabe.ok { background: #ecfbf2; } .ak-aufgabe.falsch { background: #fff1f1; }
+.ak-nr { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--s-navy); color: var(--s-navy); font-weight: 800; font-size: 14px; }
+.ak-aufgabe.ok .ak-nr { background: #1fa855; border-color: #1fa855; color: #fff; } .ak-aufgabe.falsch .ak-nr { background: #e5484d; border-color: #e5484d; color: #fff; }
+.ak-inh { flex: 1; min-width: 0; }
+.ak-satz { margin: 2px 0 8px; font-size: 16.5px; line-height: 1.7; }
+.ak-opt { display: flex; flex-wrap: wrap; gap: 8px; }
+.ak-opt.senk { flex-direction: column; align-items: flex-start; }
+.ak-wahl { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1.5px solid #cfd7e4; border-radius: 10px; cursor: pointer; font-size: 15.5px; background: #fff; }
+.ak-wahl:has(input:checked) { border-color: var(--s-navy); background: #eef3fa; }
+.ak-wahl input { accent-color: var(--s-navy); width: 17px; height: 17px; margin: 0; }
+.ak-wahl b { color: var(--s-navy); }
+.ak-luecke { width: 150px; margin: 0 4px; padding: 3px 8px; border: 0; border-bottom: 2px solid var(--s-navy); background: #f5f8fc; font: 700 16px 'Nunito', sans-serif; color: var(--s-navy); }
+.ak-luecke:focus, .ak-offen:focus { outline: 2px solid #ffc72c; outline-offset: 2px; }
+.ak-offen { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cfd7e4; border-radius: 10px; font: 16px 'Nunito', sans-serif; resize: vertical; }
+.ak-muster-k { margin-top: 6px; padding: 5px 12px; border: 0; border-radius: 8px; background: #fff4d6; color: #8a5a00; font: 700 13.5px 'Cairo', sans-serif; cursor: pointer; }
+.ak-muster { margin: 8px 0 0; padding: 9px 12px; border-left: 4px solid #e8a33d; background: #fffaf0; font-size: 15.5px; }
+.ak-loesung { margin: 6px 0 0; color: #1a7f45; font-weight: 800; font-size: 14.5px; }
+.ak-pruefen { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.ak-ergebnis { margin: 14px 0 0; text-align: center; font: 800 16px 'Cairo', sans-serif; }
+.ak-ergebnis.gut { color: #1a7f45; } .ak-ergebnis.schwach { color: #c2410c; }
+.ak-weiter { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; }
+.ak-weiter a { flex: 0 1 48%; padding: 14px 18px; border-radius: 16px; background: #fff; border: 1px solid var(--s-line); text-decoration: none; color: var(--s-navy); }
+.ak-weiter a:hover { border-color: var(--s-gold2); }
+.ak-weiter small { display: block; color: var(--s-muted); font-weight: 700; }
+.ak-weiter b { display: block; font: 800 16px 'Nunito', sans-serif; direction: ltr; }
+.ak-next { text-align: left; } .ak-next b { text-align: left; }
+.ak-prev b { text-align: right; }
+@media (max-width: 600px) {
+  .ak-text { padding: 18px; font-size: 17.5px; }
+  .ak-blatt { padding: 18px 14px; }
+  .ak-luecke { width: 120px; }
+}
+
+/* Artikelliste (blog.html) */
+.bl-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 14px; }
+.bl-karte { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--s-line); text-decoration: none; color: var(--s-text); transition: transform .2s, box-shadow .2s; }
+.bl-karte:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -22px rgba(18, 53, 91, .6); }
+.bl-karte img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #dfe6f0; }
+.bl-ohne { aspect-ratio: 16 / 10; display: grid; place-items: center; background: linear-gradient(135deg, #12355b, #1f4e80); color: #ffc72c; font: 800 34px 'Nunito', sans-serif; }
+.bl-inh { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.bl-nr { font: 800 12.5px 'Nunito', sans-serif; color: var(--s-gold2); direction: ltr; text-align: right; }
+.bl-t { font: 800 17px/1.35 'Nunito', sans-serif; color: var(--s-navy); direction: ltr; text-align: left; }
+.bl-ar { color: var(--s-muted); font-size: 14px; }
+.bl-lv-kopf { display: flex; align-items: center; gap: 12px; margin: 34px 0 4px; scroll-margin-top: 90px; }
+.bl-lv-kopf b { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; color: #fff; font: 800 18px 'Nunito', sans-serif; }
+.bl-lv-kopf h2 { margin: 0; color: var(--s-navy); font-size: 24px; }
+.bl-lv-kopf p { margin: 0; color: var(--s-muted); }
