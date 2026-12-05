@@ -320,3 +320,13 @@ a.wt-kreis:not(.bald):hover, a.wt-kreis:not(.bald):focus-visible { transform: tr
 .wt-kreis.bald { background: #c9d1de; border-color: #b4bfcf; box-shadow: none; cursor: default; color: #f4f6fb; }
 .wt-kreis.bald i { background: #e6eaf1; color: var(--muted); }
 @media (max-width: 560px) { .wt-kreise { gap: 18px 14px; } .wt-kreis { width: 88px; height: 88px; } .wt-kreis b { font-size: 26px; } .wt-kreis small { font-size: 9px; } }
+
+/* Konto-Knopf oben rechts (assets/konto.js) */
+.konto-knopf {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 12px; border-radius: 22px;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); color: #fff; text-decoration: none;
+  font-weight: 700; font-size: 14px; white-space: nowrap; max-width: 170px;
+}
+.konto-knopf:hover { background: rgba(255,255,255,.25); }
+.konto-knopf .konto-t { overflow: hidden; text-overflow: ellipsis; }
+.topbar.banner .konto-knopf { position: absolute; top: 14px; right: 16px; z-index: 3; background: rgba(18,53,91,.55); }

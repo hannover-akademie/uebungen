@@ -2,6 +2,8 @@
 // apiUrl: Adresse der Google-Apps-Script-Web-App (siehe ANLEITUNG.md). Leer = Ergebnisse werden nur angezeigt, nicht gesendet.
 window.HA_CONFIG = {
   akademie: 'Hannover Sprachakademie',
+  // Anmeldung (Google Firebase, Projekt hannover-akademie-de). Der Web-API-Schlüssel ist öffentlich (kein Geheimnis).
+  firebaseApiKey: 'AIzaSyCTdHqyg5wdZC6lQa3HuDCUuHhrSWRKyoE',
   apiUrl: 'https://script.google.com/macros/s/AKfycbxHLXh0ZC-odt3pExGLlj1qxJBTYPAlWupx0b5GbgJsHgsiD5hbH2jaLdyCrnB8shrH/exec',
   // Einstufungstest: WhatsApp-Nummer für die Anmeldung (international, ohne + und ohne 00) und optional ein Anmeldeformular
   whatsapp: '201118833314',

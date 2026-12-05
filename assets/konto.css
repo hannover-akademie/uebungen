@@ -1,0 +1,59 @@
+/* Hannover Sprachakademie – Anmeldeseite (konto.html) und Datenschutz */
+.konto-seite .wrap { max-width: 560px; }
+.k-laden { text-align: center; color: var(--muted); }
+.k-hero { text-align: center; margin: 14px 0 4px; }
+.k-hero h1 { color: var(--navy); margin: 6px 0; font-size: 26px; }
+.k-hero h1::after { content: ''; display: block; width: 80px; height: 5px; margin: 8px auto 0; border-radius: 3px;
+  background: linear-gradient(90deg, #000 0 33%, #dd0000 33% 66%, #ffcc00 66% 100%); }
+.k-hero .ar { text-align: center; font-size: 16px; }
+.k-card { padding: 0; overflow: hidden; }
+.k-reiter { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+.k-reiter:empty { display: none; }
+.k-tab {
+  font: inherit; background: #f6f8fc; border: 0; padding: 12px 8px; cursor: pointer; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 0; border-bottom: 3px solid transparent;
+}
+.k-tab b { font-size: 16px; }
+.k-tab small { font-size: 13px; text-align: center; }
+.k-tab.aktiv { background: #fff; color: var(--navy); border-bottom-color: var(--gold); }
+.k-form { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.k-form h2 { margin: 0; color: var(--navy); font-size: 20px; }
+.k-form > p { margin: 0; }
+.kf { display: flex; flex-direction: column; gap: 4px; }
+.kf-t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.kf-t b { color: var(--navy); font-size: 15px; }
+.kf-t small { font-size: 14px; }
+.kf input {
+  font: inherit; padding: 11px 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); width: 100%;
+}
+.kf input:focus { outline: none; border-color: var(--navy-2); }
+.kf-h { color: var(--muted); font-size: 13px; }
+.k-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; cursor: pointer; }
+.k-check input { width: 20px; height: 20px; margin-top: 3px; flex: none; }
+.k-check small { display: block; font-size: 14px; }
+.k-form .btn { width: 100%; padding: 13px; font-size: 17px; }
+.btn.laedt { position: relative; color: transparent; }
+.btn.laedt::after { content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: k-dreh .8s linear infinite; }
+@keyframes k-dreh { to { transform: rotate(360deg); } }
+.k-link { font: inherit; background: none; border: 0; color: var(--navy-2); cursor: pointer; text-decoration: underline; padding: 2px 0; font-size: 15px; }
+.k-meldung { padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; }
+.k-meldung.err { background: var(--bad-bg); color: var(--bad); }
+.k-meldung.ok { background: var(--ok-bg); color: var(--ok); }
+.k-erfolg { padding: 22px 18px; text-align: center; }
+.k-erfolg h2 { color: var(--navy); margin: 6px 0; }
+.k-erfolg .ar { text-align: center; }
+.k-gross { font-size: 52px; }
+.k-daten { margin: 0; padding: 18px; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; }
+.k-daten dt b { display: block; color: var(--navy); }
+.k-daten dt small { font-size: 13px; }
+.k-daten dd { margin: 0; font-weight: 700; align-self: center; word-break: break-all; }
+.k-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 18px 12px; }
+.k-knoepfe .btn { flex: 1; text-align: center; }
+.k-klein { padding: 0 18px 16px; margin: 0; font-size: 14px; }
+.k-zurueck { text-align: center; }
+/* Datenschutz */
+.ds h1 { color: var(--navy); margin-top: 0; font-size: 24px; }
+.ds h2 { font-size: 18px; margin: 18px 0 6px; }
+.ds p, .ds li { font-size: 16px; }
+.ds.ar, .ds.ar p, .ds.ar li { color: var(--text); }

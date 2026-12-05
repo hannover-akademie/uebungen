@@ -1,0 +1,255 @@
+/* Hannover Sprachakademie – Seite konto.html: Anmelden · Konto erstellen · Passwort vergessen · Mein Konto
+   Anmeldung über Google Firebase Authentication (REST). Die Passwörter speichert nur Google, nie die Website oder das Blatt.
+   Name (wie im Pass) und Telefon gehen an das Google-Blatt „Konten“ (Apps Script, Aktion „konto“);
+   der Server prüft die Anmeldung selbst bei Google (accounts:lookup), bevor er etwas speichert. */
+(function () {
+  'use strict';
+  var CFG = window.HA_CONFIG || {};
+  var KEY = CFG.firebaseApiKey;
+  var ID = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  var SPEICHER = 'ha_konto', PROFIL = 'ha_konto_profil';
+  var app = document.getElementById('app');
+
+  // ------------------------------------------------------------ Hilfen
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
+  function leeren() { while (app.firstChild) app.removeChild(app.firstChild); }
+  function lesen(s) { try { return JSON.parse(localStorage.getItem(s) || 'null'); } catch (e) { return null; } }
+  function schreiben(s, v) { try { if (v == null) localStorage.removeItem(s); else localStorage.setItem(s, JSON.stringify(v)); } catch (e) {} }
+
+  var qs = new URLSearchParams(location.search);
+  var weiter = qs.get('weiter') || 'index.html';
+  if (!/^[a-z]+\.html(\?[^#\s]*)?(#[\w-]*)?$/.test(weiter) || /^konto\.html/.test(weiter)) weiter = 'index.html';
+
+  var FEHLER = {
+    EMAIL_EXISTS: ['Diese E-Mail-Adresse hat schon ein Konto. Bitte melden Sie sich an.', 'هذا البريد الإلكتروني له حساب بالفعل. يُرجى تسجيل الدخول.'],
+    INVALID_LOGIN_CREDENTIALS: ['E-Mail oder Passwort ist falsch.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'],
+    INVALID_PASSWORD: ['E-Mail oder Passwort ist falsch.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'],
+    EMAIL_NOT_FOUND: ['E-Mail oder Passwort ist falsch.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'],
+    INVALID_EMAIL: ['Die E-Mail-Adresse ist ungültig.', 'البريد الإلكتروني غير صالح.'],
+    USER_DISABLED: ['Dieses Konto ist gesperrt. Bitte wenden Sie sich an die Akademie.', 'هذا الحساب موقوف. يُرجى التواصل مع الأكاديمية.'],
+    TOO_MANY_ATTEMPTS_TRY_LATER: ['Zu viele Versuche. Bitte warten Sie einige Minuten.', 'محاولات كثيرة جدًّا. يُرجى الانتظار بضع دقائق.'],
+    WEAK_PASSWORD: ['Das Passwort ist zu schwach (mindestens 8 Zeichen).', 'كلمة المرور ضعيفة (8 أحرف على الأقل).'],
+    NETZ: ['Keine Verbindung. Bitte prüfen Sie Ihr Internet.', 'لا يوجد اتصال. يُرجى التحقق من الإنترنت.']
+  };
+  function fehlerText(code) {
+    code = String(code || '').split(' ')[0].split(':')[0];
+    var f = FEHLER[code] || ['Es ist ein Fehler aufgetreten (' + code + '). Bitte versuchen Sie es erneut.', 'حدث خطأ. يُرجى المحاولة مرة أخرى.'];
+    return f[0] + ' · ' + f[1];
+  }
+
+  function firebase(methode, body) {
+    return fetch(ID + methode + '?key=' + encodeURIComponent(KEY), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error && j.error.message) || 'HTTP' + r.status); return j; }); },
+        function () { throw new Error('NETZ'); });
+  }
+  function server(body) {   // Google-Blatt (Apps Script); Fehler hier blockieren die Anmeldung nicht
+    if (!CFG.apiUrl) return Promise.resolve({ ok: false });
+    return fetch(CFG.apiUrl, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, fehler: 'NETZ' }; });
+  }
+
+  // ------------------------------------------------------------ Formular-Bausteine
+  function feld(form, id, de, ar, typ, opt) {
+    opt = opt || {};
+    var w = el('label', 'kf');
+    var t = el('span', 'kf-t'); t.appendChild(el('b', null, de)); t.appendChild(el('small', 'ar', ar)); w.appendChild(t);
+    var i = el('input'); i.id = id; i.type = typ || 'text'; i.required = true;
+    if (opt.ac) i.autocomplete = opt.ac;
+    if (opt.ph) i.placeholder = opt.ph;
+    if (opt.dir) i.dir = opt.dir;
+    if (opt.min) i.minLength = opt.min;
+    if (opt.max) i.maxLength = opt.max;
+    w.appendChild(i);
+    if (opt.hilfe) w.appendChild(el('small', 'kf-h', opt.hilfe));
+    form.appendChild(w); return i;
+  }
+  function meldung(box, text, art) { box.textContent = text; box.className = 'k-meldung ' + (art || 'err'); box.hidden = !text; }
+  function knopf(text) { var b = el('button', 'btn', text); b.type = 'submit'; return b; }
+  function warte(b, an) { b.disabled = an; b.classList.toggle('laedt', an); }
+
+  // ------------------------------------------------------------ Kopf mit Reitern
+  function rahmen(aktiv) {
+    leeren();
+    var hero = add(el('section', 'k-hero'), el('h1', null, 'Willkommen bei der Hannover Sprachakademie'),
+      el('p', 'ar', 'مرحبًا بك في أكاديمية هانوفر للغات. للدخول إلى التمارين والاختبارات يُرجى تسجيل الدخول أو إنشاء حساب.'));
+    app.appendChild(hero);
+    var card = el('section', 'card k-card');
+    var reiter = el('div', 'k-reiter');
+    [['anmelden', 'Anmelden', 'تسجيل الدخول'], ['registrieren', 'Konto erstellen', 'إنشاء حساب']].forEach(function (r) {
+      var b = el('button', 'k-tab' + (r[0] === aktiv ? ' aktiv' : '')); b.type = 'button';
+      b.appendChild(el('b', null, r[1])); b.appendChild(el('small', 'ar', r[2]));
+      b.onclick = function () { zeige(r[0]); };
+      reiter.appendChild(b);
+    });
+    card.appendChild(reiter); app.appendChild(card);
+    return card;
+  }
+
+  // ------------------------------------------------------------ Anmelden
+  function anmelden(vorEmail, hinweis) {
+    var card = rahmen('anmelden');
+    var f = el('form', 'k-form'); f.noValidate = true;
+    var box = el('div', 'k-meldung'); box.hidden = true; f.appendChild(box);
+    if (hinweis) meldung(box, hinweis, 'ok');
+    var mail = feld(f, 'k-mail', 'E-Mail', 'البريد الإلكتروني', 'email', { ac: 'email', dir: 'ltr', max: 120 });
+    if (vorEmail) mail.value = vorEmail;
+    var pw = feld(f, 'k-pw', 'Passwort', 'كلمة المرور', 'password', { ac: 'current-password', dir: 'ltr', max: 100 });
+    var b = knopf('Anmelden · تسجيل الدخول'); f.appendChild(b);
+    var vergessen = el('button', 'k-link', 'Passwort vergessen? · نسيت كلمة المرور؟'); vergessen.type = 'button';
+    vergessen.onclick = function () { passwortVergessen(mail.value.trim()); };
+    f.appendChild(vergessen);
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var m = mail.value.trim(), p = pw.value;
+      if (!m || !p) return meldung(box, 'Bitte E-Mail und Passwort eingeben. · يُرجى إدخال البريد الإلكتروني وكلمة المرور.');
+      warte(b, true); meldung(box, '');
+      var sitzung;
+      firebase('signInWithPassword', { email: m, password: p, returnSecureToken: true }).then(function (j) {
+        sitzung = j;
+        return firebase('lookup', { idToken: j.idToken });
+      }).then(function (l) {
+        var u = (l.users || [])[0] || {};
+        if (!u.emailVerified) {
+          warte(b, false);
+          meldung(box, 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse (Link in der E-Mail, auch im Spam-Ordner nachsehen). · يُرجى أولًا تأكيد بريدك الإلكتروني (الرابط في الرسالة، وابحث أيضًا في مجلد الرسائل غير المرغوب فيها).');
+          var nochmal = el('button', 'k-link', 'E-Mail erneut senden · إعادة إرسال الرسالة'); nochmal.type = 'button';
+          nochmal.onclick = function () {
+            nochmal.disabled = true;
+            firebase('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: sitzung.idToken }).then(function () {
+              meldung(box, 'Die E-Mail wurde erneut gesendet. · تم إرسال الرسالة مرة أخرى.', 'ok');
+            }, function (err) { meldung(box, fehlerText(err.message)); });
+          };
+          box.appendChild(document.createElement('br')); box.appendChild(nochmal);
+          return;
+        }
+        var profil = lesen(PROFIL);
+        var anfrage = { action: 'konto', idToken: sitzung.idToken };
+        if (profil && profil.uid === u.localId) { anfrage.name = profil.name; anfrage.telefon = profil.telefon; }
+        return server(anfrage).then(function (s) {
+          if (s && s.ok && profil && profil.uid === u.localId) schreiben(PROFIL, null);
+          var name = (s && s.ok && s.name) || u.displayName || (profil && profil.uid === u.localId && profil.name) || '';
+          schreiben(SPEICHER, { uid: u.localId, email: u.email, name: name, refreshToken: sitzung.refreshToken, verified: true, seit: Date.now() });
+          location.replace(weiter);
+        });
+      }).catch(function (err) { warte(b, false); meldung(box, fehlerText(err.message)); });
+    };
+    card.appendChild(f);
+    mail.focus();
+  }
+
+  // ------------------------------------------------------------ Konto erstellen
+  function registrieren() {
+    var card = rahmen('registrieren');
+    var f = el('form', 'k-form'); f.noValidate = true;
+    var box = el('div', 'k-meldung'); box.hidden = true; f.appendChild(box);
+    var name = feld(f, 'k-name', 'Vollständiger Name (wie im Reisepass)', 'الاسم الرباعي بالحروف اللاتينية كما في جواز السفر', 'text',
+      { ac: 'name', dir: 'ltr', max: 100, ph: 'z. B. Ahmed Mohamed Ali Hassan', hilfe: 'Dieser Name steht später auf Ihrem Zertifikat. · سيُكتب هذا الاسم على شهادتك.' });
+    var mail = feld(f, 'k-mail', 'E-Mail', 'البريد الإلكتروني', 'email', { ac: 'email', dir: 'ltr', max: 120 });
+    var tel = feld(f, 'k-tel', 'Telefonnummer (mit Ländervorwahl)', 'رقم الهاتف (مع مفتاح الدولة)', 'tel', { ac: 'tel', dir: 'ltr', max: 25, ph: '+20 10 1234 5678' });
+    var pw = feld(f, 'k-pw', 'Passwort (mindestens 8 Zeichen)', 'كلمة المرور (8 أحرف على الأقل)', 'password', { ac: 'new-password', dir: 'ltr', min: 8, max: 100 });
+    var pw2 = feld(f, 'k-pw2', 'Passwort wiederholen', 'أعد كتابة كلمة المرور', 'password', { ac: 'new-password', dir: 'ltr', min: 8, max: 100 });
+    var ds = el('label', 'k-check'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'k-ds';
+    var dsT = el('span');
+    dsT.appendChild(document.createTextNode('Ich habe die '));
+    var dl = el('a', null, 'Datenschutzerklärung'); dl.href = 'datenschutz.html'; dl.target = '_blank'; dl.rel = 'noopener';
+    dsT.appendChild(dl); dsT.appendChild(document.createTextNode(' gelesen und bin einverstanden.'));
+    dsT.appendChild(el('small', 'ar', 'قرأت سياسة الخصوصية وأوافق عليها.'));
+    add(ds, cb, dsT); f.appendChild(ds);
+    var b = knopf('Konto erstellen · إنشاء الحساب'); f.appendChild(b);
+
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var n = name.value.replace(/\s+/g, ' ').trim(), m = mail.value.trim(), t = tel.value.replace(/\s+/g, ' ').trim();
+      if (!/^[A-Za-zÀ-ÖØ-öø-ÿ'’-]+( [A-Za-zÀ-ÖØ-öø-ÿ'’-]+){3,}$/.test(n))
+        return meldung(box, 'Bitte den vollständigen Namen (mindestens 4 Teile) in lateinischen Buchstaben wie im Reisepass eingeben. · يُرجى كتابة الاسم الرباعي على الأقل بالحروف اللاتينية كما في جواز السفر.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return meldung(box, fehlerText('INVALID_EMAIL'));
+      if (!/^\+?[0-9][0-9 ()\/-]{6,22}$/.test(t) || t.replace(/\D/g, '').length < 8)
+        return meldung(box, 'Bitte eine gültige Telefonnummer eingeben. · يُرجى إدخال رقم هاتف صحيح.');
+      if (pw.value.length < 8) return meldung(box, fehlerText('WEAK_PASSWORD'));
+      if (pw.value !== pw2.value) return meldung(box, 'Die Passwörter sind nicht gleich. · كلمتا المرور غير متطابقتين.');
+      if (!cb.checked) return meldung(box, 'Bitte bestätigen Sie die Datenschutzerklärung. · يُرجى الموافقة على سياسة الخصوصية.');
+      warte(b, true); meldung(box, '');
+      var j;
+      firebase('signUp', { email: m, password: pw.value, returnSecureToken: true }).then(function (r) {
+        j = r;
+        schreiben(PROFIL, { uid: r.localId, name: n, telefon: t });   // falls das Blatt gerade nicht erreichbar ist: beim Anmelden nachholen
+        return firebase('update', { idToken: r.idToken, displayName: n, returnSecureToken: false });
+      }).then(function () {
+        return firebase('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken });
+      }).then(function () {
+        return server({ action: 'konto', idToken: j.idToken, name: n, telefon: t }).then(function (s) { if (s && s.ok) schreiben(PROFIL, null); });
+      }).then(function () {
+        fertigRegistriert(m);
+      }).catch(function (err) { warte(b, false); meldung(box, fehlerText(err.message)); });
+    };
+    card.appendChild(f);
+    name.focus();
+  }
+  function fertigRegistriert(mail) {
+    var card = rahmen('registrieren');
+    var box = el('div', 'k-erfolg');
+    add(box, el('div', 'k-gross', '📧'),
+      el('h2', null, 'Fast geschafft!'),
+      el('p', null, 'Wir haben eine E-Mail an ' + mail + ' geschickt. Bitte klicken Sie auf den Link in der E-Mail, um Ihre Adresse zu bestätigen. Danach können Sie sich anmelden.'),
+      el('p', 'ar', 'أرسلنا رسالة إلى بريدك الإلكتروني. اضغط على الرابط الموجود فيها لتأكيد عنوانك، ثم سجّل الدخول. إذا لم تجد الرسالة فابحث في مجلد الرسائل غير المرغوب فيها (Spam).'));
+    var b = el('button', 'btn', 'Zur Anmeldung · إلى تسجيل الدخول'); b.type = 'button';
+    b.onclick = function () { anmelden(mail); };
+    box.appendChild(b); card.appendChild(box);
+  }
+
+  // ------------------------------------------------------------ Passwort vergessen
+  function passwortVergessen(vorEmail) {
+    var card = rahmen('');
+    var f = el('form', 'k-form'); f.noValidate = true;
+    f.appendChild(el('h2', null, 'Passwort vergessen · نسيت كلمة المرور'));
+    f.appendChild(el('p', 'ar', 'اكتب بريدك الإلكتروني، وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.'));
+    var box = el('div', 'k-meldung'); box.hidden = true; f.appendChild(box);
+    var mail = feld(f, 'k-mail', 'E-Mail', 'البريد الإلكتروني', 'email', { ac: 'email', dir: 'ltr', max: 120 });
+    if (vorEmail) mail.value = vorEmail;
+    var b = knopf('Link senden · إرسال الرابط'); f.appendChild(b);
+    var zur = el('button', 'k-link', '← Zur Anmeldung · العودة إلى تسجيل الدخول'); zur.type = 'button';
+    zur.onclick = function () { anmelden(mail.value.trim()); };
+    f.appendChild(zur);
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var m = mail.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return meldung(box, fehlerText('INVALID_EMAIL'));
+      warte(b, true);
+      var gleich = function () { warte(b, false); meldung(box, 'Wenn ein Konto mit dieser E-Mail existiert, haben wir einen Link geschickt. · إذا كان هناك حساب بهذا البريد فقد أرسلنا إليه رابطًا.', 'ok'); };
+      firebase('sendOobCode', { requestType: 'PASSWORD_RESET', email: m }).then(gleich, function (err) {
+        if (/EMAIL_NOT_FOUND/.test(err.message)) gleich(); else { warte(b, false); meldung(box, fehlerText(err.message)); }
+      });
+    };
+    card.appendChild(f);
+    mail.focus();
+  }
+
+  // ------------------------------------------------------------ Mein Konto
+  function meinKonto(k) {
+    leeren();
+    var hero = add(el('section', 'k-hero'), el('h1', null, 'Mein Konto · حسابي'));
+    app.appendChild(hero);
+    var card = el('section', 'card k-card');
+    var dl = el('dl', 'k-daten');
+    [['Name', 'الاسم', k.name || '—'], ['E-Mail', 'البريد الإلكتروني', k.email]].forEach(function (z) {
+      var dt = el('dt'); dt.appendChild(el('b', null, z[0])); dt.appendChild(el('small', 'ar', z[1]));
+      add(dl, dt, el('dd', null, z[2]));
+    });
+    card.appendChild(dl);
+    var zz = el('div', 'k-knoepfe');
+    var los = el('a', 'btn', 'Zu den Übungen · إلى التمارين'); los.href = 'index.html';
+    var aus = el('button', 'btn ghost', 'Abmelden · تسجيل الخروج'); aus.type = 'button';
+    aus.onclick = function () { schreiben(SPEICHER, null); anmelden(k.email, 'Sie sind abgemeldet. · تم تسجيل الخروج.'); };
+    add(zz, los, aus); card.appendChild(zz);
+    card.appendChild(el('p', 'k-klein ar', 'لتغيير الاسم أو رقم الهاتف تواصل مع الأكاديمية.'));
+    app.appendChild(card);
+  }
+
+  function zeige(was) { if (was === 'registrieren') registrieren(); else anmelden(); }
+
+  if (!KEY) { app.textContent = 'Konfiguration fehlt (firebaseApiKey).'; return; }
+  var k = lesen(SPEICHER);
+  if (k && k.uid && k.verified) meinKonto(k);
+  else if (qs.get('neu') === '1') registrieren();
+  else anmelden();
+})();
