@@ -7,7 +7,7 @@
 /* Genusfarben */
 .g-m { color: var(--m); font-weight: 800; } .g-f { color: var(--f); font-weight: 800; } .g-n { color: var(--n); font-weight: 800; } .g-p { color: var(--p); font-weight: 800; }
 .g-hl { background: #fff1d6; color: #9a5b00; border-radius: 5px; padding: 0 3px; }
-.g-mark { background: #ffe27a; color: var(--text); border-radius: 5px; padding: 0 4px; font-weight: 800; }
+.g-mark { background: #ffe27a; color: var(--text); border-radius: 4px; padding: 0 1px; font-weight: 800; }
 
 /* Kopf */
 .gr-kopf { background: linear-gradient(135deg, #12355b 0%, #1f4e80 55%, #5b3fa8 100%); color: #fff; border-radius: 20px; padding: 24px 26px 20px; margin: 18px 0 14px; box-shadow: 0 10px 28px rgba(18,53,91,.25); position: relative; overflow: hidden; }

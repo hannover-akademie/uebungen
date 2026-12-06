@@ -46,7 +46,7 @@ window.GR_DATA.dativ = {
             ['Ich schenke sie [f:meiner Mutter].', 'أهديها لأمي.'],
             ['Zeigst du **mir** das Foto?', 'هل تريني الصورة؟']] },
     { titel: 'Präpositionen mit Dativ', ar: 'حروف الجر مع Dativ', svg: 'dat-praep',
-      text: 'بعد aus و bei و mit و nach و seit و von و zu و gegenüber يأتي الاسم دائمًا في الـ Dativ. وانتبه إلى الاختصارات مثل zum و zur و beim و vom (الجدول في قسم «الجداول»). التفاصيل في قسم «حروف الجر».',
+      text: 'بعد aus و bei و mit و nach و seit و von و zu و gegenüber يأتي الاسم دائمًا في الـ Dativ. وانتبه إلى الاختصارات مثل zum و zur و beim و vom (الجدول في قسم «الجداول»). وفي قسم «حروف الجر» القائمة كاملة، ومعها حروف المستويات B1 إلى C1 مثل ab و außer و dank و laut و gemäß.',
       bsp: [['Ich fahre mit [m:dem Bus] zur Arbeit.', 'أذهب إلى العمل بالحافلة.'],
             ['Nach [m:dem Unterricht] gehe ich [m:zum Arzt].', 'بعد الدرس أذهب إلى الطبيب.']] },
     { titel: 'Feste Ausdrücke mit Dativ', ar: 'تعبيرات يومية (A1–A2)', svg: '',
@@ -158,9 +158,19 @@ window.GR_DATA.dativ = {
     ['zu', 'إلى (أشخاص وأماكن)', 'Ich gehe zu [m:meinem Freund].', 'أذهب إلى صديقي.', 'zu', 'zu dem → zum، zu der → zur.'],
     ['gegenüber', 'مقابل', 'Die Apotheke liegt gegenüber [m:dem Bahnhof].', 'الصيدلية مقابل المحطة.', '', 'تأتي قبل الاسم أو بعده: dem Bahnhof gegenüber.'],
     ['außer', 'ما عدا', 'Alle kommen außer [m:meinem Bruder].', 'الكل سيأتي ما عدا أخي.', '', 'B1'],
-    ['ab', 'ابتداءً من', 'Ab [m:nächstem Montag] arbeite ich Vollzeit.', 'ابتداءً من يوم الاثنين القادم أعمل بدوام كامل.', '', 'B1: مع الزمن والمكان.']
+    ['ab', 'ابتداءً من', 'Ab [m:nächstem Montag] arbeite ich Vollzeit.', 'ابتداءً من يوم الاثنين القادم أعمل بدوام كامل.', '', 'B1: مع الزمن والمكان.'],
+    ['dank', 'بفضل', 'Dank [f:deiner Hilfe] habe ich die Prüfung bestanden.', 'بفضل مساعدتك نجحت في الامتحان.', '', 'B1–B2: مع Dativ أو Genitiv.'],
+    ['laut', 'حسب / وفقًا لـ', 'Laut [m:dem Arzt] muss ich eine Woche zu Hause bleiben.', 'حسب كلام الطبيب يجب أن أبقى في البيت أسبوعًا.', '', 'B1–B2: مع Dativ أو Genitiv، وكثيرًا بدون أداة: laut Gesetz.'],
+    ['entgegen', 'خلافًا لـ / عكس', 'Entgegen [f:meiner Erwartung] hat alles geklappt.', 'خلافًا لتوقّعي نجح كل شيء.', '', 'B2: تأتي قبل الاسم أو بعده.'],
+    ['gemäß', 'وفقًا لـ', 'Gemäß [f:der Hausordnung] ist Rauchen im Treppenhaus verboten.', 'وفقًا لنظام المبنى يُمنع التدخين على السلّم.', '', 'B2: لغة رسمية.'],
+    ['entsprechend', 'حسب / بما يتوافق مع', 'Entsprechend [m:Ihrem Wunsch] schicken wir das Paket heute.', 'حسب رغبة حضرتك نرسل الطرد اليوم.', '', 'B2: لغة رسمية.'],
+    ['zufolge', 'وفقًا لـ (ما قيل)', '[m:Dem Wetterbericht] zufolge regnet es morgen.', 'وفقًا لنشرة الطقس ستمطر غدًا.', '', 'B2: تأتي بعد الاسم.'],
+    ['zuliebe', 'من أجل (حبًّا في)', '[f:Meiner Mutter] zuliebe esse ich mehr Gemüse.', 'من أجل أمي آكل خضارًا أكثر.', '', 'C1: تأتي بعد الاسم.'],
+    ['samt', 'مع / بما في ذلك', 'Er kam samt [f:seiner Familie] zur Feier.', 'جاء إلى الحفل مع عائلته.', '', 'C1: لغة مكتوبة.'],
+    ['binnen', 'خلال', 'Binnen [f:einer Woche] bekommen Sie eine Antwort.', 'خلال أسبوع ستصل حضرتك إجابة.', '', 'C1: لغة رسمية، مع Dativ أو Genitiv.'],
+    ['nahe', 'بالقرب من', 'Das Hotel liegt nahe [m:dem Bahnhof].', 'الفندق يقع بالقرب من المحطة.', '', 'C1: لغة مكتوبة. في الكلام نقول: in der Nähe vom Bahnhof.']
   ],
-  praepHinweis: 'حروف الجر المتغيّرة (in, an, auf …) تأخذ الـ Dativ عند السؤال عن المكان (Wo?): Ich wohne in [f:der Stadt]. ستتعلّمها في وحدة «Wechselpräpositionen».',
+  praepHinweis: 'حروف الجر المتغيّرة التسعة (in, an, auf, über, unter, vor, hinter, neben, zwischen) تأخذ الـ Dativ عند السؤال عن المكان (Wo?): Ich wohne in [f:der Stadt]. ستتعلّمها في وحدة «Wechselpräpositionen».',
 
   uebungen: [
     { id: 'u1', typ: 'mc', titel: 'dem, der oder den?', ar: 'اختر الأداة الصحيحة', niveau: 'A1', items: [

@@ -38,7 +38,7 @@ window.GR_DATA.akkusativ = {
       bsp: [['In der Stadt gibt es [m:einen Park].', 'توجد في المدينة حديقة.'],
             ['Gibt es hier [m:keinen Supermarkt]?', 'ألا يوجد هنا سوبرماركت؟']] },
     { titel: 'Präpositionen mit Akkusativ', ar: 'حروف الجر مع Akkusativ', svg: 'praep',
-      text: 'بعد durch و für و gegen و ohne و um يأتي الاسم دائمًا في الـ Akkusativ. وللحفظ السهل: DOGFU = durch, ohne, gegen, für, um. التفاصيل في قسم «حروف الجر».',
+      text: 'بعد durch و für و gegen و ohne و um يأتي الاسم دائمًا في الـ Akkusativ. وللحفظ السهل: DOGFU = durch, ohne, gegen, für, um. وتأخذ الـ Akkusativ أيضًا: bis و entlang و pro و per و wider. القائمة كاملة في قسم «حروف الجر».',
       bsp: [['Das Geschenk ist für [m:meinen Vater].', 'الهدية لأبي.'],
             ['Wir gehen durch [m:den Park].', 'نمشي عبر الحديقة.']] },
     { titel: 'Zeitangaben im Akkusativ', ar: 'تعبيرات الزمن (B1)', svg: '',
@@ -141,9 +141,12 @@ window.GR_DATA.akkusativ = {
     ['ohne', 'بدون', 'Ich trinke Kaffee ohne [m:Zucker].', 'أشرب القهوة بدون سكر.', 'ohne', ''],
     ['um', 'حول', 'Wir sitzen um [m:den Tisch].', 'نجلس حول الطاولة.', 'um', 'um 8 Uhr = في الساعة الثامنة تمامًا.'],
     ['bis', 'حتى', 'Das Angebot gilt bis [m:nächsten Montag].', 'العرض ساري حتى يوم الاثنين القادم.', '', 'غالبًا بدون أداة: bis Montag، bis Kairo.'],
-    ['entlang', 'على طول', 'Wir gehen [m:den Fluss] entlang.', 'نمشي على طول النهر.', '', 'تأتي بعد الاسم (B1).']
+    ['entlang', 'على طول', 'Wir gehen [m:den Fluss] entlang.', 'نمشي على طول النهر.', '', 'تأتي بعد الاسم (B1).'],
+    ['pro', 'لكلّ', 'Der Eintritt kostet zehn Euro pro [f:Person].', 'سعر الدخول عشرة يوروهات للشخص.', '', 'غالبًا بدون أداة: pro Tag، pro Stunde (A2).'],
+    ['per', 'بواسطة / عن طريق', 'Ich schicke die Rechnung per [f:E-Mail].', 'أرسل الفاتورة بالبريد الإلكتروني.', '', 'غالبًا بدون أداة: per Post، per Telefon (B1).'],
+    ['wider', 'ضدّ / رغم', 'Er hat das wider [m:seinen Willen] getan.', 'فعل ذلك رغمًا عنه.', '', 'C1: لغة مكتوبة رسمية، وتعني مثل gegen.']
   ],
-  praepHinweis: 'حروف الجر المتغيّرة (in, an, auf …) تأخذ الـ Akkusativ أيضًا عند الحركة والاتجاه (Wohin?): Ich gehe in [m:den Park]. ستتعلّمها في وحدة «Wechselpräpositionen».',
+  praepHinweis: 'حروف الجر المتغيّرة التسعة (in, an, auf, über, unter, vor, hinter, neben, zwischen) تأخذ الـ Akkusativ عند الحركة والاتجاه (Wohin?): Ich gehe in [m:den Park]. ستتعلّمها في وحدة «Wechselpräpositionen».',
 
   uebungen: [
     { id: 'u1', typ: 'mc', titel: 'der, den, die oder das?', ar: 'اختر الأداة المعرّفة الصحيحة', niveau: 'A1', items: [

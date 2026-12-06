@@ -383,6 +383,47 @@
       w.forEach(function (k, i) { s += '<g transform="translate(' + (6 + i * 90) + ',6) scale(.78)">' + ICON[k]() + T(55, 134, k, { s: 22 }) + '</g>'; });
       return '<svg viewBox="0 0 640 140" role="img" aria-label="aus, bei, mit, nach, seit, von, zu">' + PFEIL + s +
         T(320, 134, 'aus · bei · mit · nach · seit · von · zu  ·  immer + Dativ', { s: 15, c: C.gold }) + '</svg>';
+    },
+    // ----- Possessivartikel -----
+    'poss-personen': function () {
+      var w = [['ich', 'mein'], ['du', 'dein'], ['er', 'sein'], ['sie', 'ihr'], ['es', 'sein'], ['wir', 'unser'], ['ihr', 'euer'], ['sie', 'ihr'], ['Sie', 'Ihr']], s = '';
+      w.forEach(function (k, i) {
+        var x = 5 + i * 70, wd = 64;
+        s += '<rect x="' + x + '" y="12" width="' + wd + '" height="40" rx="20" fill="' + C.navy + '"/>' + T(x + wd / 2, 38, k[0], { c: '#fff', s: 17 }) +
+          '<line x1="' + (x + wd / 2) + '" y1="58" x2="' + (x + wd / 2) + '" y2="90" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/>' +
+          '<rect x="' + x + '" y="98" width="' + wd + '" height="40" rx="20" fill="' + C.gold + '"/>' + T(x + wd / 2, 124, k[1], { c: '#fff', s: 16 });
+      });
+      return '<svg viewBox="0 0 640 180" role="img" aria-label="ich mein, du dein, er sein, sie ihr, es sein, wir unser, ihr euer, sie ihr, Sie Ihr">' + PFEIL + s +
+        T(320, 168, 'Wem gehört das? – Das ist mein Buch.', { s: 15, c: '#5d6779' }) + '</svg>';
+    },
+    'poss-endungen': function () {
+      var sp = [['maskulin', 'mein', 'Vater', C.m], ['feminin', 'meine', 'Mutter', C.f], ['neutral', 'mein', 'Kind', C.n], ['Plural', 'meine', 'Eltern', C.p]], s = '';
+      sp.forEach(function (k, i) {
+        var x = 20 + i * 155;
+        s += '<rect x="' + x + '" y="10" width="135" height="170" rx="14" fill="#f6f8fc" stroke="#dde3ee" stroke-width="1.5"/>' +
+          T(x + 67, 34, k[0], { s: 14, w: 600, c: '#5d6779' }) +
+          '<rect x="' + (x + 17) + '" y="48" width="101" height="46" rx="10" fill="' + k[3] + '"/>' + T(x + 67, 79, k[1], { c: '#fff', s: 23 }) +
+          T(x + 67, 136, k[2], { c: k[3], s: 22 }) +
+          (k[1] === 'meine' ? '<rect x="' + (x + 92) + '" y="40" width="40" height="22" rx="11" fill="' + C.gold + '"/>' + T(x + 112, 56, '+ e', { c: '#fff', s: 13 }) : '');
+      });
+      return '<svg viewBox="0 0 640 220" role="img" aria-label="mein Vater, meine Mutter, mein Kind, meine Eltern">' + s +
+        T(320, 208, 'wie ein / kein: mein Vater · meine Mutter · mein Kind · meine Eltern', { s: 15, c: C.navy }) + '</svg>';
+    },
+    'poss-sein-ihr': function () {
+      var person = function (cx, farbe, haar) {
+        return '<circle cx="' + cx + '" cy="58" r="22" fill="#f2c9a0" stroke="#12355b" stroke-width="2"/>' + haar +
+          '<path d="M' + (cx - 32) + ',150 Q' + (cx - 30) + ',92 ' + cx + ',88 Q' + (cx + 30) + ',92 ' + (cx + 32) + ',150 z" fill="' + farbe + '"/>';
+      };
+      var ding = function (x, y, txt, farbe) { return '<rect x="' + x + '" y="' + y + '" width="150" height="40" rx="12" fill="#fff" stroke="' + farbe + '" stroke-width="3"/>' + T(x + 75, y + 27, txt, { c: farbe, s: 19 }); };
+      return '<svg viewBox="0 0 640 230" role="img" aria-label="Ali: sein Auto, seine Tasche. Sara: ihr Auto, ihre Tasche">' + PFEIL +
+        '<rect x="8" y="8" width="306" height="180" rx="16" fill="#eef3fb"/><rect x="326" y="8" width="306" height="180" rx="16" fill="#fdf0f0"/>' +
+        person(70, C.m, '<path d="M48,50 q22,-26 44,0 v-8 q-22,-18 -44,0z" fill="#334155"/>') + T(70, 176, 'Ali = er', { c: C.m, s: 17 }) +
+        '<line x1="112" y1="80" x2="140" y2="66" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/><line x1="112" y1="112" x2="140" y2="124" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/>' +
+        ding(150, 40, 'sein Auto', C.m) + ding(150, 106, 'seine Tasche', C.m) +
+        person(388, C.f, '<path d="M364,60 q2,-36 24,-36 q22,0 24,36 q-4,-22 -24,-22 q-20,0 -24,22z" fill="#334155"/>') + T(388, 176, 'Sara = sie', { c: C.f, s: 17 }) +
+        '<line x1="430" y1="80" x2="458" y2="66" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/><line x1="430" y1="112" x2="458" y2="124" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/>' +
+        ding(468, 40, 'ihr Auto', C.f) + ding(468, 106, 'ihre Tasche', C.f) +
+        T(320, 216, 'Der Besitzer entscheidet: er → sein, sie → ihr', { s: 16, c: C.navy }) + '</svg>';
     }
   };
   var ICON = {
@@ -551,7 +592,7 @@
     zeichnen();
   }
   function praep() {
-    add(inhalt, add(el('article', 'gr-karte'), add(el('h2'), document.createTextNode(D.praepTitel || 'Präpositionen mit Akkusativ'), ar('small', null, D.praepAr || 'حروف الجر التي تأخذ دائمًا Akkusativ')), svgEl(D.praepSvg || 'praep')));
+    add(inhalt, add(el('article', 'gr-karte'), add(el('h2'), document.createTextNode(D.praepTitel || 'Präpositionen mit Akkusativ'), ar('small', null, D.praepAr || 'حروف الجر التي تأخذ دائمًا Akkusativ')), svgEl('praepSvg' in D ? D.praepSvg : 'praep')));
     var g = el('div', 'gr-praep');
     D.praep.forEach(function (p) {
       g.appendChild(add(el('div', 'gr-praep-k'), iconEl(p[4]) || el('div', 'gr-icon gr-icon-leer', p[0]),
@@ -758,7 +799,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261206f';
+  sc.src = 'grammatik/' + M + '.js?v=20261206h';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);
