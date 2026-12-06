@@ -10,6 +10,18 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function norm(s) { return String(s).toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[.,!?;:„“"'()]/g, '').replace(/\s+/g, ' ').trim(); }
 
+  // B2/C1: Strukturen im Text markiert als [[1|Text]] → farbig, Nummer = Eintrag in „Sprache im Text“
+  var MARKE = /\[\[(\d)\|([^\]]+)\]\]/g;
+  function mitMarken(ziel, s) {
+    var last = 0, m; MARKE.lastIndex = 0;
+    while ((m = MARKE.exec(s))) {
+      if (m.index > last) ziel.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var mk = el('mark', 'ak-gr g' + m[1], m[2]); mk.title = 'اللغة في النص ' + m[1]; ziel.appendChild(mk);
+      last = MARKE.lastIndex;
+    }
+    if (last < s.length) ziel.appendChild(document.createTextNode(s.slice(last)));
+  }
+
   var ARTEN = { 'Blog': 'تدوينة', 'Forum': 'منتدى', 'Interview': 'مقابلة', 'Informationstext': 'نص معلوماتي', 'Ratgeber': 'نصائح', 'E-Mail': 'رسالة إلكترونية', 'Zeitungsartikel': 'مقال صحفي', 'Anzeige': 'إعلان', 'Brief': 'رسالة', 'Dialog': 'حوار', 'Umfrage': 'استطلاع رأي', 'Leserbrief': 'رسائل القرّاء', 'Reportage': 'تحقيق صحفي', 'Kommentar': 'مقال رأي' };
 
   // Sätze trennen (nicht nach Zahlen wie „1.“ und nur vor einem Großbuchstaben, „ oder einer Zahl)
@@ -18,7 +30,7 @@
     while ((m = re.exec(t))) {
       var ende = m.index + m[1].length + m[2].length;
       if (m[1] === '.' && /\d/.test(t.charAt(m.index - 1))) continue;
-      if (!/[A-ZÄÖÜ„"\d]/.test(t.charAt(re.lastIndex))) continue;
+      if (!/[A-ZÄÖÜ„"\d\[]/.test(t.charAt(re.lastIndex))) continue;
       res.push(t.slice(last, ende)); last = re.lastIndex;
     }
     res.push(t.slice(last));
@@ -113,7 +125,7 @@
     var a = liste.filter(function (x) { return x.n === nr; })[0];
     if (!a) { ziel.appendChild(el('p', 'ar-hinweis', 'المقال غير موجود.')); return; }
     document.title = a.t + ' · ' + lv.toUpperCase() + ' | مدونة أكاديمية هانوفر';
-    var woerter = a.text.join(' ').split(/\s+/).filter(function (w) { return /[\wäöüÄÖÜß\d]/.test(w); }).length;
+    var woerter = a.text.join(' ').replace(MARKE, '$2').split(/\s+/).filter(function (w) { return /[\wäöüÄÖÜß\d]/.test(w); }).length;
 
     // Kopf
     var kopf = el('header', 'ak-kopf');
@@ -155,7 +167,7 @@
         if (i) p.appendChild(el('br'));
         saetze(z).forEach(function (s, j) {
           if (j) p.appendChild(document.createTextNode(' '));
-          var sp = el('span', 'ak-s', s); sp.stimme = stimme; spans.push(sp); p.appendChild(sp);
+          var sp = el('span', 'ak-s'); mitMarken(sp, s); sp.stimme = stimme; spans.push(sp); p.appendChild(sp);
         });
       });
       if (spans.length) spans[spans.length - 1].absatzEnde = true;
@@ -163,6 +175,37 @@
     });
     ziel.appendChild(vorleser(spans, text));
     ziel.appendChild(text);
+
+    // B2/C1: Landeskunde „Deutschland entdecken“
+    if (a.kultur) {
+      var ku = el('section', 'ak-kultur');
+      var kh = el('h2', null, '🇩🇪 ألمانيا عن قرب · Deutschland entdecken'); ku.appendChild(kh);
+      if (a.kultur.titel) { var kt = el('h3', null, a.kultur.titel); kt.lang = 'de'; kt.dir = 'ltr'; ku.appendChild(kt); }
+      var kd = el('p', 'ak-k-de', a.kultur.de); kd.lang = 'de'; kd.dir = 'ltr'; ku.appendChild(kd);
+      ku.appendChild(el('p', 'ak-k-ar', a.kultur.ar));
+      if (a.kultur.aegypten) { var ke = el('p', 'ak-k-eg'); ke.appendChild(el('b', null, '🇪🇬 وفي مصر؟ ')); ke.appendChild(document.createTextNode(a.kultur.aegypten)); ku.appendChild(ke); }
+      ziel.appendChild(ku);
+    }
+
+    // B2/C1: „Sprache im Text“ – Strukturen, im Text farbig markiert
+    if (a.sprache && a.sprache.length) {
+      var sb = el('section', 'ak-sprache');
+      sb.appendChild(el('h2', null, '🧩 اللغة في النص · Sprache im Text'));
+      sb.appendChild(el('p', 'ak-sp-hinweis', 'التراكيب التالية ملوّنة في النص بالرقم نفسه. اقرأ الشرح، ثم ابحث عنها في النص.'));
+      a.sprache.forEach(function (g, i) {
+        var k = el('div', 'ak-sp g' + (i + 1));
+        var h = el('h3'); h.appendChild(el('span', 'ak-sp-nr', String(i + 1)));
+        var hn = el('span', 'ak-sp-name', g.name); hn.lang = 'de'; hn.dir = 'ltr'; h.appendChild(hn);
+        h.appendChild(el('span', 'ak-sp-ar', g.ar)); k.appendChild(h);
+        k.appendChild(el('p', 'ak-sp-regel', g.regel));
+        (g.bsp || []).forEach(function (b) {
+          var z = el('div', 'ak-sp-bsp'); var d = el('p', 'de', b[0]); d.lang = 'de'; d.dir = 'ltr'; z.appendChild(d);
+          if (b[1]) z.appendChild(el('p', 'ar', b[1])); k.appendChild(z);
+        });
+        sb.appendChild(k);
+      });
+      ziel.appendChild(sb);
+    }
 
     // Wörter
     var wb = el('section', 'ak-woerter');
@@ -206,7 +249,8 @@
       pruefer.push(function () { var w = opt.querySelector('input:checked'); return markiere(r.z, w && +w.value === x[2], 'abc'[x[2]] + ') ' + x[1][x[2]]); });
     });
 
-    var t3 = teil(3, 'Ergänzen Sie die Sätze mit Wörtern aus dem Text.', 'أكمل الجمل بكلمات من النص.');
+    var t3 = a.sprache ? teil(3, 'Ergänzen Sie die Sätze. Achten Sie auf die Strukturen aus „Sprache im Text“.', 'أكمل الجمل. انتبه إلى التراكيب في «اللغة في النص».')
+      : teil(3, 'Ergänzen Sie die Sätze mit Wörtern aus dem Text.', 'أكمل الجمل بكلمات من النص.');
     a.luecke.forEach(function (x) {
       var r = zeile(t3); var p = el('p', 'ak-satz'); var teile = x[0].split('___');
       p.appendChild(document.createTextNode(teile[0]));

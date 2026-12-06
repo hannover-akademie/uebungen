@@ -94,3 +94,30 @@
 .ak-rolle { color: var(--s-navy); font-weight: 800; }
 .ak-dialog { padding-left: 12px; border-left: 3px solid var(--s-line); }
 @media print { .ak-hoeren { display: none; } }
+/* ---------- B2/C1: Deutschland entdecken + Sprache im Text ---------- */
+.ak-gr { padding: 0 3px; border-radius: 4px; color: inherit; border-bottom: 2px solid; }
+.ak-gr.g1 { background: #e3f0ff; border-color: #3b7dd8; }
+.ak-gr.g2 { background: #e8f7e9; border-color: #2e9a48; }
+.ak-gr.g3 { background: #f6e9ff; border-color: #8a4fc7; }
+.ak-kultur { margin: 24px 0; padding: 20px 22px; border-radius: 20px; background: linear-gradient(135deg, #fff 0%, #fff8e6 100%); border: 1px solid #f1d58f; border-right: 6px solid #d4a017; }
+.ak-kultur h2 { margin: 0 0 8px; color: var(--s-navy); font-size: 21px; }
+.ak-kultur h3 { margin: 0 0 8px; font: 800 18px 'Nunito', sans-serif; color: var(--s-navy2); text-align: left; }
+.ak-k-de { margin: 0 0 10px; font: 400 17px/1.8 'Nunito', sans-serif; color: #1d2433; text-align: left; }
+.ak-k-ar { margin: 0 0 8px; font: 600 15.5px/1.9 'Cairo', sans-serif; color: var(--s-text); }
+.ak-k-eg { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fff; border: 1px dashed #d4a017; font: 600 15px/1.9 'Cairo', sans-serif; color: var(--s-text); }
+.ak-k-eg b { color: var(--s-navy); }
+.ak-sprache { margin: 24px 0; }
+.ak-sprache h2 { margin: 0 0 6px; color: var(--s-navy); font-size: 21px; }
+.ak-sp-hinweis { margin: 0 0 12px; color: var(--s-muted); font-size: 14.5px; }
+.ak-sp { margin: 0 0 12px; padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid var(--s-line); border-right: 6px solid; }
+.ak-sp.g1 { border-right-color: #3b7dd8; } .ak-sp.g2 { border-right-color: #2e9a48; } .ak-sp.g3 { border-right-color: #8a4fc7; }
+.ak-sp h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; font-size: 17px; }
+.ak-sp-nr { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; font: 800 14px 'Nunito', sans-serif; }
+.ak-sp.g1 .ak-sp-nr { background: #3b7dd8; } .ak-sp.g2 .ak-sp-nr { background: #2e9a48; } .ak-sp.g3 .ak-sp-nr { background: #8a4fc7; }
+.ak-sp-name { font: 800 17px 'Nunito', sans-serif; color: var(--s-navy); }
+.ak-sp-ar { color: var(--s-muted); font: 700 15px 'Cairo', sans-serif; }
+.ak-sp-regel { margin: 0 0 8px; font: 600 15px/1.9 'Cairo', sans-serif; color: var(--s-text); }
+.ak-sp-bsp { margin: 6px 0 0; padding: 8px 12px; border-radius: 10px; background: #f5f8fc; }
+.ak-sp-bsp .de { margin: 0; font: 700 16px/1.6 'Nunito', sans-serif; color: var(--s-navy); text-align: left; }
+.ak-sp-bsp .ar { margin: 2px 0 0; font: 600 14px/1.7 'Cairo', sans-serif; color: var(--s-muted); }
+@media (max-width: 640px) { .ak-kultur, .ak-sp { padding: 14px; } .ak-k-de { font-size: 16px; } }
