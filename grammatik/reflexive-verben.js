@@ -1,0 +1,302 @@
+/* Grammatiktrainer – Modul Reflexive (und reziproke) Verben (A2, Einheit 29)
+   Reflexivpronomen, echt/unecht reflexiv, mit Präposition, Position, Perfekt, reziprok, Ausblick Dativ */
+window.GR_DATA = window.GR_DATA || {};
+window.GR_DATA['reflexive-verben'] = {
+  id: 'reflexive-verben', titel: 'Reflexive (und reziproke) Verben', ar: 'الأفعال الانعكاسية والتبادلية', niveau: 'A2–B1',
+  intro: 'الفعل الانعكاسي يرجع فيه الفعل إلى الفاعل نفسه، مثل: Ich wasche mich (أغتسل). ونحتاج إلى ضمير انعكاسي: mich، dich، sich، uns، euch. وبعض الأفعال تكون انعكاسية دائمًا، مثل sich freuen. والأفعال التبادلية تعني «بعضهم بعضًا»، مثل: Wir treffen uns.',
+  tabVerben: ['🔁', 'الأفعال'],
+  tabPraep: ['🔗', 'مع حروف الجر'],
+  verbenTitel: 'Reflexive Verben',
+  verbenAr: 'الأفعال الانعكاسية حسب المستوى',
+  verbenText: 'في العمود الثالث صيغة Perfekt، ودائمًا مع haben.',
+  verbenSuche: 'Verb suchen … · ابحث عن فعل',
+  praepTitel: 'Reflexive Verben mit Präposition',
+  praepAr: 'أفعال انعكاسية مع حرف جرّ ثابت',
+  praepSvg: '',
+  hoerenInfo: 'استمع إلى النص، وتابع الجملة المقروءة وهي تُظلَّل. الضمائر الانعكاسية بخط عريض. ثم أجب عن الأسئلة. يمكنك إخفاء النص لتتدرّب على الفهم بالسمع فقط.',
+
+  erklaerung: [
+    { titel: 'Was ist reflexiv?', ar: 'ما هو الفعل الانعكاسي؟', svg: 'reflexiv',
+      text: 'إذا وقع الفعل على شخص آخر أو شيء آخر، فالفعل عادي. وإذا رجع الفعل إلى الفاعل نفسه، نستخدم ضميرًا انعكاسيًا. وإذا فعل شخصان الشيء لبعضهما، فالفعل تبادلي.',
+      bsp: [['Ich wasche **das Auto**.', 'أغسل السيارة.'],
+            ['Ich wasche **mich**.', 'أغتسل.'],
+            ['Wir treffen **uns** am Bahnhof.', 'نلتقي عند المحطة.']] },
+    { titel: 'Die Reflexivpronomen', ar: 'الضمائر الانعكاسية', svg: '',
+      text: 'الضمائر الانعكاسية في Akkusativ تشبه الضمائر الشخصية: mich، dich، uns، euch. والاختلاف الوحيد في الغائب وفي Sie: نستخدم دائمًا sich.',
+      bsp: [['Ich freue **mich**. – Du freust **dich**.', 'أنا سعيد. – أنت سعيد.'],
+            ['Er / Sie freut **sich**. – Wir freuen **uns**.', 'هو / هي سعيد. – نحن سعداء.'],
+            ['Ihr freut **euch**. – Sie freuen **sich**.', 'أنتم سعداء. – هم سعداء.']] },
+    { titel: 'Immer reflexiv', ar: 'أفعال انعكاسية دائمًا', svg: '',
+      text: 'بعض الأفعال لا تُستخدم بدون sich، مثل: sich beeilen، sich erholen، sich erkälten، sich bedanken، sich verlieben. وفي العربية غالبًا تُترجم بفعل لازم.',
+      bsp: [['Beeil **dich**, der Bus kommt!', 'أسرع، الباص قادم!'],
+            ['Ich habe **mich** erkältet.', 'أصبت بالبرد.'],
+            ['Im Urlaub erholen wir **uns** gut.', 'في الإجازة نرتاح جيدًا.']] },
+    { titel: 'Mit oder ohne sich', ar: 'أفعال تأتي مع sich أو بدونه', svg: '',
+      text: 'أفعال مثل waschen، anziehen، setzen، ärgern تأتي مع مفعول عادي أو مع ضمير انعكاسي. والمعنى يتغيّر قليلًا.',
+      bsp: [['Die Mutter zieht **das Kind** an. – Ich ziehe **mich** an.', 'الأم تُلبس الطفل. – ألبس ملابسي.'],
+            ['Ich setze **das Baby** auf den Stuhl. – Ich setze **mich**.', 'أُجلس الرضيع على الكرسي. – أجلس.'],
+            ['Der Lärm ärgert **mich**. – Ich ärgere **mich** über den Lärm.', 'الضوضاء تغضبني. – أغضب من الضوضاء.']] },
+    { titel: 'sich + Präposition', ar: 'مع حرف جرّ ثابت', svg: '',
+      text: 'كثير من الأفعال الانعكاسية لها حرف جرّ ثابت، مثل: sich freuen auf، sich interessieren für، sich kümmern um. احفظ الفعل مع حرف الجرّ. والقائمة الكاملة في قسم «مع حروف الجر».',
+      bsp: [['Ich freue **mich** auf das Wochenende.', 'أنتظر عطلة نهاية الأسبوع بفرح.'],
+            ['Er interessiert **sich** für Fußball.', 'يهتمّ بكرة القدم.'],
+            ['Sie kümmert **sich** um ihre Mutter.', 'هي تعتني بأمها.']] },
+    { titel: 'Wo steht sich?', ar: 'موقع الضمير الانعكاسي', svg: '',
+      text: 'يأتي الضمير الانعكاسي بعد الفعل المصرّف مباشرة. وإذا جاء الفاعل الضمير بعد الفعل، يأتي الضمير الانعكاسي بعده. وفي Perfekt نستخدم دائمًا haben.',
+      bsp: [['Heute freue ich **mich**.', 'اليوم أنا سعيد.'],
+            ['Hast du **dich** schon angemeldet?', 'هل سجّلت نفسك بالفعل؟'],
+            ['Ich bin müde, weil ich **mich** nicht ausgeruht habe.', 'أنا متعب لأنني لم أسترح.']] },
+    { titel: 'Reziprok: einander', ar: 'الأفعال التبادلية', svg: '',
+      text: 'إذا فعل شخصان أو أكثر الشيء لبعضهم، نستخدم uns أو euch أو sich، ومعناها «بعضنا بعضًا». ويمكن أن نقول أيضًا einander في الأسلوب الرسمي.',
+      bsp: [['Wir kennen **uns** seit der Schule.', 'نعرف بعضنا منذ المدرسة.'],
+            ['Wo habt ihr **euch** kennengelernt?', 'أين تعارفتما؟'],
+            ['Die Kinder streiten **sich** oft.', 'الأطفال يتشاجرون كثيرًا.']] },
+    { titel: 'mir oder mich?', ar: 'mir أم mich؟', svg: '',
+      text: 'إذا كان في الجملة مفعول آخر في Akkusativ (غالبًا جزء من الجسم أو ملابس)، يأتي الضمير الانعكاسي في Dativ: mir، dir. والتفاصيل في درس B1 «Reflexivpronomen im Dativ».',
+      bsp: [['Ich wasche **mich**. – Ich wasche **mir** die Hände.', 'أغتسل. – أغسل يديّ.'],
+            ['Zieh **dich** an! – Zieh **dir** die Jacke an!', 'البس ملابسك! – البس الجاكيت!'],
+            ['Ich kaufe **mir** ein Fahrrad.', 'أشتري لنفسي دراجة.']] }
+  ],
+
+  tabellen: [
+    { titel: 'Reflexivpronomen', ar: 'الضمائر الانعكاسية',
+      kopf: ['Person', 'Akkusativ', 'Dativ', 'Beispiel'],
+      zeilen: [['ich', 'mich', 'mir', 'Ich setze mich.'], ['du', 'dich', 'dir', 'Setz dich!'], ['er / sie / es', 'sich', 'sich', 'Er setzt sich.'], ['wir', 'uns', 'uns', 'Wir setzen uns.'], ['ihr', 'euch', 'euch', 'Setzt euch!'], ['sie / Sie', 'sich', 'sich', 'Setzen Sie sich bitte.']] },
+    { titel: 'Position im Satz', ar: 'موقع الضمير الانعكاسي',
+      kopf: ['Satz', 'Beispiel'],
+      zeilen: [['Aussagesatz', 'Ich freue mich auf den Urlaub.'], ['Inversion (Pronomen)', 'Morgen treffen wir uns.'], ['Inversion (Nomen)', 'Morgen trifft sich die Gruppe.'], ['W-Frage', 'Wofür interessierst du dich?'], ['Ja/Nein-Frage', 'Erinnerst du dich an mich?'], ['Imperativ', 'Beeil dich! / Beeilt euch! / Beeilen Sie sich!'], ['Modalverb', 'Ich muss mich beeilen.'], ['Perfekt', 'Ich habe mich beeilt.'], ['Nebensatz', '…, weil ich mich beeilen muss.']] },
+    { titel: 'Typische Fehler', ar: 'أخطاء شائعة',
+      kopf: ['falsch', 'richtig'],
+      zeilen: [['Ich freue sich.', 'Ich freue mich.'], ['Wir haben sich getroffen.', 'Wir haben uns getroffen.'], ['Ich bin mich erkältet.', 'Ich habe mich erkältet.'], ['Ich wasche mich die Hände.', 'Ich wasche mir die Hände.'], ['Ich beeile.', 'Ich beeile mich.'], ['Setz sich!', 'Setz dich!']] }
+  ],
+
+  // [Verb, Arabisch, Perfekt, Beispiel, Beispiel AR]
+  verben: {
+    a1: [
+      ['sich waschen', 'يغتسل', 'hat sich gewaschen', 'Ich wasche **mich** morgens.', 'أغتسل في الصباح.'],
+      ['sich duschen', 'يستحمّ', 'hat sich geduscht', 'Er duscht **sich** jeden Abend.', 'يستحمّ كل مساء.'],
+      ['sich anziehen', 'يرتدي ملابسه', 'hat sich angezogen', 'Zieh **dich** warm an!', 'البس ملابس دافئة!'],
+      ['sich ausziehen', 'يخلع ملابسه', 'hat sich ausgezogen', 'Die Kinder ziehen **sich** aus.', 'الأطفال يخلعون ملابسهم.'],
+      ['sich setzen', 'يجلس', 'hat sich gesetzt', 'Setzen Sie **sich**, bitte.', 'تفضّل بالجلوس.'],
+      ['sich freuen', 'يفرح', 'hat sich gefreut', 'Ich freue **mich** sehr.', 'أنا سعيد جدًا.'],
+      ['sich treffen', 'يلتقي', 'hat sich getroffen', 'Wir treffen **uns** um acht.', 'نلتقي الساعة الثامنة.'],
+      ['sich kämmen', 'يمشّط شعره', 'hat sich gekämmt', 'Sie kämmt **sich**.', 'هي تمشّط شعرها.'],
+      ['sich beeilen', 'يستعجل', 'hat sich beeilt', 'Wir müssen **uns** beeilen.', 'يجب أن نستعجل.'],
+      ['sich vorstellen', 'يعرّف بنفسه', 'hat sich vorgestellt', 'Darf ich **mich** vorstellen?', 'هل تسمح أن أعرّف بنفسي؟'],
+      ['sich fühlen', 'يشعر', 'hat sich gefühlt', 'Wie fühlst du **dich**?', 'كيف تشعر؟']
+    ],
+    a2: [
+      ['sich erholen', 'يرتاح / يتعافى', 'hat sich erholt', 'Im Urlaub habe ich **mich** gut erholt.', 'ارتحت جيدًا في الإجازة.'],
+      ['sich erkälten', 'يصاب بالبرد', 'hat sich erkältet', 'Sie hat **sich** erkältet.', 'أصيبت بالبرد.'],
+      ['sich ausruhen', 'يستريح', 'hat sich ausgeruht', 'Ruh **dich** ein bisschen aus.', 'استرح قليلًا.'],
+      ['sich umziehen', 'يغيّر ملابسه', 'hat sich umgezogen', 'Ich ziehe **mich** schnell um.', 'أغيّر ملابسي بسرعة.'],
+      ['sich ärgern (über)', 'يغضب من', 'hat sich geärgert', 'Er ärgert **sich** über den Stau.', 'يغضب من الزحام.'],
+      ['sich interessieren (für)', 'يهتمّ بـ', 'hat sich interessiert', 'Ich interessiere **mich** für Geschichte.', 'أهتمّ بالتاريخ.'],
+      ['sich kümmern (um)', 'يعتني بـ', 'hat sich gekümmert', 'Wer kümmert **sich** um den Hund?', 'من يعتني بالكلب؟'],
+      ['sich verabschieden', 'يودّع', 'hat sich verabschiedet', 'Wir verabschieden **uns** jetzt.', 'نودّعكم الآن.'],
+      ['sich bedanken (für)', 'يشكر على', 'hat sich bedankt', 'Ich bedanke **mich** für die Hilfe.', 'أشكرك على المساعدة.'],
+      ['sich entschuldigen (für)', 'يعتذر عن', 'hat sich entschuldigt', 'Er entschuldigt **sich** für die Verspätung.', 'يعتذر عن التأخير.'],
+      ['sich anmelden (für / bei)', 'يسجّل نفسه', 'hat sich angemeldet', 'Ich habe **mich** für den Kurs angemeldet.', 'سجّلت في الكورس.'],
+      ['sich unterhalten (mit / über)', 'يتحدّث مع', 'hat sich unterhalten', 'Wir unterhalten **uns** über Politik.', 'نتحدّث عن السياسة.'],
+      ['sich verlieben (in)', 'يقع في الحب', 'hat sich verliebt', 'Er hat **sich** in sie verliebt.', 'وقع في حبها.'],
+      ['sich streiten', 'يتشاجر', 'hat sich gestritten', 'Die Nachbarn streiten **sich** oft.', 'الجيران يتشاجرون كثيرًا.'],
+      ['sich kennenlernen', 'يتعارف', 'hat sich kennengelernt', 'Wir haben **uns** im Kurs kennengelernt.', 'تعارفنا في الكورس.'],
+      ['sich verabreden', 'يتواعد', 'hat sich verabredet', 'Wir haben **uns** fürs Kino verabredet.', 'تواعدنا على السينما.'],
+      ['sich langweilen', 'يشعر بالملل', 'hat sich gelangweilt', 'Die Kinder langweilen **sich**.', 'الأطفال يشعرون بالملل.'],
+      ['sich wohlfühlen', 'يشعر بالراحة', 'hat sich wohlgefühlt', 'Ich fühle **mich** hier wohl.', 'أشعر بالراحة هنا.']
+    ],
+    b1: [
+      ['sich bewerben (um / bei)', 'يتقدّم لوظيفة', 'hat sich beworben', 'Ich bewerbe **mich** um die Stelle.', 'أتقدّم للوظيفة.'],
+      ['sich beschweren (über / bei)', 'يشتكي', 'hat sich beschwert', 'Er beschwert **sich** beim Vermieter.', 'يشتكي للمؤجّر.'],
+      ['sich gewöhnen (an)', 'يعتاد على', 'hat sich gewöhnt', 'Ich habe **mich** an das Wetter gewöhnt.', 'اعتدت على الطقس.'],
+      ['sich erinnern (an)', 'يتذكّر', 'hat sich erinnert', 'Erinnerst du **dich** an mich?', 'هل تتذكّرني؟'],
+      ['sich entscheiden (für)', 'يقرّر / يختار', 'hat sich entschieden', 'Sie hat **sich** für Medizin entschieden.', 'اختارت دراسة الطب.'],
+      ['sich konzentrieren (auf)', 'يركّز على', 'hat sich konzentriert', 'Ich kann **mich** nicht konzentrieren.', 'لا أستطيع التركيز.'],
+      ['sich verlassen (auf)', 'يعتمد على', 'hat sich verlassen', 'Du kannst **dich** auf mich verlassen.', 'يمكنك أن تعتمد عليّ.'],
+      ['sich beschäftigen (mit)', 'ينشغل بـ', 'hat sich beschäftigt', 'Er beschäftigt **sich** mit Technik.', 'ينشغل بالتقنية.'],
+      ['sich bemühen (um)', 'يجتهد', 'hat sich bemüht', 'Wir bemühen **uns** um eine Lösung.', 'نجتهد لإيجاد حل.'],
+      ['sich informieren (über)', 'يستعلم عن', 'hat sich informiert', 'Ich informiere **mich** über Kurse.', 'أستعلم عن الكورسات.'],
+      ['sich weiterbilden', 'يطوّر نفسه مهنيًا', 'hat sich weitergebildet', 'Sie bildet **sich** ständig weiter.', 'هي تطوّر نفسها باستمرار.'],
+      ['sich wundern (über)', 'يتعجّب من', 'hat sich gewundert', 'Ich wundere **mich** über den Preis.', 'أتعجّب من السعر.'],
+      ['sich irren', 'يخطئ', 'hat sich geirrt', 'Da haben Sie **sich** geirrt.', 'هنا أخطأت.'],
+      ['sich verspäten', 'يتأخّر', 'hat sich verspätet', 'Der Zug hat **sich** verspätet.', 'تأخّر القطار.'],
+      ['sich engagieren (für)', 'ينشط في / يلتزم بـ', 'hat sich engagiert', 'Sie engagiert **sich** für Flüchtlinge.', 'هي تنشط في مساعدة اللاجئين.'],
+      ['sich sorgen (um)', 'يقلق على', 'hat sich gesorgt', 'Meine Mutter sorgt **sich** um mich.', 'أمي تقلق عليّ.'],
+      ['sich aufregen (über)', 'ينفعل من', 'hat sich aufgeregt', 'Reg **dich** nicht auf!', 'لا تنفعل!'],
+      ['sich verstehen (mit)', 'يتفاهم مع', 'hat sich verstanden', 'Ich verstehe **mich** gut mit meinem Chef.', 'أتفاهم جيدًا مع مديري.']
+    ]
+  },
+
+  // [Verb + Präposition, Arabisch, Beispiel, Beispiel AR, Symbol, Hinweis]
+  praep: [
+    ['sich freuen auf + Akk.', 'ينتظر بفرح (المستقبل)', 'Ich freue mich **auf** die Ferien.', 'أنتظر الإجازة بفرح.', '', 'شيء سيأتي.'],
+    ['sich freuen über + Akk.', 'يفرح بـ (الحاضر / الماضي)', 'Ich freue mich **über** dein Geschenk.', 'فرحت بهديتك.', '', 'شيء حدث.'],
+    ['sich interessieren für + Akk.', 'يهتمّ بـ', 'Interessierst du dich **für** Kunst?', 'هل تهتمّ بالفن؟', '', ''],
+    ['sich kümmern um + Akk.', 'يعتني بـ', 'Ich kümmere mich **um** die Kinder.', 'أعتني بالأطفال.', '', ''],
+    ['sich ärgern über + Akk.', 'يغضب من', 'Sie ärgert sich **über** den Lärm.', 'هي تغضب من الضوضاء.', '', ''],
+    ['sich erinnern an + Akk.', 'يتذكّر', 'Ich erinnere mich **an** meine Kindheit.', 'أتذكّر طفولتي.', '', 'B1'],
+    ['sich gewöhnen an + Akk.', 'يعتاد على', 'Wir gewöhnen uns **an** das Essen.', 'نعتاد على الطعام.', '', 'B1'],
+    ['sich bewerben um + Akk. / bei + Dat.', 'يتقدّم لـ / عند', 'Er bewirbt sich **um** eine Stelle **bei** Siemens.', 'يتقدّم لوظيفة عند شركة سيمنس.', '', 'B1'],
+    ['sich beschweren über + Akk. / bei + Dat.', 'يشتكي من / إلى', 'Ich beschwere mich **bei** der Chefin **über** den Kollegen.', 'أشتكي للمديرة من الزميل.', '', 'B1'],
+    ['sich bedanken für + Akk. / bei + Dat.', 'يشكر على / يشكر شخصًا', 'Ich bedanke mich **bei** Ihnen **für** die Einladung.', 'أشكرك على الدعوة.', '', ''],
+    ['sich entschuldigen für + Akk. / bei + Dat.', 'يعتذر عن / إلى', 'Er entschuldigt sich **bei** mir **für** den Fehler.', 'يعتذر لي عن الخطأ.', '', ''],
+    ['sich anmelden für + Akk. / zu + Dat. / bei + Dat.', 'يسجّل في', 'Ich melde mich **für** den Kurs an.', 'أسجّل في الكورس.', '', ''],
+    ['sich unterhalten mit + Dat. / über + Akk.', 'يتحدّث مع / عن', 'Wir unterhalten uns **mit** dem Lehrer **über** die Prüfung.', 'نتحدّث مع المدرس عن الامتحان.', '', ''],
+    ['sich verlieben in + Akk.', 'يقع في حب', 'Sie hat sich **in** ihn verliebt.', 'وقعت في حبه.', '', ''],
+    ['sich treffen mit + Dat.', 'يلتقي بـ', 'Ich treffe mich **mit** Freunden.', 'ألتقي بأصدقاء.', '', ''],
+    ['sich verabreden mit + Dat.', 'يتواعد مع', 'Er hat sich **mit** ihr verabredet.', 'تواعد معها.', '', ''],
+    ['sich streiten mit + Dat. / über + Akk.', 'يتشاجر مع / حول', 'Ich streite mich nie **mit** meinem Bruder.', 'لا أتشاجر أبدًا مع أخي.', '', ''],
+    ['sich verlassen auf + Akk.', 'يعتمد على', 'Ich verlasse mich **auf** dich.', 'أعتمد عليك.', '', 'B1'],
+    ['sich konzentrieren auf + Akk.', 'يركّز على', 'Konzentrier dich **auf** die Aufgabe!', 'ركّز على المهمّة!', '', 'B1'],
+    ['sich beschäftigen mit + Dat.', 'ينشغل بـ', 'Ich beschäftige mich **mit** Fotografie.', 'أنشغل بالتصوير.', '', 'B1'],
+    ['sich informieren über + Akk.', 'يستعلم عن', 'Informieren Sie sich **über** die Regeln.', 'استعلم عن القواعد.', '', 'B1'],
+    ['sich sorgen um + Akk.', 'يقلق على', 'Sie sorgt sich **um** ihren Sohn.', 'هي تقلق على ابنها.', '', 'B1'],
+    ['sich aufregen über + Akk.', 'ينفعل من', 'Er regt sich **über** alles auf.', 'ينفعل من كل شيء.', '', 'B1'],
+    ['sich entscheiden für + Akk.', 'يختار', 'Wir haben uns **für** die kleine Wohnung entschieden.', 'اخترنا الشقة الصغيرة.', '', 'B1']
+  ],
+  praepHinweis: 'احفظ كل فعل مع حرف الجرّ والحالة: sich freuen auf + Akkusativ. والتفاصيل في درس B1 «Verben mit Präpositionen».',
+
+  uebungen: [
+    { id: 'u1', typ: 'mc', titel: 'Das richtige Reflexivpronomen', ar: 'اختر الضمير الانعكاسي', niveau: 'A2', items: [
+      { s: 'Ich freue ___ auf den Urlaub.', o: ['mich', 'sich', 'mir'], a: 0, w: 'ich ← mich.' },
+      { s: 'Beeil ___! Wir sind spät dran.', o: ['dich', 'sich', 'du'], a: 0, w: 'du ← dich.' },
+      { s: 'Er hat ___ erkältet.', o: ['sich', 'ihn', 'ihm'], a: 0, w: 'er ← sich.' },
+      { s: 'Wir treffen ___ vor dem Kino.', o: ['uns', 'sich', 'unser'], a: 0, w: 'wir ← uns.' },
+      { s: 'Habt ihr ___ gut erholt?', o: ['euch', 'sich', 'ihr'], a: 0, w: 'ihr ← euch.' },
+      { s: 'Setzen Sie ___ bitte, Frau Ahmed.', o: ['sich', 'Sie', 'Ihnen'], a: 0, w: 'Sie ← sich.' },
+      { s: 'Die Kinder ziehen ___ schnell an.', o: ['sich', 'ihnen', 'uns'], a: 0, w: 'sie ← sich.' },
+      { s: 'Interessierst du ___ für Musik?', o: ['dich', 'dir', 'sich'], a: 0, w: 'du ← dich.' }
+    ] },
+    { id: 'u2', typ: 'luecke', titel: 'Reflexivpronomen ergänzen', ar: 'اكتب الضمير الانعكاسي', niveau: 'A2', items: [
+      { s: 'Ich habe ___ für den Kurs angemeldet.', a: ['mich'], w: 'ich ← mich.' },
+      { s: 'Wie fühlst du ___ heute?', a: ['dich'], w: 'du ← dich.' },
+      { s: 'Meine Schwester kümmert ___ um unsere Oma.', a: ['sich'], w: 'sie ← sich.' },
+      { s: 'Wir haben ___ im Deutschkurs kennengelernt.', a: ['uns'], w: 'wir ← uns.' },
+      { s: 'Ärgert ihr ___ über das Wetter?', a: ['euch'], w: 'ihr ← euch.' },
+      { s: 'Herr Kaya, bitte stellen Sie ___ kurz vor.', a: ['sich'], w: 'Sie ← sich.' },
+      { s: 'Ich muss ___ beeilen, der Zug fährt gleich.', a: ['mich'], w: 'ich ← mich.' },
+      { s: 'Die Nachbarn streiten ___ jeden Abend.', a: ['sich'], w: 'sie ← sich.' }
+    ] },
+    { id: 'u3', typ: 'sortieren', titel: 'Reflexiv oder nicht?', ar: 'صنّف: هل الفعل المظلّل انعكاسي في الجملة؟', niveau: 'A2',
+      gruppen: ['reflexiv', 'nicht reflexiv'], items: [
+      { s: 'Ich *wasche* mich.', a: 0, w: 'mich = الفاعل نفسه.' },
+      { s: 'Ich *wasche* den Pullover.', a: 1, w: 'مفعول عادي.' },
+      { s: 'Sie *zieht* sich an.', a: 0, w: 'sich.' },
+      { s: 'Sie *zieht* das Baby an.', a: 1, w: 'مفعول عادي.' },
+      { s: 'Wir *ärgern* uns.', a: 0, w: 'uns.' },
+      { s: 'Der Hund *ärgert* die Katze.', a: 1, w: 'مفعول عادي.' },
+      { s: 'Er *setzt* sich aufs Sofa.', a: 0, w: 'sich.' },
+      { s: 'Er *setzt* das Kind aufs Sofa.', a: 1, w: 'مفعول عادي.' },
+      { s: 'Ihr *beeilt* euch.', a: 0, w: 'دائمًا انعكاسي.' },
+      { s: 'Ich *stelle* dir meinen Bruder *vor*.', a: 1, w: 'هنا بمعنى «أعرّفك على».' }
+    ] },
+    { id: 'u4', typ: 'satzbau', titel: 'Bilde Sätze', ar: 'رتّب الكلمات', niveau: 'A2', items: [
+      { w: ['Ich', 'freue', 'mich', 'auf', 'das', 'Wochenende'], p: '.', alt: [['Auf', 'das', 'Wochenende', 'freue', 'ich', 'mich']], ar: 'أنتظر عطلة نهاية الأسبوع بفرح.', g: 'الضمير بعد الفعل.' },
+      { w: ['Heute', 'treffen', 'wir', 'uns', 'im', 'Park'], p: '.', alt: [['Wir', 'treffen', 'uns', 'heute', 'im', 'Park']], ar: 'اليوم نلتقي في الحديقة.', g: 'بعد الفاعل الضمير.' },
+      { w: ['Hast', 'du', 'dich', 'schon', 'angemeldet'], p: '?', alt: [], ar: 'هل سجّلت بالفعل؟', g: 'Perfekt مع haben.' },
+      { w: ['Ich', 'muss', 'mich', 'beeilen'], p: '.', alt: [], ar: 'يجب أن أستعجل.', g: 'مع فعل ناقص.' },
+      { w: ['Wofür', 'interessierst', 'du', 'dich'], p: '?', alt: [], ar: 'بماذا تهتمّ؟', g: 'سؤال.' },
+      { w: ['Setzen', 'Sie', 'sich', 'bitte'], p: '!', alt: [], ar: 'تفضّل بالجلوس!', g: 'أمر مع Sie.' }
+    ] },
+    { id: 'u5', typ: 'mc', titel: 'Welche Präposition?', ar: 'اختر حرف الجرّ المناسب', niveau: 'A2–B1', items: [
+      { s: 'Ich freue mich ___ die Ferien. (Sie kommen bald.)', o: ['auf', 'über', 'für'], a: 0, w: 'المستقبل ← auf.' },
+      { s: 'Ich freue mich ___ deinen Besuch gestern.', o: ['über', 'auf', 'an'], a: 0, w: 'الماضي ← über.' },
+      { s: 'Er interessiert sich ___ Autos.', o: ['für', 'an', 'über'], a: 0, w: 'interessieren für.' },
+      { s: 'Wer kümmert sich ___ die Blumen?', o: ['um', 'für', 'mit'], a: 0, w: 'kümmern um.' },
+      { s: 'Erinnerst du dich ___ unseren Lehrer?', o: ['an', 'auf', 'um'], a: 0, w: 'erinnern an.' },
+      { s: 'Ich habe mich ___ den Lärm beschwert.', o: ['über', 'für', 'auf'], a: 0, w: 'beschweren über.' },
+      { s: 'Sie bewirbt sich ___ eine Stelle als Pflegerin.', o: ['um', 'für', 'auf'], a: 0, w: 'bewerben um.' },
+      { s: 'Wir haben uns ___ das kalte Wetter gewöhnt.', o: ['an', 'auf', 'mit'], a: 0, w: 'gewöhnen an.' }
+    ] },
+    { id: 'u6', typ: 'fehler', titel: 'Finde den Fehler', ar: 'اضغط على الكلمة الخطأ', niveau: 'A2', items: [
+      { s: 'Ich freue mir sehr auf die Ferien.', f: 2, k: 'mich', w: 'Akkusativ ← mich.' },
+      { s: 'Wir haben uns gestern im Park getroffen und haben sich lange unterhalten.', f: 9, k: 'uns', w: 'wir ← uns.' },
+      { s: 'Er hat mich nicht beeilt und den Bus verpasst.', f: 2, k: 'sich', w: 'er ← sich.' },
+      { s: 'Setz dich bitte und ruh sich aus!', f: 5, k: 'dich', w: 'du ← dich.' },
+      { s: 'Interessierst du sich für Fußball?', f: 2, k: 'dich', w: 'du ← dich.' },
+      { s: 'Ich bin mich gestern erkältet und bleibe heute zu Hause.', f: 1, k: 'habe', w: 'الأفعال الانعكاسية ← haben.' },
+      { s: 'Meine Eltern kümmern uns um die Kinder, wenn wir arbeiten.', f: 3, k: 'sich', w: 'sie ← sich.' },
+      { s: 'Habt ihr sich schon angemeldet?', f: 2, k: 'euch', w: 'ihr ← euch.' }
+    ] },
+    { id: 'u7', typ: 'mc', titel: 'Reziprok', ar: 'الأفعال التبادلية', niveau: 'A2', items: [
+      { s: 'Ali und Sara lieben ___.', o: ['sich', 'ihnen', 'uns'], a: 0, w: 'sie ← sich (بعضهما).' },
+      { s: 'Wir kennen ___ schon lange.', o: ['uns', 'sich', 'euch'], a: 0, w: 'wir ← uns.' },
+      { s: 'Wo habt ihr ___ kennengelernt?', o: ['euch', 'sich', 'uns'], a: 0, w: 'ihr ← euch.' },
+      { s: 'Die Brüder streiten ___ um das Spielzeug.', o: ['sich', 'ihnen', 'ihn'], a: 0, w: 'sie ← sich.' },
+      { s: 'Wir sehen ___ morgen!', o: ['uns', 'sich', 'wir'], a: 0, w: 'Wir sehen uns = نلتقي.' },
+      { s: 'Die Nachbarn helfen ___ gegenseitig.', o: ['sich', 'ihnen', 'uns'], a: 0, w: 'sich gegenseitig = بعضهم بعضًا.' },
+      { s: 'Habt ihr ___ gestritten?', o: ['euch', 'sich', 'ihr'], a: 0, w: 'ihr ← euch.' },
+      { s: 'Die Kollegen verstehen ___ gut.', o: ['sich', 'ihnen', 'uns'], a: 0, w: 'sie ← sich.' }
+    ] },
+    { id: 'u8', typ: 'mc', titel: 'mich oder mir?', ar: 'Akkusativ أم Dativ؟', niveau: 'A2–B1', items: [
+      { s: 'Ich wasche ___.', o: ['mich', 'mir'], a: 0, w: 'لا يوجد مفعول آخر ← mich.' },
+      { s: 'Ich wasche ___ die Haare.', o: ['mir', 'mich'], a: 0, w: 'مفعول آخر (die Haare) ← mir.' },
+      { s: 'Zieh ___ die Schuhe aus!', o: ['dir', 'dich'], a: 0, w: 'die Schuhe ← dir.' },
+      { s: 'Zieh ___ schnell an!', o: ['dich', 'dir'], a: 0, w: 'لا يوجد مفعول آخر ← dich.' },
+      { s: 'Ich putze ___ die Zähne.', o: ['mir', 'mich'], a: 0, w: 'die Zähne ← mir.' },
+      { s: 'Du hast ___ verletzt.', o: ['dich', 'dir'], a: 0, w: 'لا يوجد مفعول آخر ← dich.' },
+      { s: 'Ich habe ___ den Arm gebrochen.', o: ['mir', 'mich'], a: 0, w: 'den Arm ← mir.' },
+      { s: 'Ich kaufe ___ einen neuen Laptop.', o: ['mir', 'mich'], a: 0, w: 'einen Laptop ← mir.' }
+    ] }
+  ],
+
+  hoeren: [
+    { id: 'h1', titel: 'Mein Morgen', ar: 'صباحي', niveau: 'A2', stimme: 'w',
+      saetze: [
+        'Mein Wecker klingelt um sechs Uhr, aber ich stehe erst um Viertel nach sechs auf.',
+        'Zuerst dusche ich **mich** und putze **mir** die Zähne.',
+        'Dann ziehe ich **mich** an und kämme **mich**.',
+        'Meine Kinder müssen **sich** auch fertig machen, aber sie beeilen **sich** nie.',
+        'Ich ärgere **mich** jeden Morgen ein bisschen.',
+        'Um halb acht verabschieden wir **uns** und gehen aus dem Haus.',
+        'Im Bus setze ich **mich** ans Fenster und ruhe **mich** aus.',
+        'Ich freue **mich** schon auf das Wochenende, dann kann ich lange schlafen!'
+      ],
+      fragen: [
+        { s: 'Wann steht die Frau auf?', o: ['um Viertel nach sechs', 'um sechs Uhr', 'um halb acht'], a: 0, w: 'ich stehe erst um Viertel nach sechs auf.' },
+        { s: 'Warum ärgert sie sich?', o: ['Die Kinder beeilen sich nie.', 'Der Bus kommt zu spät.', 'Der Wecker klingelt nicht.'], a: 0, w: 'sie beeilen sich nie.' },
+        { s: 'Was macht sie im Bus?', o: ['Sie ruht sich aus.', 'Sie kämmt sich.', 'Sie zieht sich um.'], a: 0, w: 'ruhe mich aus.' },
+        { s: 'Worauf freut sie sich?', o: ['auf das Wochenende', 'auf den Urlaub', 'auf die Arbeit'], a: 0, w: 'Ich freue mich schon auf das Wochenende.' }
+      ] },
+    { id: 'h2', titel: 'Wie wir uns kennengelernt haben', ar: 'كيف تعارفنا', niveau: 'A2–B1', stimme: 'm',
+      saetze: [
+        'Meine Frau und ich haben **uns** vor fünf Jahren im Deutschkurs kennengelernt.',
+        'Ich habe **mich** in der ersten Stunde neben sie gesetzt.',
+        'Wir haben **uns** in der Pause lange über Ägypten unterhalten.',
+        'Sie kommt aus Tanta, ich komme aus Mansura, deshalb haben wir **uns** sofort gut verstanden.',
+        'Nach dem Kurs haben wir **uns** oft zum Lernen verabredet.',
+        'Ich habe **mich** langsam in sie verliebt.',
+        'Heute sind wir verheiratet und kümmern **uns** zusammen um unsere zwei Kinder.',
+        'Wir streiten **uns** manchmal, aber wir vertragen **uns** immer schnell wieder.'
+      ],
+      fragen: [
+        { s: 'Wo haben sie sich kennengelernt?', o: ['im Deutschkurs', 'in Ägypten', 'bei der Arbeit'], a: 0, w: 'im Deutschkurs kennengelernt.' },
+        { s: 'Worüber haben sie sich in der Pause unterhalten?', o: ['über Ägypten', 'über die Arbeit', 'über Fußball'], a: 0, w: 'über Ägypten unterhalten.' },
+        { s: 'Woher kommt die Frau?', o: ['aus Tanta', 'aus Mansura', 'aus Kairo'], a: 0, w: 'Sie kommt aus Tanta.' },
+        { s: 'Was passiert, wenn sie sich streiten?', o: ['Sie vertragen sich schnell wieder.', 'Sie sprechen nicht mehr.', 'Sie ärgern sich lange.'], a: 0, w: 'wir vertragen uns immer schnell wieder.' }
+      ] }
+  ],
+
+  test: [
+    { typ: 'mc', s: 'Ich ziehe ___ an.', o: ['mich', 'mir', 'sich'], a: 0, w: 'ich ← mich.' },
+    { typ: 'mc', s: 'Er freut ___ über das Geschenk.', o: ['sich', 'ihn', 'ihm'], a: 0, w: 'er ← sich.' },
+    { typ: 'mc', s: 'Wir haben ___ in Berlin getroffen.', o: ['uns', 'sich', 'euch'], a: 0, w: 'wir ← uns.' },
+    { typ: 'mc', s: 'Beeilt ___, der Film beginnt!', o: ['euch', 'sich', 'dich'], a: 0, w: 'ihr ← euch.' },
+    { typ: 'mc', s: 'Ich habe ___ gestern erkältet.', o: ['mich', 'mir', 'sich'], a: 0, w: 'ich ← mich.' },
+    { typ: 'mc', s: 'Welcher Satz ist richtig?', o: ['Ich habe mich beeilt.', 'Ich bin mich beeilt.', 'Ich habe beeilt mich.'], a: 0, w: 'Perfekt مع haben.' },
+    { typ: 'mc', s: 'Ich interessiere mich ___ Sport.', o: ['für', 'an', 'auf'], a: 0, w: 'interessieren für.' },
+    { typ: 'mc', s: 'Sie kümmert sich ___ ihren Vater.', o: ['um', 'für', 'an'], a: 0, w: 'kümmern um.' },
+    { typ: 'mc', s: 'Ich freue mich ___ die Party am Samstag.', o: ['auf', 'über', 'an'], a: 0, w: 'المستقبل ← auf.' },
+    { typ: 'mc', s: 'Ich putze ___ die Zähne.', o: ['mir', 'mich', 'sich'], a: 0, w: 'مفعول آخر ← mir.' },
+    { typ: 'mc', s: 'Heute ___ wir uns im Café.', o: ['treffen', 'trifft', 'treffe'], a: 0, w: 'wir ← treffen.' },
+    { typ: 'mc', s: 'Kannst du ___ an seinen Namen erinnern?', o: ['dich', 'dir', 'sich'], a: 0, w: 'du ← dich.' },
+    { typ: 'luecke', s: 'Wie fühlen Sie ___ heute?', a: ['sich'], w: 'Sie ← sich.' },
+    { typ: 'luecke', s: 'Ich setze ___ ans Fenster.', a: ['mich'], w: 'ich ← mich.' },
+    { typ: 'luecke', s: 'Ihr müsst ___ beeilen.', a: ['euch'], w: 'ihr ← euch.' },
+    { typ: 'luecke', s: 'Wir verabschieden ___ jetzt. Tschüss!', a: ['uns'], w: 'wir ← uns.' },
+    { typ: 'luecke', s: 'Er ärgert sich ___ den Stau.', a: ['über'], w: 'ärgern über.' },
+    { typ: 'luecke', s: 'Sie hat ___ für den Kurs angemeldet.', a: ['sich'], w: 'sie ← sich.' },
+    { typ: 'luecke', s: 'Ich erinnere mich ___ meine Schulzeit.', a: ['an'], w: 'erinnern an.' },
+    { typ: 'luecke', s: 'Hast du ___ gut erholt?', a: ['dich'], w: 'du ← dich.' }
+  ]
+};

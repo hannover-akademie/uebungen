@@ -1,0 +1,302 @@
+/* Grammatiktrainer – Modul Verben mit Vokalwechsel (A1–B1, Einheit 4)
+   a → ä, au → äu, o → ö, e → i, e → ie; Sonderformen; Imperativ-Hinweis */
+window.GR_DATA = window.GR_DATA || {};
+window.GR_DATA['vokalwechsel'] = {
+  id: 'vokalwechsel', titel: 'Verben mit Vokalwechsel', ar: 'أفعال يتغيّر فيها حرف العلّة', niveau: 'A1–B1',
+  intro: 'بعض الأفعال الشاذة يتغيّر فيها حرف العلّة في المضارع، ولكن مع du ومع er / sie / es فقط. النهايات تبقى عادية. ستتعلّم هنا كل أنواع التغيير، وأهم الأفعال في كل نوع، والحالات الخاصة.',
+  tabVerben: ['📋', 'قائمة الأفعال'],
+  tabPraep: ['⚠️', 'حالات خاصة'],
+  verbenTitel: 'Verben mit Vokalwechsel',
+  verbenAr: 'الأفعال حسب المستوى',
+  verbenText: 'في العمود الثالث صيغة er في المضارع ثم صيغة الـ Perfekt.',
+  praepTitel: 'Besondere Formen',
+  praepAr: 'أفعال لها صيغ خاصة',
+  praepSvg: '',
+  hoerenInfo: 'استمع إلى النص، وتابع الجملة المقروءة وهي تُظلَّل. الأفعال التي يتغيّر فيها حرف العلّة بخط عريض. ثم أجب عن الأسئلة. يمكنك إخفاء النص لتتدرّب على الفهم بالسمع فقط.',
+
+  erklaerung: [
+    { titel: 'Nur bei du und er / sie / es', ar: 'التغيير مع ضميرين فقط', svg: 'vokalwechsel',
+      text: 'انظر إلى الإطار الأصفر في الرسم: حرف العلّة يتغيّر فقط مع هذين الضميرين. أما مع بقية الضمائر فيبقى الفعل كما في المصدر. والنهايات هي النهايات العادية.',
+      bsp: [['Ich **fahre** nach Berlin. Du **fährst** nach Köln.', 'أنا أسافر إلى برلين. أنت تسافر إلى كولونيا.'],
+            ['Wir **sprechen** Arabisch. Er **spricht** Deutsch.', 'نحن نتحدّث العربية. هو يتحدّث الألمانية.'],
+            ['Ihr **lest** viel. Sie **liest** jeden Abend.', 'أنتم تقرؤون كثيرًا. هي تقرأ كل مساء.']] },
+    { titel: 'a → ä', ar: 'أكبر مجموعة', svg: '',
+      text: 'في أفعال كثيرة يصبح a مع du و er حرف ä. وأهم هذه الأفعال في الجدول الثاني في قسم «الجداول». والقائمة الكاملة في قسم «قائمة الأفعال».',
+      bsp: [['Das Baby **schläft** schon.', 'الطفل الرضيع نائم بالفعل.'],
+            ['**Trägst** du heute eine Jacke?', 'هل تلبس اليوم جاكيت؟'],
+            ['Mein Mann **wäscht** das Auto.', 'زوجي يغسل السيارة.']] },
+    { titel: 'au → äu und o → ö', ar: 'مجموعتان صغيرتان', svg: '',
+      text: 'الفعل laufen يصبح مع du و er بحرف äu. ومثله الفعل saufen، وهو للحيوانات. والفعل stoßen يصبح بحرف ö، وهو في المستوى B1.',
+      bsp: [['Er **läuft** jeden Morgen im Park.', 'هو يجري كل صباح في الحديقة.'],
+            ['Was **läuft** heute im Kino?', 'ماذا يُعرض اليوم في السينما؟'],
+            ['Das Pferd **säuft** Wasser.', 'الحصان يشرب الماء.']] },
+    { titel: 'e → i', ar: 'تغيير إلى حرف قصير', svg: '',
+      text: 'في هذه الأفعال يصبح e حرف i قصيرًا. وأهم هذه الأفعال في الجدول الثاني. وانتبه: essen مع du يصبح isst، لأن الجذع ينتهي بحرف s.',
+      bsp: [['**Hilfst** du mir bitte?', 'هل تساعدني من فضلك؟'],
+            ['Sie **isst** kein Fleisch.', 'هي لا تأكل اللحم.'],
+            ['Er **vergisst** immer seinen Schlüssel.', 'هو ينسى مفتاحه دائمًا.']] },
+    { titel: 'e → ie', ar: 'تغيير إلى حرف طويل', svg: '',
+      text: 'في أفعال قليلة يصبح e حرف ie طويلًا. وأهمها lesen وكذلك sehen. وانتبه: lesen مع du يصبح liest، لأن الجذع ينتهي بحرف s.',
+      bsp: [['**Siehst** du das Schild?', 'هل ترى اللافتة؟'],
+            ['Er **liest** die Zeitung.', 'هو يقرأ الجريدة.'],
+            ['Was **empfiehlt** der Koch heute?', 'بماذا ينصح الطاهي اليوم؟']] },
+    { titel: 'Besondere Formen', ar: 'صيغ خاصة', svg: '',
+      text: 'بعض الأفعال تتغيّر فيها حروف أخرى أيضًا، مثل nehmen. وإذا انتهى الجذع بحرف t، مثل halten، فلا نضيف نهاية مع er. والتفاصيل في قسم «حالات خاصة».',
+      bsp: [['**Nimmst** du einen Tee?', 'هل تأخذ شايًا؟'],
+            ['Der Bus **hält** hier.', 'الباص يتوقّف هنا.'],
+            ['Was **rät** dir der Arzt?', 'بماذا ينصحك الطبيب؟']] },
+    { titel: 'Trennbare Verben', ar: 'مع الأفعال المنفصلة (A1–A2)', svg: '',
+      text: 'إذا كان الفعل منفصلًا، مثل abfahren أو einladen، فيتغيّر حرف العلّة بنفس الطريقة. والسابقة تذهب إلى آخر الجملة. والتفاصيل في الدرس 7.',
+      bsp: [['Der Zug **fährt** um 8 Uhr **ab**.', 'القطار يغادر الساعة الثامنة.'],
+            ['Sie **lädt** uns zum Essen **ein**.', 'هي تدعونا إلى الطعام.'],
+            ['**Siehst** du gern **fern**?', 'هل تحب مشاهدة التلفزيون؟']] },
+    { titel: 'Achtung beim Imperativ', ar: 'في صيغة الأمر (A1)', svg: '',
+      text: 'في صيغة الأمر مع du نستخدم التغيير e → i و e → ie، ولكن لا نستخدم التغيير a → ä. والتفاصيل في الدرس 8.',
+      bsp: [['**Lies** den Text!', 'اقرأ النص!'],
+            ['**Nimm** den Bus!', 'خذ الباص!'],
+            ['**Fahr** langsam! (nicht: Fähr)', 'قُد ببطء!']] }
+  ],
+
+  tabellen: [
+    { titel: 'Vier Beispiele – alle Personen', ar: 'التصريف الكامل',
+      kopf: ['Person', 'fahren', 'sprechen', 'sehen', 'laufen'],
+      zeilen: [['ich', 'fahre', 'spreche', 'sehe', 'laufe'], ['du', '**fährst**', '**sprichst**', '**siehst**', '**läufst**'], ['er / sie / es', '**fährt**', '**spricht**', '**sieht**', '**läuft**'],
+               ['wir', 'fahren', 'sprechen', 'sehen', 'laufen'], ['ihr', 'fahrt', 'sprecht', 'seht', 'lauft'], ['sie / Sie', 'fahren', 'sprechen', 'sehen', 'laufen']],
+      hinweis: 'الصيغ بالخط العريض فقط تتغيّر.' },
+    { titel: 'Die Gruppen', ar: 'المجموعات وأهم أفعالها',
+      kopf: ['Wechsel', 'Verben', 'Beispiel (er)'],
+      zeilen: [['a → ä', 'fahren, schlafen, tragen, waschen, fallen, halten, lassen, laden, raten, fangen, wachsen, schlagen, backen', 'er fährt'],
+               ['au → äu', 'laufen, saufen', 'er läuft'], ['o → ö', 'stoßen', 'er stößt'],
+               ['e → i', 'sprechen, essen, geben, helfen, nehmen, treffen, vergessen, werfen, sterben, brechen, messen, treten, gelten, werden', 'er spricht'],
+               ['e → ie', 'lesen, sehen, empfehlen, stehlen, geschehen', 'er liest']],
+      hinweis: 'وكذلك كل الأفعال المركّبة منها، مثل: abfahren – er fährt ab.' },
+    { titel: 'Stamm auf -s, -ß, -t, -d', ar: 'نهايات الجذع الخاصة',
+      kopf: ['Verb', 'du', 'er / sie / es', 'Regel'],
+      zeilen: [['essen', 'isst', 'isst', 'صيغة du مثل صيغة er'], ['lesen', 'liest', 'liest', 'صيغة du مثل صيغة er'], ['vergessen', 'vergisst', 'vergisst', 'صيغة du مثل صيغة er'], ['lassen', 'lässt', 'lässt', 'صيغة du مثل صيغة er'], ['stoßen', 'stößt', 'stößt', 'صيغة du مثل صيغة er'],
+               ['halten', 'hältst', 'hält', 'لا نهاية مع er'], ['raten', 'rätst', 'rät', 'لا نهاية مع er'], ['laden', 'lädst', 'lädt', 'مع er نهاية t فقط']] },
+    { titel: 'Ohne Vokalwechsel – Achtung!', ar: 'أفعال تشبهها ولكنها منتظمة',
+      kopf: ['Verb', 'er / sie / es', 'بالعربية'],
+      zeilen: [['machen', 'macht', 'يفعل'], ['sagen', 'sagt', 'يقول'], ['kaufen', 'kauft', 'يشتري'], ['gehen', 'geht', 'يذهب'], ['stehen', 'steht', 'يقف'], ['leben', 'lebt', 'يعيش'], ['kommen', 'kommt', 'يأتي'], ['bekommen', 'bekommt', 'يحصل على'], ['fragen', 'fragt', 'يسأل'], ['bezahlen', 'bezahlt', 'يدفع']],
+      hinweis: 'لا توجد قاعدة تحدّد أي فعل يتغيّر، لذلك احفظ الفعل مع صيغة er، مثل: fahren – er fährt.' }
+  ],
+
+  // [Verb, Arabisch, er-Form · Perfekt, Beispiel, Beispiel AR]
+  verben: {
+    a1: [
+      ['fahren', 'يسافر / يقود', 'fährt · ist gefahren', 'Am Wochenende **fährt** sie zu ihrer Mutter.', 'في نهاية الأسبوع تسافر إلى أمها.'],
+      ['schlafen', 'ينام', 'schläft · hat geschlafen', '**Schläfst** du gut?', 'هل تنام جيدًا؟'],
+      ['tragen', 'يحمل / يلبس', 'trägt · hat getragen', 'Er **trägt** eine Brille.', 'هو يلبس نظارة.'],
+      ['waschen', 'يغسل', 'wäscht · hat gewaschen', 'Sie **wäscht** die Wäsche am Samstag.', 'هي تغسل الغسيل يوم السبت.'],
+      ['laufen', 'يجري / يمشي', 'läuft · ist gelaufen', 'Mein Sohn **läuft** sehr schnell.', 'ابني يجري بسرعة كبيرة.'],
+      ['sprechen', 'يتحدّث', 'spricht · hat gesprochen', '**Sprichst** du Englisch?', 'هل تتحدّث الإنجليزية؟'],
+      ['essen', 'يأكل', 'isst · hat gegessen', 'Was **isst** du gern?', 'ماذا تحب أن تأكل؟'],
+      ['geben', 'يعطي', 'gibt · hat gegeben', 'Der Lehrer **gibt** uns die Hausaufgaben.', 'المعلّم يعطينا الواجبات.'],
+      ['helfen', 'يساعد', 'hilft · hat geholfen', 'Sie **hilft** ihrer Nachbarin.', 'هي تساعد جارتها.'],
+      ['nehmen', 'يأخذ', 'nimmt · hat genommen', 'Ich nehme Tee, und was **nimmst** du?', 'أنا آخذ شايًا، وأنت ماذا تأخذ؟'],
+      ['treffen', 'يقابل', 'trifft · hat getroffen', 'Er **trifft** heute seine Freunde.', 'هو يقابل أصدقاءه اليوم.'],
+      ['lesen', 'يقرأ', 'liest · hat gelesen', '**Liest** du gern Bücher?', 'هل تحب قراءة الكتب؟'],
+      ['sehen', 'يرى', 'sieht · hat gesehen', 'Er **sieht** nicht gut ohne Brille.', 'هو لا يرى جيدًا بدون نظارة.'],
+      ['fernsehen', 'يشاهد التلفزيون', 'sieht fern · hat ferngesehen', 'Am Abend **sieht** mein Vater **fern**.', 'في المساء يشاهد أبي التلفزيون.'],
+      ['einladen', 'يدعو', 'lädt ein · hat eingeladen', 'Sie **lädt** alle Kollegen **ein**.', 'هي تدعو كل الزملاء.'],
+      ['anfangen', 'يبدأ', 'fängt an · hat angefangen', 'Wann **fängt** der Kurs **an**?', 'متى تبدأ الدورة؟'],
+      ['werden', 'يصبح', 'wird · ist geworden', 'Es **wird** warm.', 'الجو يصبح دافئًا.']
+    ],
+    a2: [
+      ['fallen', 'يسقط', 'fällt · ist gefallen', 'Im Herbst **fällt** das Laub.', 'في الخريف يسقط ورق الشجر.'],
+      ['gefallen', 'يعجب', 'gefällt · hat gefallen', 'Wie **gefällt** dir die Wohnung?', 'كيف تعجبك الشقة؟'],
+      ['halten', 'يتوقّف / يمسك', 'hält · hat gehalten', '**Hält** der Zug in Hannover?', 'هل يتوقّف القطار في هانوفر؟'],
+      ['lassen', 'يترك', 'lässt · hat gelassen', 'Er **lässt** das Auto zu Hause.', 'هو يترك السيارة في البيت.'],
+      ['verlassen', 'يغادر', 'verlässt · hat verlassen', 'Sie **verlässt** um 7 Uhr das Haus.', 'هي تغادر البيت الساعة السابعة.'],
+      ['backen', 'يخبز', 'backt / bäckt · hat gebacken', 'Meine Oma **backt** jeden Freitag Brot.', 'جدتي تخبز الخبز كل جمعة.'],
+      ['abfahren', 'يغادر (وسيلة نقل)', 'fährt ab · ist abgefahren', 'Der Bus **fährt** in fünf Minuten **ab**.', 'الباص يغادر بعد خمس دقائق.'],
+      ['vergessen', 'ينسى', 'vergisst · hat vergessen', '**Vergiss** nicht, dass du morgen einen Termin hast!', 'لا تنسَ أن عندك موعدًا غدًا!'],
+      ['empfehlen', 'ينصح بـ', 'empfiehlt · hat empfohlen', 'Was **empfiehlst** du mir?', 'بماذا تنصحني؟'],
+      ['aussehen', 'يبدو', 'sieht aus · hat ausgesehen', 'Du **siehst** müde **aus**.', 'تبدو متعبًا.'],
+      ['mitnehmen', 'يأخذ معه', 'nimmt mit · hat mitgenommen', 'Er **nimmt** sein Handy immer **mit**.', 'هو يأخذ هاتفه معه دائمًا.'],
+      ['ausgeben', 'ينفق', 'gibt aus · hat ausgegeben', 'Sie **gibt** viel Geld für Kleidung **aus**.', 'هي تنفق مالًا كثيرًا على الملابس.'],
+      ['werfen', 'يرمي', 'wirft · hat geworfen', 'Er **wirft** den Müll in die Tonne.', 'هو يرمي القمامة في الصندوق.'],
+      ['vorlesen', 'يقرأ بصوت عالٍ', 'liest vor · hat vorgelesen', 'Die Mutter **liest** dem Kind eine Geschichte **vor**.', 'الأم تقرأ للطفل قصة.']
+    ],
+    b1: [
+      ['raten', 'ينصح / يخمّن', 'rät · hat geraten', 'Der Arzt **rät** mir, mehr Sport zu machen.', 'الطبيب ينصحني بممارسة رياضة أكثر.'],
+      ['fangen', 'يمسك / يصطاد', 'fängt · hat gefangen', 'Die Katze **fängt** eine Maus.', 'القطة تصطاد فأرًا.'],
+      ['wachsen', 'ينمو', 'wächst · ist gewachsen', 'Die Stadt **wächst** sehr schnell.', 'المدينة تنمو بسرعة كبيرة.'],
+      ['schlagen', 'يضرب', 'schlägt · hat geschlagen', 'Mein Herz **schlägt** schnell.', 'قلبي يدقّ بسرعة.'],
+      ['vorschlagen', 'يقترح', 'schlägt vor · hat vorgeschlagen', 'Was **schlägst** du **vor**?', 'ماذا تقترح؟'],
+      ['stoßen', 'يدفع / يصطدم', 'stößt · hat / ist gestoßen', 'Er **stößt** sich den Kopf.', 'هو يصطدم برأسه.'],
+      ['sterben', 'يموت', 'stirbt · ist gestorben', 'Ohne Wasser **stirbt** die Pflanze.', 'بدون ماء يموت النبات.'],
+      ['brechen', 'يكسر', 'bricht · hat gebrochen', 'Er **bricht** nie sein Versprechen.', 'هو لا يخلف وعده أبدًا.'],
+      ['messen', 'يقيس', 'misst · hat gemessen', 'Die Ärztin **misst** den Blutdruck.', 'الطبيبة تقيس ضغط الدم.'],
+      ['treten', 'يدوس / يركل', 'tritt · ist / hat getreten', 'Er **tritt** auf die Bremse.', 'هو يدوس على الفرامل.'],
+      ['gelten', 'يسري / يُعتبر', 'gilt · hat gegolten', 'Das Ticket **gilt** einen Tag.', 'التذكرة صالحة يومًا واحدًا.'],
+      ['stehlen', 'يسرق', 'stiehlt · hat gestohlen', 'Jemand **stiehlt** Fahrräder vor der Schule.', 'شخص ما يسرق دراجات أمام المدرسة.'],
+      ['geschehen', 'يحدث', 'geschieht · ist geschehen', 'Was **geschieht** hier?', 'ماذا يحدث هنا؟'],
+      ['unterbrechen', 'يقاطع', 'unterbricht · hat unterbrochen', 'Er **unterbricht** mich ständig.', 'هو يقاطعني باستمرار.'],
+      ['erfahren', 'يعرف / يعلم بـ', 'erfährt · hat erfahren', 'Sie **erfährt** die Nachricht aus der Zeitung.', 'هي تعرف الخبر من الجريدة.'],
+      ['enthalten', 'يحتوي على', 'enthält · hat enthalten', 'Der Saft **enthält** viel Zucker.', 'العصير يحتوي على سكر كثير.']
+    ]
+  },
+
+  // [Verb, Arabisch, Beispiel, Beispiel AR, Symbol, Hinweis]
+  praep: [
+    ['nehmen: du nimmst, er nimmt', 'يأخذ', 'Er **nimmt** den Zug.', 'هو يأخذ القطار.', '', 'يتغيّر حرف العلّة، وتتضاعف m، ويسقط h.'],
+    ['treten: du trittst, er tritt', 'يدوس', 'Du **trittst** mir auf den Fuß!', 'أنت تدوس على قدمي!', '', 'تتضاعف t. (B1)'],
+    ['werden: du wirst, er wird', 'يصبح', 'Er **wird** Arzt.', 'هو سيصبح طبيبًا.', '', 'يسقط d مع du، ولا نهاية مع er.'],
+    ['halten: du hältst, er hält', 'يتوقّف / يمسك', 'Der Bus **hält** vor dem Rathaus.', 'الباص يتوقّف أمام مبنى البلدية.', '', 'الجذع ينتهي بـ t، فلا نضيف t مع er.'],
+    ['raten: du rätst, er rät', 'ينصح', 'Er **rät** mir zu einem Kurs.', 'هو ينصحني بدورة.', '', 'مثل halten. (B1)'],
+    ['laden: du lädst, er lädt', 'يحمّل / يشحن', 'Sie **lädt** ihr Handy.', 'هي تشحن هاتفها.', '', 'ومثله einladen.'],
+    ['essen: du isst, er isst', 'يأكل', 'Was **isst** du zum Frühstück?', 'ماذا تأكل في الفطور؟', '', 'صيغة du مثل صيغة er.'],
+    ['lassen: du lässt, er lässt', 'يترك', '**Lässt** du mich bitte allein?', 'هل تتركني وحدي من فضلك؟', '', 'تُكتب ss بعد ä القصيرة.'],
+    ['stoßen: du stößt, er stößt', 'يصطدم', 'Das Kind **stößt** an den Tisch.', 'الطفل يصطدم بالطاولة.', '', 'o → ö. (B1)'],
+    ['backen: er backt / bäckt', 'يخبز', 'Sie **backt** einen Kuchen.', 'هي تخبز كعكة.', '', 'الصيغتان صحيحتان، و backt أكثر استخدامًا اليوم.'],
+    ['wissen: ich weiß, du weißt, er weiß', 'يعرف', 'Er **weiß** es nicht.', 'هو لا يعرف.', '', 'يتغيّر في المفرد كله. انظر الدرس 3.'],
+    ['mögen: ich mag, du magst, er mag', 'يحبّ', 'Sie **mag** keinen Kaffee.', 'هي لا تحب القهوة.', '', 'فعل ناقص. انظر الدرس 5.']
+  ],
+  praepHinweis: 'نصيحة للحفظ: احفظ كل فعل شاذ بثلاث صيغ: المصدر، ثم صيغة er، ثم الـ Perfekt. مثلًا: fahren – er fährt – ist gefahren.',
+
+  uebungen: [
+    { id: 'u1', typ: 'mc', titel: 'a → ä und au → äu', ar: 'اختر الصيغة الصحيحة', niveau: 'A1', items: [
+      { s: 'Wohin ___ du im Sommer?', o: ['fährst', 'fahrst', 'fährt'], a: 0, w: 'du ← fährst.' },
+      { s: 'Das Kind ___ schon.', o: ['schläft', 'schlaft', 'schläfst'], a: 0, w: 'es ← schläft.' },
+      { s: 'Ich ___ jeden Tag 5 Kilometer.', o: ['laufe', 'läufe', 'läuft'], a: 0, w: 'ich ← بدون تغيير.' },
+      { s: 'Er ___ eine rote Jacke.', o: ['trägt', 'tragt', 'trägst'], a: 0, w: 'er ← trägt.' },
+      { s: 'Wir ___ mit dem Bus.', o: ['fahren', 'fähren', 'fährt'], a: 0, w: 'wir ← بدون تغيير.' },
+      { s: '___ du die Wäsche heute?', o: ['Wäschst', 'Waschst', 'Wäscht'], a: 0, w: 'du ← wäschst.' },
+      { s: 'Ihr ___ zu langsam!', o: ['lauft', 'läuft', 'läuftet'], a: 0, w: 'ihr ← بدون تغيير.' },
+      { s: 'Wie ___ dir mein Kleid?', o: ['gefällt', 'gefallt', 'gefällst'], a: 0, w: 'das Kleid = es ← gefällt.' }
+    ] },
+    { id: 'u2', typ: 'luecke', titel: 'e → i und e → ie', ar: 'اكتب الفعل في الصيغة الصحيحة', niveau: 'A1', items: [
+      { s: 'Er ___ sehr gut Deutsch. (sprechen)', a: ['spricht'], w: 'e → i.' },
+      { s: '___ du gern Fisch? (essen)', a: ['Isst'], w: 'du isst.' },
+      { s: 'Sie ___ jeden Abend ein Buch. (lesen)', a: ['liest'], w: 'e → ie.' },
+      { s: 'Was ___ du da? (sehen)', a: ['siehst'], w: 'e → ie.' },
+      { s: 'Der Vater ___ dem Sohn Geld. (geben)', a: ['gibt'], w: 'e → i.' },
+      { s: '___ du mir bitte? (helfen)', a: ['Hilfst'], w: 'e → i.' },
+      { s: 'Er ___ ein Taxi. (nehmen)', a: ['nimmt'], w: 'صيغة خاصة: nimmt.' },
+      { s: 'Wir ___ uns um 5 Uhr. (treffen)', a: ['treffen'], w: 'wir ← بدون تغيير.' }
+    ] },
+    { id: 'u3', typ: 'sortieren', titel: 'Welcher Wechsel?', ar: 'صنّف الأفعال حسب نوع التغيير', niveau: 'A1–A2',
+      gruppen: ['a → ä', 'e → i', 'e → ie'], items: [
+      { s: '*fahren*', a: 0, w: 'er fährt.' },
+      { s: '*sprechen*', a: 1, w: 'er spricht.' },
+      { s: '*lesen*', a: 2, w: 'er liest.' },
+      { s: '*schlafen*', a: 0, w: 'er schläft.' },
+      { s: '*geben*', a: 1, w: 'er gibt.' },
+      { s: '*sehen*', a: 2, w: 'er sieht.' },
+      { s: '*tragen*', a: 0, w: 'er trägt.' },
+      { s: '*essen*', a: 1, w: 'er isst.' },
+      { s: '*empfehlen*', a: 2, w: 'er empfiehlt.' },
+      { s: '*waschen*', a: 0, w: 'er wäscht.' },
+      { s: '*helfen*', a: 1, w: 'er hilft.' },
+      { s: '*fallen*', a: 0, w: 'er fällt.' }
+    ] },
+    { id: 'u4', typ: 'mc', titel: 'Mit Wechsel oder ohne?', ar: 'هل يتغيّر الفعل؟', niveau: 'A1', items: [
+      { s: 'Sie ___ im Supermarkt ein.', o: ['kauft', 'käuft', 'kaufst'], a: 0, w: 'kaufen منتظم.' },
+      { s: 'Er ___ nach Hause.', o: ['geht', 'gieht', 'gehst'], a: 0, w: 'gehen منتظم في المضارع.' },
+      { s: 'Was ___ der Mann?', o: ['sagt', 'sägt', 'sagst'], a: 0, w: 'sagen منتظم.' },
+      { s: 'Er ___ einen Brief.', o: ['liest', 'lest', 'lies'], a: 0, w: 'lesen ← liest.' },
+      { s: 'Sie ___ in Berlin.', o: ['lebt', 'libt', 'lebst'], a: 0, w: 'leben منتظم.' },
+      { s: 'Mein Bruder ___ Fußball.', o: ['spielt', 'spült', 'spielst'], a: 0, w: 'spielen منتظم.' },
+      { s: 'Der Kellner ___ das Essen.', o: ['bringt', 'brängt', 'bringst'], a: 0, w: 'bringen منتظم في المضارع.' },
+      { s: 'Das Kind ___ vom Stuhl.', o: ['fällt', 'fallt', 'fällst'], a: 0, w: 'fallen ← fällt.' }
+    ] },
+    { id: 'u5', typ: 'mc', titel: 'Besondere Formen', ar: 'صيغ خاصة', niveau: 'A1–B1', items: [
+      { s: 'Du ___ immer den Bus um 7.', o: ['nimmst', 'nehmst', 'nimst'], a: 0, w: 'du nimmst.' },
+      { s: 'Der Zug ___ in Hannover.', o: ['hält', 'hältet', 'haltet'], a: 0, w: 'er hält (بدون نهاية).' },
+      { s: 'Er ___ Lehrer.', o: ['wird', 'wirdt', 'werdet'], a: 0, w: 'er wird.' },
+      { s: 'Du ___ nie deine Hausaufgaben.', o: ['vergisst', 'vergissst', 'vergesst'], a: 0, w: 'du vergisst.' },
+      { s: 'Was ___ du mir?', o: ['rätst', 'ratst', 'rät'], a: 0, w: 'du rätst.' },
+      { s: 'Sie ___ uns zum Geburtstag ein.', o: ['lädt', 'ladet', 'läd'], a: 0, w: 'sie lädt.' },
+      { s: '___ du mich bitte in Ruhe?', o: ['Lässt', 'Lasst', 'Lässst'], a: 0, w: 'du lässt.' },
+      { s: 'Er ___ auf die Bremse.', o: ['tritt', 'trett', 'trittet'], a: 0, w: 'er tritt.' }
+    ] },
+    { id: 'u6', typ: 'satzbau', titel: 'Sätze bauen', ar: 'رتّب الكلمات لتكوّن جملة صحيحة', niveau: 'A1–A2', items: [
+      { w: ['Sprichst', 'du', 'Arabisch'], p: '?', alt: [], ar: 'هل تتحدّث العربية؟', g: 'سؤال: الفعل أولًا.' },
+      { w: ['Er', 'fährt', 'jeden', 'Tag', 'mit', 'dem', 'Fahrrad'], p: '.', alt: [['Jeden', 'Tag', 'fährt', 'er', 'mit', 'dem', 'Fahrrad']], ar: 'هو يذهب كل يوم بالدراجة.', g: 'الفعل في المكان الثاني.' },
+      { w: ['Was', 'isst', 'du', 'zum', 'Frühstück'], p: '?', alt: [], ar: 'ماذا تأكل في الفطور؟', g: 'W-Frage: الفعل في المكان الثاني.' },
+      { w: ['Der', 'Kurs', 'fängt', 'um', '9', 'Uhr', 'an'], p: '.', alt: [['Um', '9', 'Uhr', 'fängt', 'der', 'Kurs', 'an']], ar: 'الدورة تبدأ الساعة التاسعة.', g: 'an في آخر الجملة.' },
+      { w: ['Sie', 'liest', 'ihrer', 'Tochter', 'vor'], p: '.', alt: [], ar: 'هي تقرأ لابنتها.', g: 'vorlesen منفصل.' },
+      { w: ['Du', 'siehst', 'heute', 'gut', 'aus'], p: '.', alt: [['Heute', 'siehst', 'du', 'gut', 'aus']], ar: 'تبدو اليوم بحالة جيدة.', g: 'aussehen منفصل.' }
+    ] },
+    { id: 'u7', typ: 'fehler', titel: 'Finde den Fehler', ar: 'اضغط على الكلمة الخطأ', niveau: 'A1–A2', items: [
+      { s: 'Ich fähre morgen nach Bremen.', f: 1, k: 'fahre', w: 'ich ← بدون تغيير.' },
+      { s: 'Er sprecht sehr leise.', f: 1, k: 'spricht', w: 'er ← spricht.' },
+      { s: 'Du lest zu wenig.', f: 1, k: 'liest', w: 'du ← liest.' },
+      { s: 'Sie nehmt immer Zucker.', f: 1, k: 'nimmt', w: 'sie ← nimmt.' },
+      { s: 'Wir schläft am Wochenende lange.', f: 1, k: 'schlafen', w: 'wir ← schlafen.' },
+      { s: 'Er esst gern Reis.', f: 1, k: 'isst', w: 'er ← isst.' },
+      { s: 'Das Kind sehet fern.', f: 2, k: 'sieht', w: 'es ← sieht.' },
+      { s: 'Ihr gibt mir das Buch.', f: 1, k: 'gebt', w: 'ihr ← بدون تغيير.' }
+    ] },
+    { id: 'u8', typ: 'luecke', titel: 'Gemischt', ar: 'تمرين شامل', niveau: 'A2–B1', items: [
+      { s: 'Der Arzt ___ mir eine Pause. (empfehlen)', a: ['empfiehlt'], w: 'e → ie.' },
+      { s: 'Die Pflanze ___ sehr schnell. (wachsen)', a: ['wächst'], w: 'a → ä.' },
+      { s: 'Das Ticket ___ nur heute. (gelten)', a: ['gilt'], w: 'e → i، ولا نهاية بعد t.' },
+      { s: 'Er ___ die Tür laut zu. (zuschlagen)', a: ['schlägt'], w: 'a → ä، و zu في آخر الجملة.' },
+      { s: 'Der Saft ___ viel Vitamin C. (enthalten)', a: ['enthält'], w: 'a → ä، ولا نهاية بعد t.' },
+      { s: 'Was ___ du vor? (vorschlagen)', a: ['schlägst'], w: 'du ← schlägst.' },
+      { s: 'Die Polizei ___ die Nachricht von einem Zeugen. (erfahren)', a: ['erfährt'], w: 'a → ä.' },
+      { s: 'Wer ___ den Müll raus? (werfen)', a: ['wirft'], w: 'e → i.' }
+    ] }
+  ],
+
+  hoeren: [
+    { id: 'h1', titel: 'Ein Tag in der Familie Saad', ar: 'يوم في عائلة سعد', niveau: 'A1', stimme: 'w',
+      saetze: [
+        'Familie Saad wohnt in Hannover.',
+        'Herr Saad **fährt** jeden Morgen um sechs Uhr mit dem Bus zur Arbeit.',
+        'Frau Saad **schläft** etwas länger und **isst** dann mit den Kindern.',
+        'Der Sohn Omar **läuft** zur Schule, denn sie ist nicht weit.',
+        'Die Tochter Nour **liest** gern und **spricht** schon sehr gut Deutsch.',
+        'Am Nachmittag **hilft** Nour ihrem Bruder bei den Hausaufgaben.',
+        'Am Abend **sieht** die ganze Familie zusammen **fern**.',
+        'Und am Wochenende **lädt** Frau Saad oft Freunde zum Essen **ein**.'
+      ],
+      fragen: [
+        { s: 'Wie fährt Herr Saad zur Arbeit?', o: ['mit dem Bus', 'mit dem Auto', 'mit dem Fahrrad'], a: 0, w: 'Herr Saad fährt … mit dem Bus zur Arbeit.' },
+        { s: 'Wie kommt Omar zur Schule?', o: ['Er läuft.', 'Er fährt Bus.', 'Die Mutter fährt ihn.'], a: 0, w: 'Der Sohn Omar läuft zur Schule.' },
+        { s: 'Wer hilft Omar bei den Hausaufgaben?', o: ['Nour', 'die Mutter', 'der Vater'], a: 0, w: 'Am Nachmittag hilft Nour ihrem Bruder.' },
+        { s: 'Was macht die Familie am Abend?', o: ['Sie sieht fern.', 'Sie liest.', 'Sie fährt weg.'], a: 0, w: 'Am Abend sieht die ganze Familie zusammen fern.' }
+      ] },
+    { id: 'h2', titel: 'Im Restaurant', ar: 'في المطعم', niveau: 'A2–B1', stimme: 'm',
+      saetze: [
+        'Karim und seine Frau Salma sind heute in einem neuen Restaurant.',
+        'Der Kellner **empfiehlt** den Fisch, aber Karim **isst** keinen Fisch.',
+        'Er **nimmt** lieber eine Suppe und danach Hähnchen mit Reis.',
+        'Salma **liest** die Karte lange, denn ihr **gefällt** alles.',
+        'Am Ende **schlägt** Karim **vor**, dass sie zwei Desserts teilen.',
+        'Das Essen schmeckt gut, aber Salma **vergisst** fast ihre Tasche.',
+        'Der Kellner **läuft** ihnen nach und **gibt** ihr die Tasche.',
+        'Karim **gibt** ihm ein gutes Trinkgeld.'
+      ],
+      fragen: [
+        { s: 'Was empfiehlt der Kellner?', o: ['den Fisch', 'die Suppe', 'das Hähnchen'], a: 0, w: 'Der Kellner empfiehlt den Fisch.' },
+        { s: 'Was isst Karim nicht?', o: ['Fisch', 'Reis', 'Suppe'], a: 0, w: 'Karim isst keinen Fisch.' },
+        { s: 'Was vergisst Salma fast?', o: ['ihre Tasche', 'ihr Handy', 'ihre Jacke'], a: 0, w: 'Salma vergisst fast ihre Tasche.' },
+        { s: 'Was macht Karim am Ende?', o: ['Er gibt Trinkgeld.', 'Er bestellt Kaffee.', 'Er ruft ein Taxi.'], a: 0, w: 'Karim gibt ihm ein gutes Trinkgeld.' }
+      ] }
+  ],
+
+  test: [
+    { typ: 'mc', s: 'Wohin ___ ihr im Urlaub?', o: ['fahrt', 'fährt', 'fährst'], a: 0, w: 'ihr ← بدون تغيير.' },
+    { typ: 'mc', s: 'Er ___ zu viel.', o: ['isst', 'esst', 'isset'], a: 0, w: 'er isst.' },
+    { typ: 'mc', s: '___ du die Zeitung?', o: ['Liest', 'Lest', 'Lies'], a: 0, w: 'du liest.' },
+    { typ: 'mc', s: 'Das Baby ___ zwölf Stunden.', o: ['schläft', 'schlaft', 'schläfst'], a: 0, w: 'es schläft.' },
+    { typ: 'mc', s: 'Sie ___ einen Kaffee.', o: ['nimmt', 'nehmt', 'nimt'], a: 0, w: 'sie nimmt.' },
+    { typ: 'mc', s: 'Wir ___ den Film morgen.', o: ['sehen', 'siehen', 'sieht'], a: 0, w: 'wir ← بدون تغيير.' },
+    { typ: 'mc', s: 'Was ___ der Mann? (sagen)', o: ['sagt', 'sägt', 'siegt'], a: 0, w: 'sagen منتظم.' },
+    { typ: 'mc', s: 'Der Bus ___ hier nicht.', o: ['hält', 'haltet', 'hältet'], a: 0, w: 'er hält.' },
+    { typ: 'mc', s: 'Mein Sohn ___ nächstes Jahr zehn.', o: ['wird', 'werdet', 'wirst'], a: 0, w: 'er wird.' },
+    { typ: 'mc', s: 'Wann ___ der Film an?', o: ['fängt', 'fangt', 'fänget'], a: 0, w: 'anfangen ← fängt an.' },
+    { typ: 'mc', s: 'Der Arzt ___ mir zu einer Diät.', o: ['rät', 'ratet', 'rätet'], a: 0, w: 'er rät.' },
+    { typ: 'mc', s: '___ den Text bitte! (lesen, du)', o: ['Lies', 'Lese', 'Liest'], a: 0, w: 'الأمر: Lies!' },
+    { typ: 'luecke', s: 'Du ___ sehr schnell. (sprechen)', a: ['sprichst'], w: 'e → i.' },
+    { typ: 'luecke', s: 'Er ___ seinen Freund im Café. (treffen)', a: ['trifft'], w: 'e → i.' },
+    { typ: 'luecke', s: 'Sie ___ eine Brille. (tragen)', a: ['trägt'], w: 'a → ä.' },
+    { typ: 'luecke', s: 'Er ___ jeden Morgen. (laufen)', a: ['läuft'], w: 'au → äu.' },
+    { typ: 'luecke', s: '___ du mir bitte das Salz? (geben)', a: ['Gibst'], w: 'e → i.' },
+    { typ: 'luecke', s: 'Was ___ du mir? (empfehlen)', a: ['empfiehlst'], w: 'e → ie.' },
+    { typ: 'luecke', s: 'Er ___ immer seinen Regenschirm. (vergessen)', a: ['vergisst'], w: 'e → i.' },
+    { typ: 'luecke', s: 'Wie ___ dir Hannover? (gefallen)', a: ['gefällt'], w: 'a → ä.' }
+  ]
+};

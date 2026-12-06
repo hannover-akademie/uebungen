@@ -1,0 +1,300 @@
+/* Grammatiktrainer – Modul Nomen: Plural (A1–B1, Einheit 13)
+   fünf Pluraltypen, Regeln nach Genus und Endung, Umlaut, Fremdwörter, nur Plural / nur Singular, Dativ Plural, Maßangaben */
+window.GR_DATA = window.GR_DATA || {};
+window.GR_DATA['plural'] = {
+  id: 'plural', titel: 'Nomen: Plural', ar: 'جمع الأسماء', niveau: 'A1–B1',
+  intro: 'في الألمانية خمسة أنواع من الجمع، والأداة في الجمع دائمًا die. ولا توجد قاعدة واحدة لكل الأسماء، لكن توجد قواعد تساعدك كثيرًا حسب الجنس ونهاية الكلمة. ستتعلّم هنا الأنواع الخمسة، والقواعد المهمة، والأسماء التي ليس لها جمع أو ليس لها مفرد.',
+  tabVerben: ['📚', 'الكلمات'],
+  tabPraep: ['📏', 'حالات خاصة'],
+  verbenTitel: 'Wichtige Nomen mit Plural',
+  verbenAr: 'أهم الأسماء مع جمعها حسب المستوى',
+  verbenText: 'في العمود الثالث صيغة الجمع. احفظ كل اسم مع أداته وجمعه.',
+  verbenSuche: 'Nomen suchen … · ابحث عن اسم',
+  praepTitel: 'Besondere Fälle',
+  praepAr: 'حالات خاصة في الجمع',
+  praepSvg: '',
+  hoerenInfo: 'استمع إلى النص، وتابع الجملة المقروءة وهي تُظلَّل. أسماء الجمع بخط عريض. ثم أجب عن الأسئلة. يمكنك إخفاء النص لتتدرّب على الفهم بالسمع فقط.',
+
+  erklaerung: [
+    { titel: 'Fünf Pluraltypen', ar: 'خمسة أنواع', svg: 'plural-typen',
+      text: 'في الرسم ترى الأنواع الخمسة. بعضها يأخذ أيضًا Umlaut، أي نقطتين فوق حرف العلّة، كما في الكلمات الملوّنة. والأداة في الجمع دائمًا die، مهما كان جنس الاسم في المفرد.',
+      bsp: [['der Tisch → [p:die Tische]', 'الطاولة ← الطاولات'],
+            ['die Frau → [p:die Frauen]', 'المرأة ← النساء'],
+            ['das Buch → [p:die Bücher]', 'الكتاب ← الكتب']] },
+    { titel: 'Feminin: meistens -(e)n', ar: 'المؤنث: غالبًا n أو en', svg: '',
+      text: 'أغلب الأسماء المؤنثة تأخذ en أو n. وإذا انتهى الاسم بحرف e نضيف n فقط. والأسماء التي تنتهي بـ in تصبح innen، أي نضاعف حرف n.',
+      bsp: [['die Zeitung → [p:die Zeitungen]', 'الجريدة ← الجرائد'],
+            ['die Tasche → [p:die Taschen]', 'الحقيبة ← الحقائب'],
+            ['die Lehrerin → [p:die Lehrerinnen]', 'المعلّمة ← المعلّمات']] },
+    { titel: 'Maskulin: oft -e, oft mit Umlaut', ar: 'المذكّر: غالبًا e', svg: '',
+      text: 'كثير من الأسماء المذكّرة تأخذ e، وأحيانًا مع Umlaut. أما المذكّر الذي ينتهي بـ er أو el أو en فلا يأخذ نهاية، وأحيانًا يأخذ Umlaut فقط.',
+      bsp: [['der Zug → [p:die Züge]', 'القطار ← القطارات'],
+            ['der Lehrer → [p:die Lehrer]', 'المعلّم ← المعلّمون'],
+            ['der Vater → [p:die Väter]', 'الأب ← الآباء']] },
+    { titel: 'Neutrum: -e oder -er', ar: 'المحايد: e أو er', svg: '',
+      text: 'الأسماء المحايدة تأخذ غالبًا e. وكثير من الكلمات القصيرة تأخذ er مع Umlaut إن أمكن. والأسماء التي تنتهي بـ chen أو lein لا تتغيّر في الجمع.',
+      bsp: [['das Jahr → [p:die Jahre]', 'السنة ← السنوات'],
+            ['das Haus → [p:die Häuser]', 'البيت ← البيوت'],
+            ['das Mädchen → [p:die Mädchen]', 'البنت ← البنات']] },
+    { titel: 'Plural mit -s', ar: 'الجمع بحرف s', svg: '',
+      text: 'نستخدم s مع الكلمات الأجنبية، ومع الكلمات التي تنتهي بحرف علّة غير e، ومع الاختصارات وأسماء العائلات.',
+      bsp: [['das Hotel → [p:die Hotels]', 'الفندق ← الفنادق'],
+            ['die Oma → [p:die Omas]', 'الجدة ← الجدات'],
+            ['der Lkw → [p:die Lkws]', 'الشاحنة ← الشاحنات']] },
+    { titel: 'Nur Plural – nur Singular', ar: 'أسماء جمع فقط أو مفرد فقط', svg: '',
+      text: 'بعض الأسماء لها صيغة الجمع فقط، مثل Eltern و Leute. وبعضها ليس له جمع، مثل الحليب والسكر. والقائمة الكاملة في قسم «حالات خاصة».',
+      bsp: [['[p:Die Eltern] wohnen in Assiut.', 'الوالدان يسكنان في أسيوط.'],
+            ['[p:Die Leute] sind sehr nett.', 'الناس لطفاء جدًا.'],
+            ['[n:Das Obst] ist frisch.', 'الفاكهة طازجة.']] },
+    { titel: 'Dativ Plural: + n', ar: 'الجمع في الـ Dativ (A1–A2)', svg: '',
+      text: 'في الـ Dativ نضيف n إلى الجمع، إلا إذا كان الجمع ينتهي أصلًا بـ n أو s. والأداة في الـ Dativ جمعًا هي den.',
+      bsp: [['Ich spiele mit [p:den Kindern].', 'ألعب مع الأطفال.'],
+            ['Wir helfen [p:den Nachbarn].', 'نساعد الجيران.'],
+            ['Er fährt mit [p:den Autos]. (ohne n)', 'هو يقود السيارات.']] },
+    { titel: 'Fremdwörter auf -um, -a, -us', ar: 'كلمات أجنبية خاصة (A2–B1)', svg: '',
+      text: 'بعض الكلمات اللاتينية أو اليونانية تغيّر نهايتها في الجمع، مثل um التي تصبح en. وهذه كلمات مهمة في المستوى B1.',
+      bsp: [['das Museum → [p:die Museen]', 'المتحف ← المتاحف'],
+            ['die Firma → [p:die Firmen]', 'الشركة ← الشركات'],
+            ['das Thema → [p:die Themen]', 'الموضوع ← الموضوعات']] }
+  ],
+
+  tabellen: [
+    { titel: 'Regeln nach Genus und Endung', ar: 'قواعد تساعد على معرفة الجمع',
+      kopf: ['Gruppe', 'Plural', 'Beispiele'],
+      zeilen: [['feminin (fast alle)', '-(e)n', 'die Tür → Türen, die Blume → Blumen'], ['feminin auf -in', '-nen', 'die Ärztin → Ärztinnen'], ['feminin, einsilbig (einige)', '¨-e', 'die Hand → Hände, die Stadt → Städte, die Nacht → Nächte'],
+               ['maskulin (viele)', '-e / ¨-e', 'der Hund → Hunde, der Arzt → Ärzte'], ['maskulin auf -er, -el, -en', '– / ¨', 'der Koffer → Koffer, der Garten → Gärten'], ['maskulin auf -e (n-Deklination)', '-n', 'der Kollege → Kollegen, der Junge → Jungen'],
+               ['neutrum (viele)', '-e', 'das Heft → Hefte, das Brot → Brote'], ['neutrum, kurz (viele)', '-er / ¨-er', 'das Bild → Bilder, das Glas → Gläser'], ['neutrum auf -chen, -lein, -er, -el', '–', 'das Brötchen → Brötchen, das Zimmer → Zimmer'],
+               ['Fremdwörter, Vokal am Ende', '-s', 'das Foto → Fotos, das Café → Cafés'], ['Nomen auf -ung, -heit, -keit, -schaft, -ion', '-en', 'die Wohnung → Wohnungen, die Lektion → Lektionen']],
+      hinweis: 'هذه القواعد تنطبق على أغلب الأسماء، لكن ليس على كلها. لذلك احفظ دائمًا: الأداة + المفرد + الجمع.' },
+    { titel: 'Artikel im Plural', ar: 'الأدوات في الجمع',
+      kopf: ['Kasus', 'bestimmt', 'unbestimmt', 'negativ', 'Possessiv'],
+      zeilen: [['Nominativ', 'die Kinder', 'Kinder', 'keine Kinder', 'meine Kinder'], ['Akkusativ', 'die Kinder', 'Kinder', 'keine Kinder', 'meine Kinder'], ['Dativ', 'den Kindern', 'Kindern', 'keinen Kindern', 'meinen Kindern']],
+      hinweis: 'لا توجد أداة نكرة في الجمع: ein Kind ← Kinder.' },
+    { titel: 'Umlaut im Plural', ar: 'الجمع مع Umlaut',
+      kopf: ['Singular', 'Plural', 'بالعربية'],
+      zeilen: [['der Apfel', 'die Äpfel', 'التفاح'], ['die Mutter', 'die Mütter', 'الأمهات'], ['der Bruder', 'die Brüder', 'الإخوة'], ['die Tochter', 'die Töchter', 'البنات'], ['der Sohn', 'die Söhne', 'الأبناء'], ['der Arzt', 'die Ärzte', 'الأطباء'],
+               ['das Haus', 'die Häuser', 'البيوت'], ['der Baum', 'die Bäume', 'الأشجار'], ['der Stuhl', 'die Stühle', 'الكراسي'], ['der Fluss', 'die Flüsse', 'الأنهار'], ['das Land', 'die Länder', 'البلاد'], ['der Mann', 'die Männer', 'الرجال']] },
+    { titel: 'Wörter mit zwei Bedeutungen', ar: 'جمعان لمعنيين (B1)',
+      kopf: ['Singular', 'Plural', 'Bedeutung'],
+      zeilen: [['die Bank', 'die Bänke', 'مقاعد'], ['die Bank', 'die Banken', 'بنوك'], ['das Wort', 'die Wörter', 'كلمات منفصلة'], ['das Wort', 'die Worte', 'كلام، أقوال'], ['der Strauß', 'die Sträuße', 'باقات ورد'], ['der Strauß', 'die Strauße', 'طيور النعام']] }
+  ],
+
+  // [Nomen, Arabisch, Plural, Beispiel, Beispiel AR]
+  verben: {
+    a1: [
+      ['der Tisch', 'الطاولة', 'die Tische', 'Im Raum stehen zehn **Tische**.', 'في الغرفة عشر طاولات.'],
+      ['der Stuhl', 'الكرسي', 'die Stühle', 'Wir brauchen noch zwei **Stühle**.', 'نحتاج كرسيين آخرين.'],
+      ['die Frau', 'المرأة', 'die Frauen', 'Die **Frauen** trinken Tee.', 'النساء يشربن الشاي.'],
+      ['der Mann', 'الرجل', 'die Männer', 'Die **Männer** spielen Fußball.', 'الرجال يلعبون كرة القدم.'],
+      ['das Kind', 'الطفل', 'die Kinder', 'Wir haben drei **Kinder**.', 'عندنا ثلاثة أطفال.'],
+      ['das Buch', 'الكتاب', 'die Bücher', 'Meine **Bücher** liegen auf dem Tisch.', 'كتبي على الطاولة.'],
+      ['das Auto', 'السيارة', 'die Autos', 'Vor dem Haus stehen viele **Autos**.', 'أمام البيت سيارات كثيرة.'],
+      ['die Lampe', 'المصباح', 'die Lampen', 'Die **Lampen** sind neu.', 'المصابيح جديدة.'],
+      ['der Lehrer', 'المعلّم', 'die Lehrer', 'Die **Lehrer** sind sehr nett.', 'المعلّمون لطفاء جدًا.'],
+      ['die Lehrerin', 'المعلّمة', 'die Lehrerinnen', 'An der Schule gibt es zwölf **Lehrerinnen**.', 'في المدرسة اثنتا عشرة معلّمة.'],
+      ['der Apfel', 'التفاحة', 'die Äpfel', 'Ich kaufe ein Kilo **Äpfel**.', 'أشتري كيلو تفاح.'],
+      ['das Ei', 'البيضة', 'die Eier', 'Ich brauche sechs **Eier**.', 'أحتاج ست بيضات.'],
+      ['die Tomate', 'الطماطم', 'die Tomaten', 'Die **Tomaten** sind frisch.', 'الطماطم طازجة.'],
+      ['der Tag', 'اليوم', 'die Tage', 'Die Woche hat sieben **Tage**.', 'الأسبوع فيه سبعة أيام.'],
+      ['das Jahr', 'السنة', 'die Jahre', 'Ich wohne seit drei **Jahren** hier.', 'أسكن هنا منذ ثلاث سنوات.'],
+      ['der Bruder', 'الأخ', 'die Brüder', 'Ich habe zwei **Brüder**.', 'عندي أخوان.'],
+      ['die Schwester', 'الأخت', 'die Schwestern', 'Meine **Schwestern** wohnen in Kairo.', 'أخواتي يسكنّ في القاهرة.'],
+      ['das Zimmer', 'الغرفة', 'die Zimmer', 'Die Wohnung hat drei **Zimmer**.', 'الشقة فيها ثلاث غرف.'],
+      ['das Handy', 'الهاتف المحمول', 'die Handys', 'Bitte macht die **Handys** aus!', 'أطفئوا الهواتف من فضلكم!'],
+      ['das Brötchen', 'الخبز الصغير', 'die Brötchen', 'Ich hätte gern vier **Brötchen**.', 'أودّ أربع خبزات.']
+    ],
+    a2: [
+      ['die Wohnung', 'الشقة', 'die Wohnungen', 'In der Stadt sind die **Wohnungen** teuer.', 'في المدينة الشقق غالية.'],
+      ['der Arzt', 'الطبيب', 'die Ärzte', 'Im Krankenhaus arbeiten viele **Ärzte**.', 'في المستشفى يعمل أطباء كثيرون.'],
+      ['die Ärztin', 'الطبيبة', 'die Ärztinnen', 'Zwei **Ärztinnen** haben Dienst.', 'طبيبتان في الخدمة.'],
+      ['das Haus', 'البيت', 'die Häuser', 'Die **Häuser** in der Altstadt sind alt.', 'البيوت في المدينة القديمة قديمة.'],
+      ['die Stadt', 'المدينة', 'die Städte', 'Berlin und Hamburg sind große **Städte**.', 'برلين وهامبورغ مدينتان كبيرتان.'],
+      ['der Kollege', 'الزميل', 'die Kollegen', 'Meine **Kollegen** sind hilfsbereit.', 'زملائي يحبّون المساعدة.'],
+      ['das Land', 'البلد', 'die Länder', 'Ich kenne viele **Länder**.', 'أعرف بلادًا كثيرة.'],
+      ['der Zug', 'القطار', 'die Züge', 'Heute fahren keine **Züge**.', 'اليوم لا تسير قطارات.'],
+      ['die Hand', 'اليد', 'die Hände', 'Wasch dir die **Hände**!', 'اغسل يديك!'],
+      ['der Fuß', 'القدم', 'die Füße', 'Meine **Füße** tun weh.', 'قدماي تؤلمانني.'],
+      ['das Glas', 'الكوب', 'die Gläser', 'Stell die **Gläser** auf den Tisch!', 'ضع الأكواب على الطاولة!'],
+      ['die Nacht', 'الليلة', 'die Nächte', 'Im Sommer sind die **Nächte** kurz.', 'في الصيف تكون الليالي قصيرة.'],
+      ['der Termin', 'الموعد', 'die Termine', 'Ich habe heute zwei **Termine**.', 'عندي اليوم موعدان.'],
+      ['das Foto', 'الصورة', 'die Fotos', 'Zeig mir die **Fotos** vom Urlaub!', 'أرني صور الإجازة!']
+    ],
+    b1: [
+      ['das Museum', 'المتحف', 'die Museen', 'In Kairo gibt es viele **Museen**.', 'في القاهرة متاحف كثيرة.'],
+      ['die Firma', 'الشركة', 'die Firmen', 'Viele **Firmen** suchen Fachkräfte.', 'شركات كثيرة تبحث عن عمال مهرة.'],
+      ['das Thema', 'الموضوع', 'die Themen', 'Wir sprechen über verschiedene **Themen**.', 'نتحدّث عن موضوعات مختلفة.'],
+      ['das Zentrum', 'المركز', 'die Zentren', 'Die **Zentren** der Städte sind voll.', 'مراكز المدن مزدحمة.'],
+      ['der Rhythmus', 'الإيقاع', 'die Rhythmen', 'Die **Rhythmen** der Musik sind schnell.', 'إيقاعات الموسيقى سريعة.'],
+      ['das Visum', 'التأشيرة', 'die Visa', 'Wir brauchen zwei **Visa**.', 'نحتاج تأشيرتين.'],
+      ['die Erfahrung', 'الخبرة / التجربة', 'die Erfahrungen', 'Ich habe gute **Erfahrungen** gemacht.', 'مررت بتجارب جيدة.'],
+      ['die Möglichkeit', 'الإمكانية', 'die Möglichkeiten', 'Es gibt viele **Möglichkeiten**.', 'توجد إمكانيات كثيرة.'],
+      ['das Ergebnis', 'النتيجة', 'die Ergebnisse', 'Die **Ergebnisse** sind gut.', 'النتائج جيدة.'],
+      ['der Bewerber', 'المتقدّم لوظيفة', 'die Bewerber', 'Es gibt dreißig **Bewerber**.', 'يوجد ثلاثون متقدّمًا.'],
+      ['das Konto', 'الحساب البنكي', 'die Konten', 'Er hat zwei **Konten**.', 'عنده حسابان.'],
+      ['das Praktikum', 'التدريب العملي', 'die Praktika', 'Ich habe zwei **Praktika** gemacht.', 'قمت بتدريبين عمليين.']
+    ]
+  },
+
+  // [Fall, Arabisch, Beispiel, Beispiel AR, Symbol, Hinweis]
+  praep: [
+    ['nur Plural', 'جمع فقط', 'die Eltern, die Leute, die Geschwister, die Ferien, die Kosten, die Lebensmittel', 'الوالدان، الناس، الإخوة، العطلة، التكاليف، المواد الغذائية', '', 'دائمًا مع فعل في الجمع.'],
+    ['nur Singular', 'مفرد فقط', 'die Milch, der Zucker, das Obst, das Gemüse, das Geld, die Polizei', 'الحليب، السكر، الفاكهة، الخضار، المال، الشرطة', '', 'دائمًا مع فعل في المفرد: Das Obst ist frisch.'],
+    ['Maß: Singular', 'المقادير بالمفرد', 'zwei Kilo Tomaten, drei Liter Milch, 100 Gramm Käse', 'كيلوان طماطم، ثلاثة لترات حليب، 100 غرام جبن', '', 'وحدات القياس مثل Kilo لا تتغيّر.'],
+    ['Geld: Singular', 'العملة بالمفرد', 'Das kostet zehn Euro.', 'هذا بعشرة يورو.', '', 'وكذلك Cent.'],
+    ['Glas, Tasse, Flasche', 'كوب، فنجان، زجاجة', 'zwei Glas Wasser / zwei Gläser Wasser, drei Tassen Kaffee', 'كوبان من الماء، ثلاثة فناجين قهوة', '', 'Glas يمكن أن يكون مفردًا أو جمعًا. Tasse و Flasche جمع دائمًا.'],
+    ['n-Deklination', 'مذكّر ينتهي بـ en في الجمع', 'der Junge → die Jungen, der Name → die Namen', 'الولد ← الأولاد، الاسم ← الأسماء', '', 'التفاصيل في الدرس 64.'],
+    ['Nationalitäten', 'الجنسيات', 'der Ägypter → die Ägypter, die Ägypterin → die Ägypterinnen', 'المصري ← المصريون', '', ''],
+    ['Komposita', 'الأسماء المركّبة', 'das Kinderzimmer → die Kinderzimmer', 'غرفة الأطفال ← غرف الأطفال', '', 'الجمع حسب الكلمة الأخيرة.'],
+    ['Plural mit anderem Wort', 'جمع بكلمة أخرى', 'der Rat → die Ratschläge, der Streit → die Streitigkeiten', 'النصيحة ← النصائح', '', 'B1'],
+    ['Familiennamen', 'أسماء العائلات', 'Müllers kommen heute. / die Saads', 'آل مولر يأتون اليوم.', '', 'بإضافة s.']
+  ],
+  praepHinweis: 'أفضل طريقة: احفظ كل اسم جديد بثلاث معلومات: الأداة، والمفرد، والجمع. مثلًا: der Tisch, die Tische.',
+
+  uebungen: [
+    { id: 'u1', typ: 'mc', titel: 'Welcher Plural?', ar: 'اختر الجمع الصحيح', niveau: 'A1', items: [
+      { s: 'die Tasche → die ___', o: ['Taschen', 'Taschens', 'Täsche'], a: 0, w: 'مؤنث ينتهي بـ e ← n.' },
+      { s: 'der Tisch → die ___', o: ['Tische', 'Tischen', 'Tischs'], a: 0, w: 'مذكّر ← e.' },
+      { s: 'das Kind → die ___', o: ['Kinder', 'Kinde', 'Kinds'], a: 0, w: 'محايد قصير ← er.' },
+      { s: 'das Auto → die ___', o: ['Autos', 'Auten', 'Autoe'], a: 0, w: 'حرف علّة في الآخر ← s.' },
+      { s: 'der Lehrer → die ___', o: ['Lehrer', 'Lehrern', 'Lehrers'], a: 0, w: 'مذكّر ينتهي بـ er ← بدون نهاية.' },
+      { s: 'die Freundin → die ___', o: ['Freundinnen', 'Freundinen', 'Freundins'], a: 0, w: 'in ← innen.' },
+      { s: 'das Buch → die ___', o: ['Bücher', 'Buche', 'Buchs'], a: 0, w: 'er + Umlaut.' },
+      { s: 'der Apfel → die ___', o: ['Äpfel', 'Apfeln', 'Äpfels'], a: 0, w: 'Umlaut فقط.' }
+    ] },
+    { id: 'u2', typ: 'sortieren', titel: 'Pluraltypen', ar: 'صنّف الأسماء حسب نوع الجمع', niveau: 'A1–A2',
+      gruppen: ['-e / ¨-e', '-(e)n', '-er / ¨-er', '-s', '– / ¨'], items: [
+      { s: '*der Hund*', a: 0, w: 'die Hunde.' },
+      { s: '*die Blume*', a: 1, w: 'die Blumen.' },
+      { s: '*das Bild*', a: 2, w: 'die Bilder.' },
+      { s: '*das Kino*', a: 3, w: 'die Kinos.' },
+      { s: '*der Koffer*', a: 4, w: 'die Koffer.' },
+      { s: '*die Zeitung*', a: 1, w: 'die Zeitungen.' },
+      { s: '*der Sohn*', a: 0, w: 'die Söhne.' },
+      { s: '*das Haus*', a: 2, w: 'die Häuser.' },
+      { s: '*die Oma*', a: 3, w: 'die Omas.' },
+      { s: '*die Mutter*', a: 4, w: 'die Mütter.' },
+      { s: '*das Brot*', a: 0, w: 'die Brote.' },
+      { s: '*die Tür*', a: 1, w: 'die Türen.' }
+    ] },
+    { id: 'u3', typ: 'luecke', titel: 'Schreib den Plural', ar: 'اكتب صيغة الجمع', niveau: 'A1', items: [
+      { s: 'ein Stuhl – drei ___', a: ['Stühle'], w: 'die Stühle.' },
+      { s: 'eine Lampe – zwei ___', a: ['Lampen'], w: 'die Lampen.' },
+      { s: 'ein Ei – sechs ___', a: ['Eier'], w: 'die Eier.' },
+      { s: 'ein Handy – zwei ___', a: ['Handys'], w: 'die Handys.' },
+      { s: 'ein Zimmer – vier ___', a: ['Zimmer'], w: 'die Zimmer (بدون نهاية).' },
+      { s: 'ein Mann – zwei ___', a: ['Männer'], w: 'die Männer.' },
+      { s: 'eine Ärztin – drei ___', a: ['Ärztinnen'], w: 'die Ärztinnen.' },
+      { s: 'ein Brötchen – fünf ___', a: ['Brötchen'], w: 'chen ← بدون نهاية.' }
+    ] },
+    { id: 'u4', typ: 'mc', titel: 'Artikel und Verb im Plural', ar: 'الأداة والفعل في الجمع', niveau: 'A1', items: [
+      { s: '___ Kinder spielen im Garten.', o: ['Die', 'Das', 'Der'], a: 0, w: 'الجمع ← die.' },
+      { s: 'Die Bücher ___ auf dem Tisch.', o: ['liegen', 'liegt', 'liegst'], a: 0, w: 'جمع ← liegen.' },
+      { s: 'Ich habe zwei ___.', o: ['Schwestern', 'Schwester', 'Schwesters'], a: 0, w: 'Schwester ← Schwestern.' },
+      { s: 'Meine Eltern ___ in Luxor.', o: ['wohnen', 'wohnt', 'wohnst'], a: 0, w: 'Eltern جمع.' },
+      { s: 'Das Obst ___ sehr frisch.', o: ['ist', 'sind', 'seid'], a: 0, w: 'Obst مفرد فقط.' },
+      { s: 'Ich habe keine ___.', o: ['Geschwister', 'Geschwisters', 'Geschwistern'], a: 0, w: 'Geschwister جمع فقط.' },
+      { s: 'Die Leute ___ sehr freundlich.', o: ['sind', 'ist', 'seid'], a: 0, w: 'Leute جمع.' },
+      { s: 'Wo sind ___ Schlüssel?', o: ['meine', 'mein', 'meinen'], a: 0, w: 'جمع Nominativ ← meine.' }
+    ] },
+    { id: 'u5', typ: 'luecke', titel: 'Dativ Plural', ar: 'الجمع في الـ Dativ: اكتب الاسم', niveau: 'A2', items: [
+      { s: 'Ich spiele mit den ___. (das Kind)', a: ['Kindern'], w: 'Kinder + n.' },
+      { s: 'Wir helfen den ___. (der Freund)', a: ['Freunden'], w: 'Freunde + n.' },
+      { s: 'Sie schreibt ihren ___. (die Schwester)', a: ['Schwestern'], w: 'ينتهي بـ n أصلًا.' },
+      { s: 'Er fährt mit den ___ in Urlaub. (das Auto)', a: ['Autos'], w: 'جمع بـ s ← بدون n.' },
+      { s: 'Ich gebe den ___ Wasser. (die Blume)', a: ['Blumen'], w: 'ينتهي بـ n أصلًا.' },
+      { s: 'In den ___ ist es kalt. (das Zimmer)', a: ['Zimmern'], w: 'Zimmer + n.' },
+      { s: 'Die Lehrerin spricht mit den ___. (der Schüler)', a: ['Schülern'], w: 'Schüler + n.' },
+      { s: 'Nach drei ___ hat er Deutsch gelernt. (der Monat)', a: ['Monaten'], w: 'Monate + n.' }
+    ] },
+    { id: 'u6', typ: 'fehler', titel: 'Finde den Fehler', ar: 'اضغط على الكلمة الخطأ', niveau: 'A1–A2', items: [
+      { s: 'Ich habe zwei Bruders und eine Schwester.', f: 3, k: 'Brüder', w: 'der Bruder ← die Brüder.' },
+      { s: 'Die Kinder spielt im Park.', f: 2, k: 'spielen', w: 'جمع ← spielen.' },
+      { s: 'Wir brauchen noch drei Stuhls für die Gäste.', f: 4, k: 'Stühle', w: 'der Stuhl ← die Stühle.' },
+      { s: 'Das Gemüse sind heute sehr billig.', f: 2, k: 'ist', w: 'Gemüse مفرد.' },
+      { s: 'Ich kaufe zwei Kilos Tomaten auf dem Markt.', f: 3, k: 'Kilo', w: 'Kilo لا يتغيّر.' },
+      { s: 'Er spielt mit den Kinder Fußball.', f: 4, k: 'Kindern', w: 'Dativ Plural ← Kindern.' },
+      { s: 'Meine Eltern ist zu Besuch.', f: 2, k: 'sind', w: 'Eltern جمع.' },
+      { s: 'In der Stadt gibt es viele Museums und Theater.', f: 6, k: 'Museen', w: 'das Museum ← die Museen.' }
+    ] },
+    { id: 'u7', typ: 'mc', titel: 'Plural mit Umlaut', ar: 'هل يأخذ الجمع Umlaut؟', niveau: 'A2', items: [
+      { s: 'die Hand → die ___', o: ['Hände', 'Handen', 'Hande'], a: 0, w: 'die Hände.' },
+      { s: 'der Arzt → die ___', o: ['Ärzte', 'Arzte', 'Arzten'], a: 0, w: 'die Ärzte.' },
+      { s: 'der Hund → die ___', o: ['Hunde', 'Hünde', 'Hunden'], a: 0, w: 'بدون Umlaut.' },
+      { s: 'die Stadt → die ___', o: ['Städte', 'Stadten', 'Stadte'], a: 0, w: 'die Städte.' },
+      { s: 'das Glas → die ___', o: ['Gläser', 'Glase', 'Glasen'], a: 0, w: 'die Gläser.' },
+      { s: 'der Tag → die ___', o: ['Tage', 'Täge', 'Tagen'], a: 0, w: 'بدون Umlaut.' },
+      { s: 'die Tochter → die ___', o: ['Töchter', 'Tochtern', 'Tochters'], a: 0, w: 'die Töchter.' },
+      { s: 'der Garten → die ___', o: ['Gärten', 'Gartens', 'Gartene'], a: 0, w: 'die Gärten.' }
+    ] },
+    { id: 'u8', typ: 'mc', titel: 'Besondere Plurale', ar: 'جمع خاص', niveau: 'B1', items: [
+      { s: 'das Museum → die ___', o: ['Museen', 'Museums', 'Musea'], a: 0, w: 'um ← en.' },
+      { s: 'die Firma → die ___', o: ['Firmen', 'Firmas', 'Firmae'], a: 0, w: 'a ← en.' },
+      { s: 'das Thema → die ___', o: ['Themen', 'Themas', 'Themata'], a: 0, w: 'die Themen.' },
+      { s: 'das Visum → die ___', o: ['Visa', 'Visums', 'Visumen'], a: 0, w: 'die Visa.' },
+      { s: 'die Bank (Geld) → die ___', o: ['Banken', 'Bänke', 'Banks'], a: 0, w: 'بنوك ← Banken.' },
+      { s: 'die Bank (im Park) → die ___', o: ['Bänke', 'Banken', 'Banks'], a: 0, w: 'مقاعد ← Bänke.' },
+      { s: 'der Rat → die ___', o: ['Ratschläge', 'Räte', 'Rats'], a: 0, w: 'نصائح ← Ratschläge.' },
+      { s: 'das Konto → die ___', o: ['Konten', 'Kontoen', 'Kontoe'], a: 0, w: 'die Konten.' }
+    ] }
+  ],
+
+  hoeren: [
+    { id: 'h1', titel: 'Auf dem Markt', ar: 'في السوق', niveau: 'A1', stimme: 'w',
+      saetze: [
+        'Jeden Samstag gehe ich mit meinen **Kindern** auf den Markt.',
+        'Dort gibt es frische **Tomaten**, **Kartoffeln** und **Zwiebeln**.',
+        'Ich kaufe zwei Kilo **Äpfel** und sechs **Eier**.',
+        'Mein Sohn möchte immer **Bananen**, meine Tochter mag lieber **Orangen**.',
+        'Die **Verkäufer** sind sehr freundlich und kennen uns schon.',
+        'Manchmal kaufe ich auch **Blumen** für den Tisch.',
+        'Danach trinken wir zwei **Tassen** Tee in einem Café.',
+        'Die **Kinder** essen gern zwei **Brötchen** mit Käse.'
+      ],
+      fragen: [
+        { s: 'Wann geht die Frau auf den Markt?', o: ['am Samstag', 'am Sonntag', 'jeden Tag'], a: 0, w: 'Jeden Samstag.' },
+        { s: 'Wie viele Eier kauft sie?', o: ['sechs', 'zehn', 'zwei'], a: 0, w: 'sechs Eier.' },
+        { s: 'Was mag die Tochter lieber?', o: ['Orangen', 'Bananen', 'Äpfel'], a: 0, w: 'meine Tochter mag lieber Orangen.' },
+        { s: 'Was essen die Kinder im Café?', o: ['Brötchen mit Käse', 'Kuchen', 'Äpfel'], a: 0, w: 'zwei Brötchen mit Käse.' }
+      ] },
+    { id: 'h2', titel: 'Die neue Schule', ar: 'المدرسة الجديدة', niveau: 'A2–B1', stimme: 'm',
+      saetze: [
+        'Unsere Schule hat in diesem Jahr ein neues Gebäude bekommen.',
+        'Es gibt jetzt zwanzig **Klassenzimmer**, zwei **Computerräume** und drei **Labore**.',
+        'An der Schule arbeiten fünfzig **Lehrerinnen** und **Lehrer**.',
+        'Die **Schülerinnen** und **Schüler** kommen aus mehr als dreißig **Ländern**.',
+        'Viele **Eltern** helfen bei **Festen** und **Ausflügen**.',
+        'Im Herbst besuchen alle **Klassen** zwei **Museen** in der Stadt.',
+        'Die **Ergebnisse** der letzten **Prüfungen** waren sehr gut.',
+        'Deshalb sind die **Kollegen** und die Schulleiterin sehr zufrieden.'
+      ],
+      fragen: [
+        { s: 'Wie viele Klassenzimmer gibt es?', o: ['zwanzig', 'zwölf', 'dreißig'], a: 0, w: 'zwanzig Klassenzimmer.' },
+        { s: 'Wie viele Lehrkräfte arbeiten an der Schule?', o: ['fünfzig', 'fünfzehn', 'dreißig'], a: 0, w: 'fünfzig Lehrerinnen und Lehrer.' },
+        { s: 'Woher kommen die Schüler?', o: ['aus mehr als dreißig Ländern', 'nur aus Deutschland', 'aus zehn Ländern'], a: 0, w: 'aus mehr als dreißig Ländern.' },
+        { s: 'Was besuchen die Klassen im Herbst?', o: ['zwei Museen', 'einen Zoo', 'eine Firma'], a: 0, w: 'zwei Museen in der Stadt.' }
+      ] }
+  ],
+
+  test: [
+    { typ: 'mc', s: 'der Freund → die ___', o: ['Freunde', 'Freunden', 'Freunds'], a: 0, w: 'die Freunde.' },
+    { typ: 'mc', s: 'die Blume → die ___', o: ['Blumen', 'Blumes', 'Blüme'], a: 0, w: 'die Blumen.' },
+    { typ: 'mc', s: 'das Bild → die ___', o: ['Bilder', 'Bilde', 'Bilds'], a: 0, w: 'die Bilder.' },
+    { typ: 'mc', s: 'das Kino → die ___', o: ['Kinos', 'Kinoe', 'Kinen'], a: 0, w: 'die Kinos.' },
+    { typ: 'mc', s: 'der Vater → die ___', o: ['Väter', 'Vatern', 'Vaters'], a: 0, w: 'die Väter.' },
+    { typ: 'mc', s: 'die Studentin → die ___', o: ['Studentinnen', 'Studentinen', 'Studentins'], a: 0, w: 'die Studentinnen.' },
+    { typ: 'mc', s: 'Welcher Artikel steht im Plural?', o: ['immer die', 'der, die oder das', 'immer das'], a: 0, w: 'الجمع ← die.' },
+    { typ: 'mc', s: 'Meine Eltern ___ in Ägypten.', o: ['leben', 'lebt', 'lebst'], a: 0, w: 'Eltern جمع.' },
+    { typ: 'mc', s: 'Die Milch ___ kalt.', o: ['ist', 'sind', 'seid'], a: 0, w: 'Milch مفرد.' },
+    { typ: 'mc', s: 'Ich spreche mit den ___.', o: ['Nachbarn', 'Nachbar', 'Nachbars'], a: 0, w: 'Dativ Plural ← Nachbarn.' },
+    { typ: 'mc', s: 'das Museum → die ___', o: ['Museen', 'Museums', 'Museumer'], a: 0, w: 'die Museen.' },
+    { typ: 'mc', s: 'Ich kaufe drei ___ Milch.', o: ['Liter', 'Litern', 'Liters'], a: 0, w: 'Liter لا يتغيّر.' },
+    { typ: 'luecke', s: 'ein Stuhl – zwei ___', a: ['Stühle'], w: 'die Stühle.' },
+    { typ: 'luecke', s: 'eine Tür – drei ___', a: ['Türen'], w: 'die Türen.' },
+    { typ: 'luecke', s: 'ein Haus – viele ___', a: ['Häuser'], w: 'die Häuser.' },
+    { typ: 'luecke', s: 'ein Foto – zehn ___', a: ['Fotos'], w: 'die Fotos.' },
+    { typ: 'luecke', s: 'ein Koffer – zwei ___', a: ['Koffer'], w: 'بدون نهاية.' },
+    { typ: 'luecke', s: 'eine Wohnung – zwei ___', a: ['Wohnungen'], w: 'ung ← ungen.' },
+    { typ: 'luecke', s: 'ein Sohn – zwei ___', a: ['Söhne'], w: 'die Söhne.' },
+    { typ: 'luecke', s: 'Ich helfe den ___. (das Kind, Dativ Plural)', a: ['Kindern'], w: 'Kindern.' }
+  ]
+};

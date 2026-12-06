@@ -4,7 +4,7 @@
 window.GR_DATA = window.GR_DATA || {};
 window.GR_DATA['artikel-interrogativ'] = {
   id: 'artikel-interrogativ', titel: 'welcher, dieser & Co.', ar: 'أدوات الاستفهام والإشارة', niveau: 'A1–B1',
-  intro: 'بكلمة welcher نسأل عن شيء محدّد من مجموعة: أيّ قميص؟ وبكلمة dieser نشير إليه: هذا القميص. ونهايات هاتين الكلمتين مثل آخر حرف في الأداة der و die و das. وستتعلّم هنا أيضًا كلمات أخرى لها النهايات نفسها، مثل jeder و mancher و solcher، ثم was für ein و derselbe.',
+  intro: 'بكلمة welcher نسأل عن شيء محدّد من مجموعة: أيّ قميص؟ وبكلمة dieser نشير إليه: هذا القميص. ونهايات هاتين الكلمتين مثل آخر حرف في الأداة der، die، das. وستتعلّم هنا أيضًا كلمات أخرى لها النهايات نفسها، مثل jeder، mancher، solcher، ثم was für ein و derselbe.',
   verbenTitel: 'Verben zum Auswählen und Vergleichen',
   verbenAr: 'أفعال الاختيار والمقارنة',
   verbenText: 'كل فعل مع التصريف الثالث (Perfekt) ومثال فيه welch- أو dies-، ملوّنة حسب جنس الاسم.',
@@ -35,8 +35,8 @@ window.GR_DATA['artikel-interrogativ'] = {
       bsp: [['Was für [n:ein Auto] hast du? – Ein kleines Auto.', 'ما نوع سيارتك؟ – سيارة صغيرة.'],
             ['Was für [p:Bücher] liest du gern? – Krimis.', 'ما نوع الكتب التي تحبّ قراءتها؟ – روايات بوليسية.'],
             ['[n:Welches Auto] gehört dir? – Das rote da.', 'أيّ سيارة لك؟ – تلك الحمراء.']] },
-    { titel: 'der, die, das als Demonstrativ', ar: 'der و die و das بمعنى «هذا» (A2)', svg: '',
-      text: 'في الكلام اليومي نستخدم كثيرًا der و die و das بدلًا من dieser، ونضغط عليها في النطق. وتأتي غالبًا بدون اسم، وفي أول الجملة. انتبه: في الـ Dativ الجمع نقول denen.',
+    { titel: 'der, die, das als Demonstrativ', ar: 'der، die، das بمعنى «هذا» (A2)', svg: '',
+      text: 'في الكلام اليومي نستخدم كثيرًا der، die، das بدلًا من dieser، ونضغط عليها في النطق. وتأتي غالبًا بدون اسم، وفي أول الجملة. انتبه: في الـ Dativ الجمع نقول denen.',
       bsp: [['Wie findest du den Film? – [m:Den] finde ich langweilig.', 'ما رأيك في الفيلم؟ – أجده مملًّا.'],
             ['Kennst du Frau Lehmann? – Nein, [f:die] kenne ich nicht.', 'هل تعرف السيدة ليمان؟ – لا، لا أعرفها.'],
             ['Die Nachbarn? Mit [p:denen] spreche ich oft.', 'الجيران؟ أتحدّث معهم كثيرًا.']] },
@@ -67,7 +67,7 @@ window.GR_DATA['artikel-interrogativ'] = {
       zeilen: [['Nominativ', 'dies**er** Tisch', 'dies**e** Lampe', 'dies**es** Sofa', 'dies**e** Stühle'],
                ['Akkusativ', 'dies**en** Tisch', 'dies**e** Lampe', 'dies**es** Sofa', 'dies**e** Stühle'],
                ['Dativ', 'dies**em** Tisch', 'dies**er** Lampe', 'dies**em** Sofa', 'dies**en** Stühle**n**']],
-      hinweis: 'الكلمات welch- و jed- و all- و manch- و solch- و jen- لها النهايات نفسها.' },
+      hinweis: 'الكلمات welch-، jed-، all-، manch-، solch-، jen- لها النهايات نفسها.' },
     { titel: 'Artikel – dieser – welcher', ar: 'المقارنة مع الأداة',
       kopf: ['', 'maskulin', 'feminin', 'neutral', 'Plural'],
       zeilen: [['Nominativ', 'der · dies**er** · welch**er**', 'die · dies**e** · welch**e**', 'das · dies**es** · welch**es**', 'die · dies**e** · welch**e**'],
@@ -91,7 +91,7 @@ window.GR_DATA['artikel-interrogativ'] = {
       zeilen: [['Nominativ', 'derselbe · derjenige', 'dieselbe · diejenige', 'dasselbe · dasjenige', 'dieselben · diejenigen'],
                ['Akkusativ', 'denselben · denjenigen', 'dieselbe · diejenige', 'dasselbe · dasjenige', 'dieselben · diejenigen'],
                ['Dativ', 'demselben · demjenigen', 'derselben · derjenigen', 'demselben · demjenigen', 'denselben · denjenigen']],
-      hinweis: 'بعد in و zu و von و bei نختصر غالبًا: im selben Haus، zur selben Zeit، vom selben Lehrer.' }
+      hinweis: 'بعد in، zu، von، bei نختصر غالبًا: im selben Haus، zur selben Zeit، vom selben Lehrer.' }
   ],
 
   // [Infinitiv, Arabisch, Perfekt, Beispiel, Beispiel AR]
@@ -149,7 +149,7 @@ window.GR_DATA['artikel-interrogativ'] = {
     ['in (Wohin?)', 'إلى', 'In [n:welches Land] möchtest du reisen?', 'إلى أيّ بلد تودّ أن تسافر؟', '', 'السؤال Wohin? يعني Akkusativ.'],
     ['an', 'في (يوم)', 'An [m:welchem Tag] hast du Zeit?', 'في أيّ يوم عندك وقت؟', '', 'مع الأيام والتواريخ: an + Dativ.']
   ],
-  praepHinweis: 'نختار نهاية welch- و dies- حسب الحالة التي يحتاج إليها حرف الجر، تمامًا كما نختار بين der و den و dem.',
+  praepHinweis: 'نختار نهاية welch- و dies- حسب الحالة التي يحتاج إليها حرف الجر، تمامًا كما نختار بين der، den، dem.',
 
   uebungen: [
     { id: 'u1', typ: 'mc', titel: 'welcher, welche, welches?', ar: 'اختر كلمة الاستفهام الصحيحة', niveau: 'A1', items: [

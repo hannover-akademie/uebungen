@@ -24,12 +24,12 @@ window.GR_DATA.akkusativ = {
             ['Wir haben [n:kein Auto].', 'ليس لدينا سيارة.'],
             ['Hast du [m:deinen Schlüssel]?', 'هل معك مفتاحك؟']] },
     { titel: 'Personalpronomen: mich, dich, ihn …', ar: 'الضمائر الشخصية', svg: 'pronomen',
-      text: 'للضمائر الشخصية أيضًا صيغة Akkusativ: ich → mich، du → dich، er → ihn، wir → uns، ihr → euch. أما sie و es و Sie فلا تتغيّر. انتبه: الضمير يتبع جنس الاسم في الألمانية، لا في العربية: der Film → ihn، die Tasche → sie، das Buch → es.',
+      text: 'للضمائر الشخصية أيضًا صيغة Akkusativ: ich → mich، du → dich، er → ihn، wir → uns، ihr → euch. أما sie، es، Sie فلا تتغيّر. انتبه: الضمير يتبع جنس الاسم في الألمانية، لا في العربية: der Film → ihn، die Tasche → sie، das Buch → es.',
       bsp: [['Ich liebe **dich**.', 'أحبّك.'],
             ['[m:Der Film]? Ich finde **ihn** toll.', 'الفيلم؟ أجده رائعًا.'],
             ['[f:Die Tasche]? Ich nehme **sie**.', 'الحقيبة؟ سآخذها.']] },
     { titel: 'n-Deklination: den Kollegen', ar: 'أسماء مذكرة تأخذ ‎-(e)n', svg: '',
-      text: 'بعض الأسماء المذكرة تأخذ ‎-(e)n في كل الحالات ما عدا الـ Nominativ المفرد. أغلبها أسماء أشخاص أو حيوانات تنتهي بـ ‎-e (der Kollege, der Junge, der Kunde)، أو مهن مثل der Student و der Polizist، وكذلك der Herr و der Nachbar و der Mensch و der Name.',
+      text: 'بعض الأسماء المذكرة تأخذ ‎-(e)n في كل الحالات ما عدا الـ Nominativ المفرد. أغلبها أسماء أشخاص أو حيوانات تنتهي بـ ‎-e (der Kollege, der Junge, der Kunde)، أو مهن مثل der Student و der Polizist، وكذلك der Herr، der Nachbar، der Mensch، der Name.',
       bsp: [['Ich frage [m:den Kollegen].', 'أسأل الزميل.'],
             ['Kennst du [m:den Herrn] dort?', 'هل تعرف السيد الواقف هناك؟'],
             ['Wir besuchen [m:unseren Nachbarn].', 'نزور جارنا.']] },
@@ -38,7 +38,7 @@ window.GR_DATA.akkusativ = {
       bsp: [['In der Stadt gibt es [m:einen Park].', 'توجد في المدينة حديقة.'],
             ['Gibt es hier [m:keinen Supermarkt]?', 'ألا يوجد هنا سوبرماركت؟']] },
     { titel: 'Präpositionen mit Akkusativ', ar: 'حروف الجر مع Akkusativ', svg: 'praep',
-      text: 'بعد durch و für و gegen و ohne و um يأتي الاسم دائمًا في الـ Akkusativ. وللحفظ السهل: DOGFU = durch, ohne, gegen, für, um. وتأخذ الـ Akkusativ أيضًا: bis و entlang و pro و per و wider. القائمة كاملة في قسم «حروف الجر».',
+      text: 'بعد durch، für، gegen، ohne، um يأتي الاسم دائمًا في الـ Akkusativ. وللحفظ السهل: DOGFU = durch, ohne, gegen, für, um. وتأخذ الـ Akkusativ أيضًا: bis، entlang، pro، per، wider. القائمة كاملة في قسم «حروف الجر».',
       bsp: [['Das Geschenk ist für [m:meinen Vater].', 'الهدية لأبي.'],
             ['Wir gehen durch [m:den Park].', 'نمشي عبر الحديقة.']] },
     { titel: 'Zeitangaben im Akkusativ', ar: 'تعبيرات الزمن (B1)', svg: '',
@@ -184,7 +184,7 @@ window.GR_DATA.akkusativ = {
       { s: 'Gibt es hier *einen Bahnhof*?', a: 1, w: 'بعد es gibt يأتي دائمًا Akkusativ.' },
       { s: 'Morgen besucht *uns* meine Schwester.', a: 1, w: 'uns ضمير مفعول به؛ والفاعل هو meine Schwester.' },
       { s: '*Ihn* kenne ich nicht.', a: 1, w: 'ihn هي صيغة Akkusativ للضمير er.' },
-      { s: 'Mein Bruder wird *Lehrer*.', a: 0, w: 'بعد sein و werden و bleiben يأتي Nominativ.' }
+      { s: 'Mein Bruder wird *Lehrer*.', a: 0, w: 'بعد sein، werden، bleiben يأتي Nominativ.' }
     ] },
     { id: 'u4', typ: 'mc', titel: 'mich, dich, ihn …', ar: 'اختر الضمير الصحيح', niveau: 'A1–A2', items: [
       { s: 'Der Kuchen ist lecker. Ich esse ___ gern.', o: ['er', 'ihn', 'es'], a: 1, w: 'der Kuchen مذكر ← في الـ Akkusativ: ihn.' },

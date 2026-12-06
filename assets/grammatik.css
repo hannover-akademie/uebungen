@@ -6,7 +6,7 @@
 
 /* Genusfarben */
 .g-m { color: var(--m); font-weight: 800; } .g-f { color: var(--f); font-weight: 800; } .g-n { color: var(--n); font-weight: 800; } .g-p { color: var(--p); font-weight: 800; }
-.g-hl { background: #fff1d6; color: #9a5b00; border-radius: 5px; padding: 0 3px; }
+.g-hl { background: #fff1d6; color: #9a5b00; border-radius: 4px; padding: 0 1px; }
 .g-mark { background: #ffe27a; color: var(--text); border-radius: 4px; padding: 0 1px; font-weight: 800; }
 
 /* Kopf */

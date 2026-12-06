@@ -35,7 +35,7 @@ window.GR_DATA.possessivartikel = {
             ['Die Kinder spielen mit [m:ihrem Hund].', 'الأطفال يلعبون مع كلبهم.'],
             ['Mona telefoniert mit [f:ihrer Schwester].', 'منى تتحدّث في الهاتف مع أختها.']] },
     { titel: 'euer → eure', ar: 'حرف e يسقط', svg: '',
-      text: 'عندما تأخذ euer نهاية، يسقط حرف e الثاني منها، فنقول eure و euren و eurem. أما unser فلا يسقط منها شيء: unsere و unseren.',
+      text: 'عندما تأخذ euer نهاية، يسقط حرف e الثاني منها، فنقول eure، euren، eurem. أما unser فلا يسقط منها شيء: unsere و unseren.',
       bsp: [['Ist das [f:eure Wohnung]?', 'هل هذه شقتكم؟'],
             ['Wir besuchen [m:euren Opa].', 'نزور جدّكم.'],
             ['Ich kenne [p:unsere Nachbarn].', 'أعرف جيراننا.']] },
@@ -66,7 +66,7 @@ window.GR_DATA.possessivartikel = {
       zeilen: [['Nominativ', 'mein Vater', 'mein**e** Mutter', 'mein Kind', 'mein**e** Eltern'],
                ['Akkusativ', 'mein**en** Vater', 'mein**e** Mutter', 'mein Kind', 'mein**e** Eltern'],
                ['Dativ', 'mein**em** Vater', 'mein**er** Mutter', 'mein**em** Kind', 'mein**en** Eltern']],
-      hinweis: 'لأدوات الملكية dein و sein و ihr و unser و euer و Ihr النهايات نفسها.' },
+      hinweis: 'لأدوات الملكية dein، sein، ihr، unser، euer، Ihr النهايات نفسها.' },
     { titel: 'Endungen von euer', ar: 'نهايات euer',
       kopf: ['', 'maskulin', 'feminin', 'neutral', 'Plural'],
       zeilen: [['Nominativ', 'euer Vater', '**eure** Mutter', 'euer Kind', '**eure** Eltern'],
@@ -142,7 +142,7 @@ window.GR_DATA.possessivartikel = {
     ['ohne', 'بدون', 'Sie geht nie ohne [n:ihr Handy] aus dem Haus.', 'لا تخرج من البيت أبدًا بدون هاتفها.', 'ohne', ''],
     ['durch', 'عبر', 'Wir gehen durch [m:unseren Garten].', 'نمشي عبر حديقتنا.', 'durch', '']
   ],
-  praepHinweis: 'بعد حروف الجر نختار نهاية أداة الملكية حسب الحالة التي يحتاج إليها حرف الجر: مع mit و bei و zu و von و aus نستخدم الـ Dativ، ومع für و ohne و durch نستخدم الـ Akkusativ.',
+  praepHinweis: 'بعد حروف الجر نختار نهاية أداة الملكية حسب الحالة التي يحتاج إليها حرف الجر: مع mit، bei، zu، von، aus نستخدم الـ Dativ، ومع für، ohne، durch نستخدم الـ Akkusativ.',
 
   uebungen: [
     { id: 'u1', typ: 'mc', titel: 'mein, dein, sein …', ar: 'اختر أداة الملكية الصحيحة', niveau: 'A1', items: [

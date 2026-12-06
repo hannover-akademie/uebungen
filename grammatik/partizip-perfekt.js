@@ -1,0 +1,302 @@
+/* Grammatiktrainer – Modul Partizip Perfekt (A2, Einheit 26)
+   regelmäßig, unregelmäßig (Vokalgruppen), Mischverben, trennbar, untrennbar, -ieren, Partizip als Adjektiv */
+window.GR_DATA = window.GR_DATA || {};
+window.GR_DATA['partizip-perfekt'] = {
+  id: 'partizip-perfekt', titel: 'Partizip Perfekt', ar: 'التصريف الثالث (Partizip II)', niveau: 'A2–B1',
+  intro: 'التصريف الثالث (Partizip II) نحتاجه في Perfekt وفي المبني للمجهول، ويأتي في آخر الجملة. الأفعال المنتظمة تأخذ ge في البداية و t في الآخر، والأفعال غير المنتظمة تأخذ ge في البداية و en في الآخر، ويتغيّر فيها غالبًا حرف العلّة. وبعض الأفعال لا تأخذ ge أبدًا. ستتعلّم هنا كل القواعد مع قوائم كاملة.',
+  tabVerben: ['📚', 'الأفعال'],
+  tabPraep: ['🔤', 'مجموعات الحروف'],
+  verbenTitel: 'Unregelmäßige und wichtige Verben',
+  verbenAr: 'أهم الأفعال وتصريفها الثالث حسب المستوى',
+  verbenText: 'في العمود الثالث صيغة Perfekt مع الفعل المساعد.',
+  verbenSuche: 'Verb suchen … · ابحث عن فعل',
+  praepTitel: 'Vokalgruppen',
+  praepAr: 'مجموعات تغيّر حرف العلّة في الأفعال غير المنتظمة',
+  praepSvg: '',
+  hoerenInfo: 'استمع إلى النص، وتابع الجملة المقروءة وهي تُظلَّل. التصريف الثالث بخط عريض. ثم أجب عن الأسئلة. يمكنك إخفاء النص لتتدرّب على الفهم بالسمع فقط.',
+
+  erklaerung: [
+    { titel: 'So bildet man das Partizip II', ar: 'طريقة تكوين التصريف الثالث', svg: 'perf-partizip',
+      text: 'القاعدة الأساسية: ge + جذر الفعل + t (منتظم) أو ge + جذر الفعل + en (غير منتظم). الأفعال المنفصلة تضع ge بين السابقة والجذر. والأفعال التي تبدأ بـ be أو ver أو er، والأفعال التي تنتهي بـ ieren، لا تأخذ ge.',
+      bsp: [['machen → **ge**mach**t**', 'يعمل ← عمل'],
+            ['schreiben → **ge**schrieb**en**', 'يكتب ← كتب'],
+            ['einkaufen → ein**ge**kauf**t**', 'يتسوّق ← تسوّق']] },
+    { titel: 'Regelmäßige Verben', ar: 'الأفعال المنتظمة', svg: '',
+      text: 'نحذف en من المصدر، ونضيف ge في البداية و t في الآخر. إذا انتهى الجذر بـ t أو d أو بحرفين مثل chn و gn نضيف et بدلًا من t، حتى يسهل النطق.',
+      bsp: [['kaufen → **ge**kauf**t**, spielen → **ge**spiel**t**', 'يشتري ← اشترى، يلعب ← لعب'],
+            ['arbeiten → **ge**arbeit**et**, reden → **ge**red**et**', 'يعمل ← عمل، يتكلّم ← تكلّم'],
+            ['rechnen → **ge**rechn**et**, regnen → **ge**regn**et**', 'يحسب ← حسب، تمطر ← أمطرت']] },
+    { titel: 'Unregelmäßige Verben', ar: 'الأفعال غير المنتظمة', svg: 'ablaut',
+      text: 'تأخذ ge في البداية و en في الآخر، ويتغيّر حرف العلّة في كثير منها. هذه الأفعال يجب حفظها، لكنها تأتي في مجموعات كما في الرسم. والقائمة الكاملة في قسم «مجموعات الحروف».',
+      bsp: [['sehen → **ge**seh**en**, lesen → **ge**les**en**', 'يرى ← رأى، يقرأ ← قرأ'],
+            ['trinken → **ge**trunk**en**, finden → **ge**fund**en**', 'يشرب ← شرب، يجد ← وجد'],
+            ['nehmen → **ge**nomm**en**, gehen → **ge**gang**en**', 'يأخذ ← أخذ، يذهب ← ذهب']] },
+    { titel: 'Mischverben', ar: 'الأفعال المختلطة', svg: '',
+      text: 'بعض الأفعال تأخذ t في الآخر مثل المنتظمة، لكن يتغيّر فيها حرف العلّة مثل غير المنتظمة: bringen، denken، kennen، wissen، nennen، rennen، brennen. والأفعال الناقصة أيضًا: gekonnt، gemusst، gewollt.',
+      bsp: [['bringen → **gebracht**, denken → **gedacht**', 'يُحضر ← أحضر، يفكّر ← فكّر'],
+            ['kennen → **gekannt**, wissen → **gewusst**', 'يعرف (شخصًا) ← عرف، يعرف (معلومة) ← عرف'],
+            ['Das habe ich nicht **gewusst**.', 'لم أكن أعرف ذلك.']] },
+    { titel: 'Trennbare Verben', ar: 'الأفعال المنفصلة: ge في الوسط', svg: '',
+      text: 'في الأفعال المنفصلة تأتي ge بين السابقة والجذر، والسابقة تبقى ملتصقة بالتصريف الثالث. وهذا في المنتظمة وغير المنتظمة.',
+      bsp: [['aufräumen → auf**ge**räumt, einkaufen → ein**ge**kauft', 'يرتّب ← رتّب، يتسوّق ← تسوّق'],
+            ['anrufen → an**ge**rufen, mitkommen → mit**ge**kommen', 'يتصل ← اتصل، يأتي معه ← جاء معه'],
+            ['Ich habe dich gestern **angerufen**.', 'اتصلت بك أمس.']] },
+    { titel: 'Ohne ge: be-, ver-, er- …', ar: 'بدون ge: السوابق غير المنفصلة', svg: '',
+      text: 'الأفعال التي تبدأ بإحدى هذه السوابق لا تأخذ ge: be، emp، ent، er، ge، miss، ver، zer. والسابقة لا يُضغط عليها في النطق.',
+      bsp: [['besuchen → **besucht**, bezahlen → **bezahlt**', 'يزور ← زار، يدفع ← دفع'],
+            ['verstehen → **verstanden**, erklären → **erklärt**', 'يفهم ← فهم، يشرح ← شرح'],
+            ['gehören → **gehört**, empfehlen → **empfohlen**', 'يخصّ ← خصّ، ينصح ← نصح']] },
+    { titel: 'Ohne ge: -ieren', ar: 'بدون ge: الأفعال المنتهية بـ ieren', svg: '',
+      text: 'الأفعال التي تنتهي بـ ieren تكوّن التصريف الثالث بدون ge، وتنتهي بـ t. وكثير منها له كلمة مشابهة في الإنجليزية أو العربية.',
+      bsp: [['studieren → **studiert**, telefonieren → **telefoniert**', 'يدرس ← درس، يتّصل هاتفيًا ← اتّصل'],
+            ['reparieren → **repariert**, fotografieren → **fotografiert**', 'يصلح ← أصلح، يصوّر ← صوّر'],
+            ['Wer hat das Auto **repariert**?', 'من أصلح السيارة؟']] },
+    { titel: 'Partizip als Adjektiv (B1)', ar: 'التصريف الثالث كصفة', svg: '',
+      text: 'في B1 نستخدم التصريف الثالث أيضًا كصفة قبل الاسم، ويأخذ نهاية الصفة. وبعد sein يصف الحالة: Die Tür ist geschlossen.',
+      bsp: [['Ich esse gern **gekochte** Eier.', 'أحبّ أكل البيض المسلوق.'],
+            ['Die Tür ist **geschlossen**.', 'الباب مغلق.'],
+            ['Das ist ein **gebrauchtes** Auto.', 'هذه سيارة مستعملة.']] }
+  ],
+
+  tabellen: [
+    { titel: 'Fünf Typen', ar: 'خمسة أنواع',
+      kopf: ['Typ', 'Regel', 'Beispiele'],
+      zeilen: [['regelmäßig', 'ge + Stamm + (e)t', 'gemacht, gekauft, gearbeitet'], ['unregelmäßig', 'ge + Stamm + en', 'gesehen, geschrieben, getrunken'], ['Mischverb', 'ge + Stamm (neu) + t', 'gebracht, gedacht, gewusst'], ['trennbar', 'Präfix + ge + Stamm + t / en', 'aufgeräumt, angerufen'], ['untrennbar', 'ohne ge', 'besucht, verstanden, erklärt'], ['-ieren', 'ohne ge + t', 'studiert, repariert']] },
+    { titel: 'Trennbar oder untrennbar?', ar: 'منفصل أم غير منفصل؟',
+      kopf: ['Präfix', 'Partizip II', 'Beispiel'],
+      zeilen: [['ab-, an-, auf-, aus-, ein-, mit-, vor-, weg-, zu-, zurück-', 'mit ge in der Mitte', 'abgeholt, angekommen, ausgestiegen'], ['be-, emp-, ent-, er-, ge-, miss-, ver-, zer-', 'ohne ge', 'bekommen, empfohlen, entschieden, erzählt'], ['trennbar + -ieren', 'ohne ge', 'ausprobiert'], ['trennbar + untrennbar', 'ohne ge', 'vorbereitet, anerkannt']] },
+    { titel: 'Häufige Fehler', ar: 'أخطاء شائعة',
+      kopf: ['falsch', 'richtig'],
+      zeilen: [['gestudiert', 'studiert'], ['geverstanden', 'verstanden'], ['geanruft', 'angerufen'], ['gebringt', 'gebracht'], ['gegeht', 'gegangen'], ['geesst', 'gegessen'], ['gearbeitt', 'gearbeitet'], ['gewisst', 'gewusst']] }
+  ],
+
+  // [Verb, Arabisch, Perfekt, Beispiel, Beispiel AR]
+  verben: {
+    a1: [
+      ['machen', 'يعمل', 'hat gemacht', 'Ich **habe** Hausaufgaben **gemacht**.', 'عملت الواجب.'],
+      ['essen', 'يأكل', 'hat gegessen', 'Wir **haben** Fisch **gegessen**.', 'أكلنا سمكًا.'],
+      ['trinken', 'يشرب', 'hat getrunken', 'Er **hat** Tee **getrunken**.', 'شرب شايًا.'],
+      ['sehen', 'يرى', 'hat gesehen', '**Hast** du den Film **gesehen**?', 'هل رأيت الفيلم؟'],
+      ['lesen', 'يقرأ', 'hat gelesen', 'Ich **habe** das Buch **gelesen**.', 'قرأت الكتاب.'],
+      ['schreiben', 'يكتب', 'hat geschrieben', 'Sie **hat** eine E-Mail **geschrieben**.', 'كتبت رسالة إلكترونية.'],
+      ['sprechen', 'يتكلّم', 'hat gesprochen', 'Wir **haben** Deutsch **gesprochen**.', 'تكلّمنا الألمانية.'],
+      ['schlafen', 'ينام', 'hat geschlafen', 'Ich **habe** gut **geschlafen**.', 'نمت جيدًا.'],
+      ['nehmen', 'يأخذ', 'hat genommen', 'Ich **habe** den Bus **genommen**.', 'أخذت الباص.'],
+      ['finden', 'يجد', 'hat gefunden', 'Er **hat** eine Wohnung **gefunden**.', 'وجد شقة.'],
+      ['geben', 'يعطي', 'hat gegeben', 'Sie **hat** mir das Geld **gegeben**.', 'أعطتني المال.'],
+      ['gehen', 'يذهب', 'ist gegangen', 'Wir **sind** nach Hause **gegangen**.', 'ذهبنا إلى البيت.'],
+      ['kommen', 'يأتي', 'ist gekommen', 'Er **ist** spät **gekommen**.', 'جاء متأخّرًا.'],
+      ['fahren', 'يسافر / يركب', 'ist gefahren', 'Ich **bin** nach Berlin **gefahren**.', 'سافرت إلى برلين.'],
+      ['arbeiten', 'يعمل', 'hat gearbeitet', 'Ich **habe** bis 17 Uhr **gearbeitet**.', 'عملت حتى الساعة الخامسة.'],
+      ['kaufen', 'يشتري', 'hat gekauft', 'Wir **haben** Brot **gekauft**.', 'اشترينا خبزًا.']
+    ],
+    a2: [
+      ['bringen', 'يُحضر', 'hat gebracht', 'Er **hat** Blumen **gebracht**.', 'أحضر ورودًا.'],
+      ['denken', 'يفكّر', 'hat gedacht', 'Ich **habe** an dich **gedacht**.', 'فكّرت فيك.'],
+      ['kennen', 'يعرف', 'hat gekannt', 'Ich **habe** ihn nicht **gekannt**.', 'لم أكن أعرفه.'],
+      ['wissen', 'يعرف (معلومة)', 'hat gewusst', 'Das **habe** ich nicht **gewusst**.', 'لم أكن أعرف ذلك.'],
+      ['helfen', 'يساعد', 'hat geholfen', 'Sie **hat** mir **geholfen**.', 'ساعدتني.'],
+      ['treffen', 'يقابل', 'hat getroffen', 'Ich **habe** Ali **getroffen**.', 'قابلت علي.'],
+      ['vergessen', 'ينسى', 'hat vergessen', 'Ich **habe** den Schlüssel **vergessen**.', 'نسيت المفتاح.'],
+      ['verstehen', 'يفهم', 'hat verstanden', '**Hast** du das **verstanden**?', 'هل فهمت ذلك؟'],
+      ['bekommen', 'يحصل على', 'hat bekommen', 'Ich **habe** einen Brief **bekommen**.', 'وصلتني رسالة.'],
+      ['anrufen', 'يتصل', 'hat angerufen', 'Wer **hat** **angerufen**?', 'من اتصل؟'],
+      ['einladen', 'يدعو', 'hat eingeladen', 'Sie **hat** uns **eingeladen**.', 'دعتنا.'],
+      ['anfangen', 'يبدأ', 'hat angefangen', 'Der Film **hat** schon **angefangen**.', 'بدأ الفيلم بالفعل.'],
+      ['beginnen', 'يبدأ', 'hat begonnen', 'Der Kurs **hat** im Mai **begonnen**.', 'بدأ الكورس في مايو.'],
+      ['sitzen', 'يجلس', 'hat gesessen', 'Wir **haben** im Garten **gesessen**.', 'جلسنا في الحديقة.'],
+      ['stehen', 'يقف', 'hat gestanden', 'Ich **habe** an der Kasse **gestanden**.', 'وقفت عند الصندوق.'],
+      ['liegen', 'يرقد', 'hat gelegen', 'Er **hat** im Bett **gelegen**.', 'رقد في السرير.'],
+      ['tragen', 'يرتدي / يحمل', 'hat getragen', 'Sie **hat** ein Kopftuch **getragen**.', 'ارتدت حجابًا.'],
+      ['waschen', 'يغسل', 'hat gewaschen', 'Ich **habe** die Wäsche **gewaschen**.', 'غسلت الغسيل.'],
+      ['studieren', 'يدرس', 'hat studiert', 'Sie **hat** Medizin **studiert**.', 'درست الطب.'],
+      ['erzählen', 'يحكي', 'hat erzählt', 'Er **hat** viel **erzählt**.', 'حكى كثيرًا.']
+    ],
+    b1: [
+      ['empfehlen', 'ينصح', 'hat empfohlen', 'Der Arzt **hat** Ruhe **empfohlen**.', 'نصح الطبيب بالراحة.'],
+      ['entscheiden', 'يقرّر', 'hat entschieden', 'Wir **haben** uns **entschieden**.', 'قرّرنا.'],
+      ['verlieren', 'يفقد', 'hat verloren', 'Ich **habe** meine Tasche **verloren**.', 'فقدت حقيبتي.'],
+      ['gewinnen', 'يفوز', 'hat gewonnen', 'Ägypten **hat** das Spiel **gewonnen**.', 'فازت مصر بالمباراة.'],
+      ['schließen', 'يغلق', 'hat geschlossen', 'Wer **hat** das Fenster **geschlossen**?', 'من أغلق النافذة؟'],
+      ['ziehen', 'يسحب / ينتقل', 'hat / ist gezogen', 'Wir **sind** nach Köln **gezogen**.', 'انتقلنا إلى كولونيا.'],
+      ['bieten', 'يقدّم', 'hat geboten', 'Die Firma **hat** mir ein gutes Gehalt **geboten**.', 'عرضت عليّ الشركة راتبًا جيدًا.'],
+      ['leihen', 'يُعير', 'hat geliehen', 'Er **hat** mir sein Auto **geliehen**.', 'أعارني سيارته.'],
+      ['streiten', 'يتشاجر', 'hat gestritten', 'Die Kinder **haben** **gestritten**.', 'تشاجر الأطفال.'],
+      ['schneiden', 'يقطع', 'hat geschnitten', 'Ich **habe** das Brot **geschnitten**.', 'قطعت الخبز.'],
+      ['wiegen', 'يزن', 'hat gewogen', 'Die Verkäuferin **hat** das Obst **gewogen**.', 'وزنت البائعة الفاكهة.'],
+      ['messen', 'يقيس', 'hat gemessen', 'Die Ärztin **hat** Fieber **gemessen**.', 'قاست الطبيبة الحرارة.'],
+      ['nennen', 'يسمّي', 'hat genannt', 'Sie **haben** ihn Omar **genannt**.', 'سمّوه عمر.'],
+      ['rennen', 'يجري', 'ist gerannt', 'Ich **bin** zum Zug **gerannt**.', 'جريت إلى القطار.'],
+      ['vorbereiten', 'يحضّر', 'hat vorbereitet', 'Ich **habe** alles **vorbereitet**.', 'حضّرت كل شيء.'],
+      ['anerkennen', 'يعترف بـ / يعادل', 'hat anerkannt', 'Die Behörde **hat** mein Diplom **anerkannt**.', 'اعترفت الجهة الرسمية بشهادتي.'],
+      ['ausprobieren', 'يجرّب', 'hat ausprobiert', 'Ich **habe** das Rezept **ausprobiert**.', 'جرّبت الوصفة.'],
+      ['missverstehen', 'يسيء الفهم', 'hat missverstanden', 'Du **hast** mich **missverstanden**.', 'أسأت فهمي.']
+    ]
+  },
+
+  // [Gruppe, Arabisch, Beispiel, Beispiel AR, Symbol, Hinweis]
+  praep: [
+    ['ei → ie', 'ei تصبح ie', 'schreiben – **geschrieben**, bleiben – **geblieben**, leihen – **geliehen**, scheinen – **geschienen**', 'يكتب، يبقى، يُعير، يبدو / تشرق', '', ''],
+    ['ei → i', 'ei تصبح i', 'reiten – **geritten**, schneiden – **geschnitten**, streiten – **gestritten**', 'يركب الخيل، يقطع، يتشاجر', '', 'مع حرف ساكن مضاعف.'],
+    ['ie → o', 'ie تصبح o', 'fliegen – **geflogen**, schließen – **geschlossen**, verlieren – **verloren**, ziehen – **gezogen**, bieten – **geboten**', 'يطير، يغلق، يفقد، يسحب، يقدّم', '', ''],
+    ['i → u', 'i تصبح u', 'trinken – **getrunken**, finden – **gefunden**, singen – **gesungen**', 'يشرب، يجد، يغنّي', '', ''],
+    ['i → o', 'i تصبح o', 'beginnen – **begonnen**, schwimmen – **geschwommen**, gewinnen – **gewonnen**', 'يبدأ، يسبح، يفوز', '', ''],
+    ['e → o', 'e تصبح o', 'sprechen – **gesprochen**, helfen – **geholfen**, nehmen – **genommen**, treffen – **getroffen**', 'يتكلّم، يساعد، يأخذ، يقابل', '', ''],
+    ['e → e', 'لا يتغيّر', 'lesen – **gelesen**, sehen – **gesehen**, geben – **gegeben**, essen – **gegessen**', 'يقرأ، يرى، يعطي، يأكل', '', 'essen ← gegessen (gg).'],
+    ['a → a', 'لا يتغيّر', 'fahren – **gefahren**, schlafen – **geschlafen**, tragen – **getragen**, waschen – **gewaschen**', 'يسافر، ينام، يحمل، يغسل', '', ''],
+    ['besondere Formen', 'صيغ خاصة', 'gehen – **gegangen**, stehen – **gestanden**, sitzen – **gesessen**, liegen – **gelegen**, tun – **getan**', 'يذهب، يقف، يجلس، يرقد، يفعل', '', 'يجب حفظها.'],
+    ['sein, haben, werden', 'الأفعال المساعدة', 'sein – **gewesen**, haben – **gehabt**, werden – **geworden**', 'يكون، يملك، يصبح', '', ''],
+    ['Mischverben', 'الأفعال المختلطة', 'bringen – **gebracht**, denken – **gedacht**, kennen – **gekannt**, wissen – **gewusst**, nennen – **genannt**, rennen – **gerannt**', 'يُحضر، يفكّر، يعرف، يعرف، يسمّي، يجري', '', 't في الآخر مع تغيّر حرف العلّة.'],
+    ['Modalverben', 'الأفعال الناقصة', 'können – **gekonnt**, müssen – **gemusst**, dürfen – **gedurft**, wollen – **gewollt**, sollen – **gesollt**, mögen – **gemocht**', 'يستطيع، يجب، يُسمح، يريد، ينبغي، يحب', '', 'غالبًا نستخدم Präteritum: konnte، musste.']
+  ],
+  praepHinweis: 'تعلّم الأفعال غير المنتظمة في مجموعات: اقرأ كل مجموعة بصوت عالٍ، ثم اكتب جملة لكل فعل.',
+
+  uebungen: [
+    { id: 'u1', typ: 'luecke', titel: 'Regelmäßige Verben', ar: 'اكتب التصريف الثالث (منتظم)', niveau: 'A2', items: [
+      { s: 'Ich habe gestern Fußball ___. (spielen)', a: ['gespielt'], w: 'ge + spiel + t.' },
+      { s: 'Wir haben ein Auto ___. (kaufen)', a: ['gekauft'], w: 'ge + kauf + t.' },
+      { s: 'Sie hat acht Stunden ___. (arbeiten)', a: ['gearbeitet'], w: 'الجذر ينتهي بـ t ← et.' },
+      { s: 'Hast du schon ___? (kochen)', a: ['gekocht'], w: 'ge + koch + t.' },
+      { s: 'Es hat den ganzen Tag ___. (regnen)', a: ['geregnet'], w: 'gn ← et.' },
+      { s: 'Wir haben lange ___. (warten)', a: ['gewartet'], w: 'الجذر ينتهي بـ t ← et.' },
+      { s: 'Ich habe Musik ___. (hören)', a: ['gehört'], w: 'ge + hör + t.' },
+      { s: 'Er hat mit dem Chef ___. (reden)', a: ['geredet'], w: 'الجذر ينتهي بـ d ← et.' }
+    ] },
+    { id: 'u2', typ: 'luecke', titel: 'Unregelmäßige Verben', ar: 'اكتب التصريف الثالث (غير منتظم)', niveau: 'A2', items: [
+      { s: 'Ich habe einen Brief ___. (schreiben)', a: ['geschrieben'], w: 'ei → ie.' },
+      { s: 'Er hat zwei Gläser Wasser ___. (trinken)', a: ['getrunken'], w: 'i → u.' },
+      { s: 'Wir haben mit der Lehrerin ___. (sprechen)', a: ['gesprochen'], w: 'e → o.' },
+      { s: 'Hast du meine Brille ___? (sehen)', a: ['gesehen'], w: 'e → e.' },
+      { s: 'Sie haben Koschari ___. (essen)', a: ['gegessen'], w: 'essen ← gegessen.' },
+      { s: 'Ich habe den Schlüssel ___. (finden)', a: ['gefunden'], w: 'i → u.' },
+      { s: 'Er ist nach Dubai ___. (fliegen)', a: ['geflogen'], w: 'ie → o.' },
+      { s: 'Der Kurs hat schon ___. (beginnen)', a: ['begonnen'], w: 'i → o، وبدون ge.' }
+    ] },
+    { id: 'u3', typ: 'mc', titel: 'Trennbar, untrennbar, -ieren', ar: 'اختر الصيغة الصحيحة', niveau: 'A2', items: [
+      { s: 'anrufen →', o: ['angerufen', 'geanrufen', 'angeruft'], a: 0, w: 'an + ge + rufen.' },
+      { s: 'besuchen →', o: ['besucht', 'gebesucht', 'begesucht'], a: 0, w: 'be ← بدون ge.' },
+      { s: 'studieren →', o: ['studiert', 'gestudiert', 'studieren'], a: 0, w: 'ieren ← بدون ge.' },
+      { s: 'einkaufen →', o: ['eingekauft', 'geeinkauft', 'einkauft'], a: 0, w: 'ein + ge + kauft.' },
+      { s: 'verstehen →', o: ['verstanden', 'geverstanden', 'verstehen'], a: 0, w: 'ver ← بدون ge.' },
+      { s: 'aufstehen →', o: ['aufgestanden', 'geaufstanden', 'aufgesteht'], a: 0, w: 'auf + ge + standen.' },
+      { s: 'erklären →', o: ['erklärt', 'geerklärt', 'ergeklärt'], a: 0, w: 'er ← بدون ge.' },
+      { s: 'reparieren →', o: ['repariert', 'gerepariert', 'reparierte'], a: 0, w: 'ieren ← بدون ge.' }
+    ] },
+    { id: 'u4', typ: 'sortieren', titel: 'Mit ge oder ohne ge?', ar: 'صنّف: هل يأخذ التصريف الثالث ge؟', niveau: 'A2',
+      gruppen: ['mit ge', 'ohne ge'], items: [
+      { s: '*kaufen*', a: 0, w: 'gekauft.' },
+      { s: '*bezahlen*', a: 1, w: 'bezahlt.' },
+      { s: '*abholen*', a: 0, w: 'abgeholt.' },
+      { s: '*vergessen*', a: 1, w: 'vergessen.' },
+      { s: '*telefonieren*', a: 1, w: 'telefoniert.' },
+      { s: '*schlafen*', a: 0, w: 'geschlafen.' },
+      { s: '*erzählen*', a: 1, w: 'erzählt.' },
+      { s: '*mitbringen*', a: 0, w: 'mitgebracht.' },
+      { s: '*bekommen*', a: 1, w: 'bekommen.' },
+      { s: '*fernsehen*', a: 0, w: 'ferngesehen.' }
+    ] },
+    { id: 'u5', typ: 'mc', titel: 'Mischverben und Modalverben', ar: 'اختر الصيغة الصحيحة', niveau: 'A2', items: [
+      { s: 'Er hat mir Blumen ___.', o: ['gebracht', 'gebringt', 'gebrungen'], a: 0, w: 'bringen ← gebracht.' },
+      { s: 'Ich habe oft an dich ___.', o: ['gedacht', 'gedenkt', 'gedunken'], a: 0, w: 'denken ← gedacht.' },
+      { s: 'Das habe ich nicht ___.', o: ['gewusst', 'gewisst', 'gewissen'], a: 0, w: 'wissen ← gewusst.' },
+      { s: 'Wir haben uns schon lange ___.', o: ['gekannt', 'gekennt', 'gekonnen'], a: 0, w: 'kennen ← gekannt.' },
+      { s: 'Sie haben das Baby Lina ___.', o: ['genannt', 'genennt', 'genommen'], a: 0, w: 'nennen ← genannt.' },
+      { s: 'Ich bin zum Bus ___.', o: ['gerannt', 'gerennt', 'gerunnen'], a: 0, w: 'rennen ← gerannt.' },
+      { s: 'Das habe ich nicht ___. (Ich konnte es nicht.)', o: ['gekonnt', 'gekönnt', 'gekannt'], a: 0, w: 'können ← gekonnt.' },
+      { s: 'Ich habe ihn nie ___. (mögen)', o: ['gemocht', 'gemögt', 'gemagt'], a: 0, w: 'mögen ← gemocht.' }
+    ] },
+    { id: 'u6', typ: 'fehler', titel: 'Finde den Fehler', ar: 'اضغط على الكلمة الخطأ', niveau: 'A2', items: [
+      { s: 'Ich habe gestern meine Oma geanruft und mit ihr gesprochen.', f: 5, k: 'angerufen', w: 'anrufen ← angerufen.' },
+      { s: 'Hast du den Film geseht oder nicht?', f: 3, k: 'gesehen', w: 'sehen ← gesehen.' },
+      { s: 'Sie hat in Kairo Medizin gestudiert und arbeitet jetzt hier.', f: 5, k: 'studiert', w: 'ieren ← بدون ge.' },
+      { s: 'Ich habe die Aufgabe nicht geverstanden und frage den Lehrer.', f: 5, k: 'verstanden', w: 'ver ← بدون ge.' },
+      { s: 'Wir haben im Restaurant Fisch geesst und Tee getrunken.', f: 5, k: 'gegessen', w: 'essen ← gegessen.' },
+      { s: 'Er hat mir das Buch gebringt und ist dann gegangen.', f: 5, k: 'gebracht', w: 'bringen ← gebracht.' },
+      { s: 'Der Kellner hat uns den Fisch geempfohlen und er war lecker.', f: 6, k: 'empfohlen', w: 'emp ← بدون ge.' },
+      { s: 'Ich habe den ganzen Tag gearbeitt und bin sehr müde.', f: 5, k: 'gearbeitet', w: 'arbeiten ← gearbeitet.' }
+    ] },
+    { id: 'u7', typ: 'sortieren', titel: '-t oder -en?', ar: 'صنّف: هل ينتهي التصريف الثالث بـ t أم en؟', niveau: 'A2',
+      gruppen: ['… t', '… en'], items: [
+      { s: '*lernen*', a: 0, w: 'gelernt.' },
+      { s: '*lesen*', a: 1, w: 'gelesen.' },
+      { s: '*bringen*', a: 0, w: 'gebracht.' },
+      { s: '*nehmen*', a: 1, w: 'genommen.' },
+      { s: '*wohnen*', a: 0, w: 'gewohnt.' },
+      { s: '*helfen*', a: 1, w: 'geholfen.' },
+      { s: '*wissen*', a: 0, w: 'gewusst.' },
+      { s: '*schlafen*', a: 1, w: 'geschlafen.' },
+      { s: '*fotografieren*', a: 0, w: 'fotografiert.' },
+      { s: '*anfangen*', a: 1, w: 'angefangen.' }
+    ] },
+    { id: 'u8', typ: 'mc', titel: 'Partizip als Adjektiv (B1)', ar: 'التصريف الثالث كصفة', niveau: 'B1', items: [
+      { s: 'Ich kaufe nur ___ Autos.', o: ['gebrauchte', 'gebraucht', 'gebrauchten'], a: 0, w: 'جمع بدون أداة ← gebrauchte.' },
+      { s: 'Das Geschäft ist heute ___.', o: ['geschlossen', 'geschlossene', 'geschließt'], a: 0, w: 'بعد sein ← بدون نهاية.' },
+      { s: 'Die ___ Heizung funktioniert wieder.', o: ['reparierte', 'reparierten', 'gerepariert'], a: 0, w: 'die … ← reparierte.' },
+      { s: 'Wo ist mein ___ Handy?', o: ['verlorenes', 'verloren', 'geverlorenes'], a: 0, w: 'mein … (neutral) ← verlorenes.' },
+      { s: 'Er isst ein ___ Ei.', o: ['gekochtes', 'gekocht', 'gekochte'], a: 0, w: 'ein … (neutral) ← gekochtes.' },
+      { s: 'Der Brief ist schon ___.', o: ['geschrieben', 'geschriebene', 'geschreibt'], a: 0, w: 'بعد sein ← بدون نهاية.' },
+      { s: 'Wir suchen eine ___ Wohnung.', o: ['möblierte', 'möbliert', 'gemöblierte'], a: 0, w: 'eine … ← möblierte.' },
+      { s: 'Mein Abschluss ist in Deutschland ___.', o: ['anerkannt', 'angeerkannt', 'geanerkannt'], a: 0, w: 'anerkennen ← anerkannt.' }
+    ] }
+  ],
+
+  hoeren: [
+    { id: 'h1', titel: 'Mein Wochenende', ar: 'عطلة نهاية الأسبوع', niveau: 'A2', stimme: 'w',
+      saetze: [
+        'Am Samstag habe ich lange **geschlafen** und dann mit meiner Familie **gefrühstückt**.',
+        'Danach habe ich die Wohnung **aufgeräumt** und die Wäsche **gewaschen**.',
+        'Mittags hat mein Mann Linsensuppe **gekocht**, das hat sehr gut **geschmeckt**.',
+        'Am Nachmittag haben wir Freunde **besucht** und viel **erzählt**.',
+        'Am Sonntag hat meine Schwester aus Kairo **angerufen**.',
+        'Wir haben eine Stunde **telefoniert**, weil sie viele Neuigkeiten hatte.',
+        'Sie hat eine neue Stelle **bekommen** und ist sehr glücklich.',
+        'Am Abend habe ich noch ein Buch **gelesen** und bin früh ins Bett **gegangen**.'
+      ],
+      fragen: [
+        { s: 'Was hat der Mann am Samstag gekocht?', o: ['Linsensuppe', 'Koschari', 'Fisch'], a: 0, w: 'hat mein Mann Linsensuppe gekocht.' },
+        { s: 'Wen hat die Familie am Nachmittag besucht?', o: ['Freunde', 'die Eltern', 'die Schwester'], a: 0, w: 'haben wir Freunde besucht.' },
+        { s: 'Wie lange hat die Frau mit ihrer Schwester telefoniert?', o: ['eine Stunde', 'zehn Minuten', 'den ganzen Tag'], a: 0, w: 'Wir haben eine Stunde telefoniert.' },
+        { s: 'Was hat die Schwester bekommen?', o: ['eine neue Stelle', 'ein Baby', 'eine Wohnung'], a: 0, w: 'Sie hat eine neue Stelle bekommen.' }
+      ] },
+    { id: 'h2', titel: 'Der Umzug', ar: 'الانتقال إلى سكن جديد', niveau: 'A2–B1', stimme: 'm',
+      saetze: [
+        'Letzten Monat sind wir in eine größere Wohnung **gezogen**.',
+        'Vorher haben wir alles in Kartons **gepackt** und viele alte Sachen **verkauft**.',
+        'Meine Freunde haben mir beim Umzug **geholfen** und schwere Möbel **getragen**.',
+        'Leider ist dabei ein Spiegel **zerbrochen**.',
+        'Ich habe auch einen Karton **verloren**, aber später habe ich ihn im Keller **gefunden**.',
+        'Am Abend haben wir Pizza **bestellt** und zusammen **gegessen**.',
+        'Ich habe allen **gedankt** und sie zu einer Einweihungsparty **eingeladen**.',
+        'Das habe ich wirklich nicht **gewusst**: Umziehen ist anstrengender als Arbeiten!'
+      ],
+      fragen: [
+        { s: 'Was haben die Freunde gemacht?', o: ['Sie haben Möbel getragen.', 'Sie haben gekocht.', 'Sie haben den Karton verloren.'], a: 0, w: 'beim Umzug geholfen und schwere Möbel getragen.' },
+        { s: 'Was ist kaputtgegangen?', o: ['ein Spiegel', 'ein Tisch', 'ein Fenster'], a: 0, w: 'ein Spiegel ist zerbrochen.' },
+        { s: 'Wo war der Karton?', o: ['im Keller', 'im Auto', 'in der alten Wohnung'], a: 0, w: 'habe ich ihn im Keller gefunden.' },
+        { s: 'Was haben sie am Abend gegessen?', o: ['Pizza', 'Koschari', 'Döner'], a: 0, w: 'haben wir Pizza bestellt und zusammen gegessen.' }
+      ] }
+  ],
+
+  test: [
+    { typ: 'mc', s: 'spielen →', o: ['gespielt', 'gespielen', 'spielt'], a: 0, w: 'منتظم.' },
+    { typ: 'mc', s: 'schreiben →', o: ['geschrieben', 'geschreibt', 'geschriebt'], a: 0, w: 'ei → ie.' },
+    { typ: 'mc', s: 'arbeiten →', o: ['gearbeitet', 'gearbeitt', 'arbeitet'], a: 0, w: 'et.' },
+    { typ: 'mc', s: 'trinken →', o: ['getrunken', 'getrinkt', 'getranken'], a: 0, w: 'i → u.' },
+    { typ: 'mc', s: 'einkaufen →', o: ['eingekauft', 'geeinkauft', 'eingekaufen'], a: 0, w: 'trennbar.' },
+    { typ: 'mc', s: 'bezahlen →', o: ['bezahlt', 'gebezahlt', 'bezahlen'], a: 0, w: 'be ← بدون ge.' },
+    { typ: 'mc', s: 'telefonieren →', o: ['telefoniert', 'getelefoniert', 'telefonieren'], a: 0, w: 'ieren ← بدون ge.' },
+    { typ: 'mc', s: 'bringen →', o: ['gebracht', 'gebringt', 'gebrungen'], a: 0, w: 'Mischverb.' },
+    { typ: 'mc', s: 'gehen →', o: ['gegangen', 'gegeht', 'gegehen'], a: 0, w: 'صيغة خاصة.' },
+    { typ: 'mc', s: 'vergessen →', o: ['vergessen', 'vergesst', 'gevergessen'], a: 0, w: 'ver ← بدون ge.' },
+    { typ: 'mc', s: 'nehmen →', o: ['genommen', 'genehmt', 'genommt'], a: 0, w: 'e → o.' },
+    { typ: 'mc', s: 'aufstehen →', o: ['aufgestanden', 'aufgesteht', 'geaufstanden'], a: 0, w: 'trennbar + صيغة خاصة.' },
+    { typ: 'luecke', s: 'Ich habe Deutsch ___. (lernen)', a: ['gelernt'], w: 'منتظم.' },
+    { typ: 'luecke', s: 'Er hat einen Kaffee ___. (trinken)', a: ['getrunken'], w: 'i → u.' },
+    { typ: 'luecke', s: 'Wir haben die Oma ___. (besuchen)', a: ['besucht'], w: 'بدون ge.' },
+    { typ: 'luecke', s: 'Sie hat mich ___. (anrufen)', a: ['angerufen'], w: 'trennbar.' },
+    { typ: 'luecke', s: 'Ich habe den Text nicht ___. (verstehen)', a: ['verstanden'], w: 'بدون ge.' },
+    { typ: 'luecke', s: 'Er hat in Berlin ___. (studieren)', a: ['studiert'], w: 'ieren.' },
+    { typ: 'luecke', s: 'Hast du an meinen Geburtstag ___? (denken)', a: ['gedacht'], w: 'Mischverb.' },
+    { typ: 'luecke', s: 'Wir haben im Park ___. (sitzen)', a: ['gesessen'], w: 'صيغة خاصة.' }
+  ]
+};

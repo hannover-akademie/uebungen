@@ -1,0 +1,301 @@
+/* Grammatiktrainer – Modul Komparativ und Vergleichssätze (A2, Einheit 38)
+   -er, Umlaut, unregelmäßig, als / so … wie, Komparativ + Adjektivendung, immer/viel/doppelt so/je … desto (B1) */
+window.GR_DATA = window.GR_DATA || {};
+window.GR_DATA['komparativ'] = {
+  id: 'komparativ', titel: 'Komparativ und Vergleichssätze', ar: 'اسم التفضيل وجمل المقارنة', niveau: 'A2–B1',
+  intro: 'للمقارنة بين شيئين نضيف er إلى الصفة، فتصبح schnell مثلًا schneller. وبعد صيغة المقارنة نستخدم als، مثل: Ein Auto ist schneller als ein Fahrrad. وإذا كان الشيئان متساويين نستخدم so مع wie، مثل: Ich bin so groß wie mein Bruder. ستتعلّم هنا الصيغ المنتظمة وغير المنتظمة، والصفات مع Umlaut، والمقارنة قبل الاسم.',
+  tabVerben: ['📏', 'الصفات'],
+  tabPraep: ['⚖️', 'كلمات المقارنة'],
+  verbenTitel: 'Adjektive mit Komparativ',
+  verbenAr: 'صفات مهمة وصيغة المقارنة منها',
+  verbenText: 'في العمود الثالث صيغة Komparativ.',
+  verbenSuche: 'Adjektiv suchen … · ابحث عن صفة',
+  praepTitel: 'Wörter für Vergleiche',
+  praepAr: 'كلمات وتراكيب المقارنة',
+  praepSvg: '',
+  hoerenInfo: 'استمع إلى النص، وتابع الجملة المقروءة وهي تُظلَّل. صيغ المقارنة بخط عريض. ثم أجب عن الأسئلة.',
+
+  erklaerung: [
+    { titel: 'Drei Stufen', ar: 'ثلاث درجات للصفة', svg: 'komparativ',
+      text: 'الصفة لها ثلاث درجات: Positiv (groß)، ثم Komparativ للمقارنة بين شيئين (größer)، ثم Superlativ للأعلى (am größten). في هذا الدرس نتعلّم Komparativ، وستتعلّم Superlativ بالتفصيل في درس B1.',
+      bsp: [['Die Mykerinos-Pyramide ist **groß**.', 'هرم منكاورع كبير.'],
+            ['Die Chephren-Pyramide ist **größer**.', 'هرم خفرع أكبر.'],
+            ['Die Cheops-Pyramide ist **am größten**.', 'هرم خوفو هو الأكبر.']] },
+    { titel: 'Komparativ: Adjektiv + -er', ar: 'نضيف er إلى الصفة', svg: '',
+      text: 'أغلب الصفات تأخذ er فقط: schnell ← schneller، billig ← billiger، schön ← schöner. وإذا انتهت الصفة بـ e نضيف r فقط: leise ← leiser. لا نقول أبدًا mehr schnell.',
+      bsp: [['Ein Auto ist **schneller** als ein Fahrrad.', 'السيارة أسرع من الدراجة.'],
+            ['Das Obst auf dem Markt ist **billiger**.', 'الفاكهة في السوق أرخص.'],
+            ['Kannst du bitte **leiser** sprechen?', 'هل يمكنك أن تتكلّم بصوت أخفض؟']] },
+    { titel: 'Mit Umlaut', ar: 'صفات قصيرة تأخذ Umlaut', svg: '',
+      text: 'كثير من الصفات القصيرة التي فيها a أو o أو u تأخذ Umlaut: alt ← älter، groß ← größer، jung ← jünger. ومثلها: warm، kalt، lang، kurz، arm، stark، oft، gesund.',
+      bsp: [['Mein Bruder ist zwei Jahre **älter** als ich.', 'أخي أكبر مني بسنتين.'],
+            ['Im Sommer ist es in Ägypten **wärmer** als hier.', 'في الصيف الجو في مصر أدفأ من هنا.'],
+            ['Der Nil ist **länger** als der Rhein.', 'نهر النيل أطول من نهر الراين.']] },
+    { titel: 'Unregelmäßige Formen', ar: 'صيغ غير منتظمة', svg: '',
+      text: 'هذه الصيغ يجب حفظها: gut ← besser، viel ← mehr، gern ← lieber، hoch ← höher، nah ← näher. والصفات teuer و dunkel تفقد e: teurer، dunkler.',
+      bsp: [['Mein Deutsch wird **besser**.', 'لغتي الألمانية تتحسّن.'],
+            ['Ich trinke **lieber** Tee als Kaffee.', 'أفضّل الشاي على القهوة.'],
+            ['Die Wohnung im Zentrum ist **teurer**.', 'الشقة في وسط المدينة أغلى.']] },
+    { titel: 'Ungleich: Komparativ + als', ar: 'عدم التساوي: als', svg: '',
+      text: 'إذا كان الشيئان مختلفين نستخدم Komparativ ثم als. ويمكن أن نقوّي المقارنة بـ viel أو noch أو etwas: viel größer، noch besser، etwas billiger.',
+      bsp: [['Kairo ist **viel größer als** Hannover.', 'القاهرة أكبر بكثير من هانوفر.'],
+            ['Ich habe **mehr** Zeit **als** du.', 'عندي وقت أكثر منك.'],
+            ['Das Leben hier ist **anders als** in Ägypten.', 'الحياة هنا مختلفة عنها في مصر.']] },
+    { titel: 'Gleich: so … wie', ar: 'التساوي: so … wie', svg: '',
+      text: 'إذا كان الشيئان متساويين نستخدم so + الصفة الأصلية + wie، أو genauso … wie. وللنفي: nicht so … wie. انتبه: مع so … wie لا نستخدم Komparativ.',
+      bsp: [['Meine Tochter ist **so groß wie** ich.', 'ابنتي طولها مثل طولي.'],
+            ['Er kocht **genauso gut wie** seine Mutter.', 'هو يطبخ جيدًا تمامًا مثل أمه.'],
+            ['Der Winter hier ist **nicht so schön wie** in Ägypten.', 'الشتاء هنا ليس جميلًا مثل الشتاء في مصر.']] },
+    { titel: 'Komparativ vor dem Nomen', ar: 'صيغة المقارنة قبل الاسم', svg: '',
+      text: 'إذا جاءت صيغة المقارنة قبل الاسم فهي تأخذ نهاية الصفة العادية بعد er: eine größere Wohnung، einen schnelleren Zug، mit einem besseren Handy. فقط mehr و weniger لا تأخذان نهاية.',
+      bsp: [['Wir suchen eine **größere** Wohnung.', 'نبحث عن شقة أكبر.'],
+            ['Ich nehme den **früheren** Zug.', 'آخذ القطار الأبكر.'],
+            ['Ich brauche **mehr** Zeit.', 'أحتاج وقتًا أكثر.']] },
+    { titel: 'Mehr Vergleiche (B1)', ar: 'تراكيب مقارنة أخرى', svg: '',
+      text: 'immer + Komparativ يعني أن الشيء يزيد مع الوقت. doppelt so … wie يعني ضعف. و je … desto يربط مقارنتين، والفعل في الجزء الأول في آخر الجملة. سترى المزيد في درس جمل المقارنة.',
+      bsp: [['Die Mieten werden **immer teurer**.', 'الإيجارات تزداد غلاءً.'],
+            ['Mein Koffer ist **doppelt so schwer wie** deiner.', 'حقيبتي ضعف وزن حقيبتك.'],
+            ['**Je** mehr ich lese, **desto** besser verstehe ich.', 'كلما قرأت أكثر، فهمت أفضل.']] }
+  ],
+
+  tabellen: [
+    { titel: 'Regelmäßig: + -er', ar: 'الصيغ المنتظمة',
+      kopf: ['Positiv', 'Komparativ', 'Superlativ (B1)'],
+      zeilen: [['schnell', 'schnell**er**', 'am schnell**sten**'], ['billig', 'billig**er**', 'am billig**sten**'], ['klein', 'klein**er**', 'am klein**sten**'], ['schön', 'schön**er**', 'am schön**sten**'], ['langsam', 'langsam**er**', 'am langsam**sten**'], ['leise', 'leise**r**', 'am leise**sten**'], ['interessant', 'interessant**er**', 'am interessant**esten**'], ['spät', 'spät**er**', 'am spät**esten**']],
+      hinweis: 'بعد d أو t أو s أو ß أو z نضيف e في Superlativ: am spätesten، am heißesten.' },
+    { titel: 'Mit Umlaut', ar: 'صفات تأخذ Umlaut',
+      kopf: ['Positiv', 'Komparativ', 'Superlativ (B1)'],
+      zeilen: [['alt', '**ä**lter', 'am **ä**ltesten'], ['jung', 'j**ü**nger', 'am j**ü**ngsten'], ['groß', 'gr**ö**ßer', 'am gr**ö**ßten'], ['kalt', 'k**ä**lter', 'am k**ä**ltesten'], ['warm', 'w**ä**rmer', 'am w**ä**rmsten'], ['lang', 'l**ä**nger', 'am l**ä**ngsten'], ['kurz', 'k**ü**rzer', 'am k**ü**rzesten'], ['arm', '**ä**rmer', 'am **ä**rmsten'], ['stark', 'st**ä**rker', 'am st**ä**rksten'], ['schwach', 'schw**ä**cher', 'am schw**ä**chsten'], ['oft', '**ö**fter', 'am häufigsten'], ['gesund', 'ges**ü**nder', 'am ges**ü**ndesten'], ['krank', 'kr**ä**nker', 'am kr**ä**nksten'], ['klug', 'kl**ü**ger', 'am kl**ü**gsten'], ['dumm', 'd**ü**mmer', 'am d**ü**mmsten'], ['hart', 'h**ä**rter', 'am h**ä**rtesten'], ['scharf', 'sch**ä**rfer', 'am sch**ä**rfsten']] },
+    { titel: 'Unregelmäßig', ar: 'صيغ يجب حفظها',
+      kopf: ['Positiv', 'Komparativ', 'Superlativ (B1)'],
+      zeilen: [['gut', '**besser**', 'am **besten**'], ['viel', '**mehr**', 'am **meisten**'], ['gern', '**lieber**', 'am **liebsten**'], ['hoch', '**höher**', 'am **höchsten**'], ['nah', '**näher**', 'am **nächsten**'], ['teuer', '**teurer**', 'am teuersten'], ['dunkel', '**dunkler**', 'am dunkelsten'], ['sauer', '**saurer**', 'am sauersten']] },
+    { titel: 'Vergleichen', ar: 'المقارنة',
+      kopf: ['Bedeutung', 'Struktur', 'Beispiel'],
+      zeilen: [['gleich', 'so / genauso + Positiv + wie', 'Ali ist **so alt wie** Omar.'], ['nicht gleich', 'Komparativ + als', 'Ali ist **älter als** Omar.'], ['nicht gleich', 'nicht so + Positiv + wie', 'Omar ist **nicht so alt wie** Ali.'], ['anders', 'anders als', 'Hier ist es **anders als** in Kairo.'], ['B1', 'doppelt / halb so + Positiv + wie', 'Das Zimmer ist **halb so groß wie** das Wohnzimmer.']] },
+    { titel: 'Komparativ + Adjektivendung', ar: 'المقارنة قبل الاسم',
+      kopf: ['', 'Nominativ', 'Akkusativ', 'Dativ'],
+      zeilen: [['der', '[m:der] schnell**ere** Zug', '[m:den] schnell**eren** Zug', 'mit [m:dem] schnell**eren** Zug'], ['ein', '[m:ein] schnell**erer** Zug', '[m:einen] schnell**eren** Zug', 'mit [m:einem] schnell**eren** Zug'], ['ohne', 'billig**ere** Schuhe', 'billig**ere** Schuhe', 'mit billig**eren** Schuhen']],
+      hinweis: 'أولًا er للمقارنة، ثم نهاية الصفة. mehr و weniger بدون نهاية: mehr Zeit، weniger Geld.' }
+  ],
+
+  // [Adjektiv, Arabisch, Komparativ, Beispiel, Beispiel AR]
+  verben: {
+    a1: [
+      ['groß', 'كبير', 'größer', 'Kairo ist **größer** als Alexandria.', 'القاهرة أكبر من الإسكندرية.'],
+      ['klein', 'صغير', 'kleiner', 'Mein Zimmer ist **kleiner** als deins.', 'غرفتي أصغر من غرفتك.'],
+      ['alt', 'قديم / كبير السن', 'älter', 'Meine Schwester ist **älter** als ich.', 'أختي أكبر مني.'],
+      ['jung', 'صغير السن', 'jünger', 'Mein Mann ist zwei Jahre **jünger**.', 'زوجي أصغر بسنتين.'],
+      ['gut', 'جيد', 'besser', 'Heute geht es mir **besser**.', 'اليوم أنا أفضل.'],
+      ['viel', 'كثير', 'mehr', 'Ich arbeite **mehr** als früher.', 'أعمل أكثر من قبل.'],
+      ['gern', 'بحب', 'lieber', 'Ich fahre **lieber** mit dem Zug.', 'أفضّل السفر بالقطار.'],
+      ['teuer', 'غالٍ', 'teurer', 'Das Taxi ist **teurer** als der Bus.', 'التاكسي أغلى من الباص.'],
+      ['billig', 'رخيص', 'billiger', 'Gemüse ist auf dem Markt **billiger**.', 'الخضار أرخص في السوق.'],
+      ['schnell', 'سريع', 'schneller', 'Der ICE ist **schneller** als der Regionalzug.', 'قطار ICE أسرع من القطار الإقليمي.'],
+      ['lang', 'طويل', 'länger', 'Der Nil ist **länger** als die Donau.', 'النيل أطول من الدانوب.'],
+      ['kurz', 'قصير', 'kürzer', 'Der Weg durch den Park ist **kürzer**.', 'الطريق عبر الحديقة أقصر.'],
+      ['warm', 'دافئ', 'wärmer', 'Morgen wird es **wärmer**.', 'غدًا سيصبح الجو أدفأ.'],
+      ['kalt', 'بارد', 'kälter', 'In Deutschland ist es **kälter** als in Ägypten.', 'في ألمانيا الجو أبرد من مصر.'],
+      ['schön', 'جميل', 'schöner', 'Die Altstadt ist **schöner** als das Zentrum.', 'المدينة القديمة أجمل من وسط المدينة.'],
+      ['früh / spät', 'مبكر / متأخر', 'früher / später', 'Können wir uns **später** treffen?', 'هل يمكن أن نلتقي لاحقًا؟']
+    ],
+    a2: [
+      ['hoch', 'عالٍ', 'höher', 'Der Fernsehturm ist **höher** als die Kirche.', 'برج التلفزيون أعلى من الكنيسة.'],
+      ['nah', 'قريب', 'näher', 'Die Apotheke ist **näher** als der Supermarkt.', 'الصيدلية أقرب من السوبرماركت.'],
+      ['oft', 'كثيرًا', 'öfter', 'Ich möchte **öfter** Sport machen.', 'أريد أن أمارس الرياضة أكثر.'],
+      ['gesund', 'صحي', 'gesünder', 'Wasser ist **gesünder** als Cola.', 'الماء أصح من الكولا.'],
+      ['stark', 'قوي', 'stärker', 'Der Wind ist heute **stärker**.', 'الرياح اليوم أقوى.'],
+      ['schwach', 'ضعيف', 'schwächer', 'Der Kaffee hier ist **schwächer** als in Ägypten.', 'القهوة أخف من القهوة في مصر.'],
+      ['leicht', 'خفيف / سهل', 'leichter', 'Die zweite Aufgabe ist **leichter**.', 'المهمة الثانية أسهل.'],
+      ['schwer', 'ثقيل / صعب', 'schwerer', 'Deutsch ist **schwerer** als Englisch.', 'الألمانية أصعب من الإنجليزية.'],
+      ['bequem', 'مريح', 'bequemer', 'Diese Schuhe sind **bequemer**.', 'هذا الحذاء أكثر راحة.'],
+      ['laut', 'عالٍ / مزعج', 'lauter', 'Kairo ist **lauter** als Hannover.', 'القاهرة أكثر ضجيجًا من هانوفر.'],
+      ['leise', 'هادئ (صوت)', 'leiser', 'Sprich bitte **leiser**!', 'تكلّم بصوت أخفض من فضلك!'],
+      ['dunkel', 'مظلم / داكن', 'dunkler', 'Im Winter sind die Abende **dunkler**.', 'في الشتاء تكون الأمسيات أكثر ظلامًا.'],
+      ['hell', 'مضيء', 'heller', 'Das neue Büro ist **heller**.', 'المكتب الجديد أكثر إضاءة.'],
+      ['ruhig', 'هادئ', 'ruhiger', 'Auf dem Land ist es **ruhiger**.', 'في الريف الجو أهدأ.'],
+      ['interessant', 'مثير للاهتمام', 'interessanter', 'Das Buch ist **interessanter** als der Film.', 'الكتاب أمتع من الفيلم.'],
+      ['wichtig', 'مهم', 'wichtiger', 'Gesundheit ist **wichtiger** als Geld.', 'الصحة أهم من المال.']
+    ],
+    b1: [
+      ['klug', 'ذكي', 'klüger', 'Gemeinsam sind wir **klüger**.', 'معًا نحن أذكى.'],
+      ['arm', 'فقير', 'ärmer', 'Viele Familien sind heute **ärmer** als früher.', 'عائلات كثيرة اليوم أفقر من قبل.'],
+      ['hart', 'صلب / شاق', 'härter', 'Die Arbeit auf dem Bau ist **härter**.', 'العمل في البناء أشق.'],
+      ['scharf', 'حارّ / حادّ', 'schärfer', 'Das ägyptische Essen ist **schärfer**.', 'الأكل المصري أحرّ.'],
+      ['sauer', 'حامض', 'saurer', 'Die Zitronen hier sind **saurer**.', 'الليمون هنا أكثر حموضة.'],
+      ['nützlich', 'مفيد', 'nützlicher', 'Ein Sprachkurs ist **nützlicher** als eine App.', 'دورة اللغة أنفع من التطبيق.'],
+      ['zufrieden', 'راضٍ', 'zufriedener', 'Mit der neuen Stelle bin ich **zufriedener**.', 'أنا أكثر رضا عن الوظيفة الجديدة.'],
+      ['erfolgreich', 'ناجح', 'erfolgreicher', 'Mit Übung wird man **erfolgreicher**.', 'مع التمرين يصبح الإنسان أنجح.'],
+      ['preiswert', 'مناسب السعر', 'preiswerter', 'Gebrauchte Möbel sind **preiswerter**.', 'الأثاث المستعمل أنسب سعرًا.'],
+      ['umweltfreundlich', 'صديق للبيئة', 'umweltfreundlicher', 'Die Bahn ist **umweltfreundlicher** als das Auto.', 'القطار أكثر صداقة للبيئة من السيارة.'],
+      ['flexibel', 'مرن', 'flexibler', 'Im Homeoffice bin ich **flexibler**.', 'في العمل من البيت أكون أكثر مرونة.'],
+      ['anstrengend', 'مُرهِق', 'anstrengender', 'Die Nachtschicht ist **anstrengender**.', 'النوبة الليلية أكثر إرهاقًا.'],
+      ['sicher', 'آمن / متأكد', 'sicherer', 'Mit Helm ist das Radfahren **sicherer**.', 'ركوب الدراجة مع الخوذة أكثر أمانًا.'],
+      ['selten', 'نادر', 'seltener', 'Ich esse **seltener** Fleisch als früher.', 'آكل اللحم أقل من قبل.'],
+      ['zuverlässig', 'يُعتمد عليه', 'zuverlässiger', 'Der neue Mitarbeiter ist **zuverlässiger**.', 'الموظف الجديد أكثر التزامًا.'],
+      ['dringend', 'عاجل', 'dringender', 'Dieser Termin ist **dringender**.', 'هذا الموعد أكثر إلحاحًا.']
+    ]
+  },
+
+  // [Wort, Arabisch, Beispiel, Beispiel AR, Symbol, Hinweis]
+  praep: [
+    ['Komparativ + als', 'أكثر … من', 'Er ist **größer als** ich.', 'هو أطول مني.', '', 'ungleich'],
+    ['so … wie', 'مثل', 'Sie ist **so alt wie** ich.', 'هي في مثل عمري.', '', 'gleich'],
+    ['genauso … wie', 'تمامًا مثل', 'Das ist **genauso teuer wie** gestern.', 'هذا غالٍ تمامًا مثل أمس.', '', 'gleich'],
+    ['nicht so … wie', 'ليس مثل', 'Es ist **nicht so kalt wie** gestern.', 'الجو ليس باردًا مثل أمس.', '', 'ungleich'],
+    ['fast so … wie', 'تقريبًا مثل', 'Er spricht **fast so gut wie** ein Deutscher.', 'يتكلّم تقريبًا مثل الألماني.', '', 'fast gleich'],
+    ['anders als', 'مختلف عن', 'Das ist **anders als** in Ägypten.', 'هذا مختلف عن مصر.', '', 'ungleich'],
+    ['mehr / weniger … als', 'أكثر / أقل … من', 'Ich habe **weniger** Zeit **als** du.', 'عندي وقت أقل منك.', '', 'ohne Endung'],
+    ['viel + Komparativ', 'بكثير', 'Das ist **viel besser**.', 'هذا أفضل بكثير.', '', 'stärker'],
+    ['noch + Komparativ', 'حتى / أكثر أيضًا', 'Morgen wird es **noch heißer**.', 'غدًا سيكون الجو أحرّ.', '', 'stärker'],
+    ['etwas / ein bisschen + Komparativ', 'قليلًا', 'Geht es **etwas langsamer**?', 'هل يمكن أبطأ قليلًا؟', '', 'schwächer'],
+    ['immer + Komparativ (B1)', 'يزداد', 'Es wird **immer kälter**.', 'الجو يزداد برودة.', '', 'Entwicklung'],
+    ['doppelt so … wie (B1)', 'ضعف', 'Das kostet **doppelt so viel wie** letztes Jahr.', 'هذا يكلّف ضعف العام الماضي.', '', 'x 2'],
+    ['halb so … wie (B1)', 'نصف', 'Die Fahrt dauert **halb so lange wie** mit dem Bus.', 'الرحلة تستغرق نصف مدة الباص.', '', 'x 1/2'],
+    ['je … desto (B1)', 'كلما … كلما', '**Je** früher, **desto** besser.', 'كلما كان أبكر كان أفضل.', '', 'Einheit 76']
+  ],
+  praepHinweis: 'قاعدة سريعة: مع Komparativ ← als. مع الصفة الأصلية بعد so ← wie.',
+
+  uebungen: [
+    { id: 'u1', typ: 'mc', titel: 'Die richtige Form', ar: 'اختر صيغة المقارنة الصحيحة', niveau: 'A2', items: [
+      { s: 'Kairo ist ___ als Hannover. (groß)', o: ['größer', 'großer', 'mehr groß'], a: 0, w: 'groß ← größer.' },
+      { s: 'Im Sommer ist es in Ägypten ___ als in Deutschland. (warm)', o: ['wärmer', 'warmer', 'mehr warm'], a: 0, w: 'warm ← wärmer.' },
+      { s: 'Mein Bruder ist zwei Jahre ___ als ich. (alt)', o: ['älter', 'alter', 'mehr alt'], a: 0, w: 'alt ← älter.' },
+      { s: 'Tee trinke ich ___ als Kaffee. (gern)', o: ['lieber', 'gerner', 'mehr gern'], a: 0, w: 'gern ← lieber.' },
+      { s: 'Das neue Handy ist ___ als das alte. (gut)', o: ['besser', 'guter', 'güter'], a: 0, w: 'gut ← besser.' },
+      { s: 'Der Berg ist ___ als der Turm. (hoch)', o: ['höher', 'hocher', 'hoher'], a: 0, w: 'hoch ← höher.' },
+      { s: 'Ich arbeite heute ___ als gestern. (viel)', o: ['mehr', 'vieler', 'mehrer'], a: 0, w: 'viel ← mehr.' },
+      { s: 'Diese Tasche ist ___ als die rote. (teuer)', o: ['teurer', 'teuerer', 'mehr teuer'], a: 0, w: 'teuer ← teurer.' }
+    ] },
+    { id: 'u2', typ: 'luecke', titel: 'als oder wie?', ar: 'اكتب als أو wie', niveau: 'A2', items: [
+      { s: 'Mein Sohn ist so groß ___ ich.', a: ['wie'], w: 'so … wie.' },
+      { s: 'Mein Sohn ist größer ___ ich.', a: ['als'], w: 'Komparativ + als.' },
+      { s: 'Das Essen hier ist nicht so scharf ___ in Ägypten.', a: ['wie'], w: 'nicht so … wie.' },
+      { s: 'Der Zug ist schneller ___ der Bus.', a: ['als'], w: 'Komparativ + als.' },
+      { s: 'Sie spricht genauso gut Deutsch ___ ihr Mann.', a: ['wie'], w: 'genauso … wie.' },
+      { s: 'Heute ist es kälter ___ gestern.', a: ['als'], w: 'Komparativ + als.' },
+      { s: 'Das Leben in Deutschland ist anders ___ in Ägypten.', a: ['als'], w: 'anders als.' },
+      { s: 'Ich habe mehr Zeit ___ du.', a: ['als'], w: 'mehr … als.' }
+    ] },
+    { id: 'u3', typ: 'sortieren', titel: 'Mit oder ohne Umlaut?', ar: 'صنّف: هل يأخذ Komparativ Umlaut؟', niveau: 'A2',
+      gruppen: ['mit Umlaut', 'ohne Umlaut'], items: [
+      { s: '*alt*', a: 0, w: 'älter' },
+      { s: '*klein*', a: 1, w: 'kleiner' },
+      { s: '*jung*', a: 0, w: 'jünger' },
+      { s: '*schnell*', a: 1, w: 'schneller' },
+      { s: '*kurz*', a: 0, w: 'kürzer' },
+      { s: '*billig*', a: 1, w: 'billiger' },
+      { s: '*warm*', a: 0, w: 'wärmer' },
+      { s: '*langsam*', a: 1, w: 'langsamer' },
+      { s: '*gesund*', a: 0, w: 'gesünder' },
+      { s: '*schön*', a: 1, w: 'schöner' }
+    ] },
+    { id: 'u4', typ: 'mc', titel: 'Komparativ vor dem Nomen', ar: 'صيغة المقارنة مع نهاية الصفة', niveau: 'A2', items: [
+      { s: 'Wir suchen eine ___ Wohnung.', o: ['größere', 'größer', 'größeren'], a: 0, w: 'Akkusativ feminin ← größere.' },
+      { s: 'Ich brauche einen ___ Laptop.', o: ['schnelleren', 'schneller', 'schnellere'], a: 0, w: 'Akkusativ maskulin ← en.' },
+      { s: 'Er hat ein ___ Auto gekauft.', o: ['neueres', 'neuer', 'neuere'], a: 0, w: 'neutral nach ein ← es.' },
+      { s: 'Gibt es auch ___ Schuhe?', o: ['billigere', 'billiger', 'billigeren'], a: 0, w: 'Plural ohne Artikel ← e.' },
+      { s: 'Wir fahren mit dem ___ Zug.', o: ['früheren', 'früher', 'frühere'], a: 0, w: 'Dativ ← en.' },
+      { s: 'Haben Sie keine ___ Jacke?', o: ['wärmere', 'wärmer', 'wärmeren'], a: 0, w: 'Akkusativ feminin ← e.' },
+      { s: 'Ich möchte ___ Obst essen.', o: ['mehr', 'mehres', 'mehre'], a: 0, w: 'mehr ← بدون نهاية.' },
+      { s: 'Das ist ein ___ Problem als gedacht.', o: ['größeres', 'größer', 'größere'], a: 0, w: 'neutral nach ein ← es.' }
+    ] },
+    { id: 'u5', typ: 'luecke', titel: 'Schreib den Komparativ', ar: 'اكتب صيغة المقارنة', niveau: 'A2', items: [
+      { s: 'Ägypten ist ___ als Deutschland. (heiß)', a: ['heißer'], w: 'heiß ← heißer.' },
+      { s: 'Ich trinke ___ Wasser als Saft. (viel)', a: ['mehr'], w: 'viel ← mehr.' },
+      { s: 'Mein Deutsch wird jeden Tag ___. (gut)', a: ['besser'], w: 'gut ← besser.' },
+      { s: 'Der Weg ist ___ als gedacht. (lang)', a: ['länger'], w: 'lang ← länger.' },
+      { s: 'Wohnen in der Stadt ist ___ als auf dem Land. (teuer)', a: ['teurer'], w: 'teuer ← teurer.' },
+      { s: 'Meine Schwester ist drei Jahre ___ als ich. (jung)', a: ['jünger'], w: 'jung ← jünger.' },
+      { s: 'Die Bäckerei ist ___ als der Supermarkt. (nah)', a: ['näher'], w: 'nah ← näher.' },
+      { s: 'Obst ist ___ als Süßigkeiten. (gesund)', a: ['gesünder'], w: 'gesund ← gesünder.' }
+    ] },
+    { id: 'u6', typ: 'fehler', titel: 'Finde den Fehler', ar: 'اضغط على الكلمة الخطأ', niveau: 'A2', items: [
+      { s: 'Mein Bruder ist großer als ich.', f: 3, k: 'größer', w: 'groß ← größer.' },
+      { s: 'Kairo ist viel größer wie Hannover.', f: 4, k: 'als', w: 'Komparativ + als.' },
+      { s: 'Ich trinke gerner Tee als Kaffee.', f: 2, k: 'lieber', w: 'gern ← lieber.' },
+      { s: 'Sie ist so alt als meine Mutter.', f: 4, k: 'wie', w: 'so … wie.' },
+      { s: 'Heute ist es kalter als gestern.', f: 3, k: 'kälter', w: 'kalt ← kälter.' },
+      { s: 'Wir suchen eine billiger Wohnung im Zentrum.', f: 3, k: 'billigere', w: 'vor dem Nomen ← Endung -e.' },
+      { s: 'Mein neues Handy ist guter als das alte.', f: 4, k: 'besser', w: 'gut ← besser.' },
+      { s: 'Der Berg ist hocher als der Turm.', f: 3, k: 'höher', w: 'hoch ← höher.' }
+    ] },
+    { id: 'u7', typ: 'satzbau', titel: 'Bilde Sätze', ar: 'رتّب الكلمات', niveau: 'A2', items: [
+      { w: ['Kairo', 'ist', 'größer', 'als', 'Hannover'], p: '.', alt: [], ar: 'القاهرة أكبر من هانوفر.', g: 'Komparativ + als.' },
+      { w: ['Mein', 'Bruder', 'ist', 'genauso', 'groß', 'wie', 'ich'], p: '.', alt: [], ar: 'أخي طوله مثل طولي تمامًا.', g: 'genauso … wie.' },
+      { w: ['Ich', 'trinke', 'lieber', 'Tee', 'als', 'Kaffee'], p: '.', alt: [['Tee', 'trinke', 'ich', 'lieber', 'als', 'Kaffee']], ar: 'أفضّل الشاي على القهوة.', g: 'gern ← lieber.' },
+      { w: ['Das', 'neue', 'Handy', 'ist', 'nicht', 'so', 'teuer', 'wie', 'das', 'alte'], p: '.', alt: [], ar: 'الهاتف الجديد ليس غاليًا مثل القديم.', g: 'nicht so … wie.' },
+      { w: ['Mein', 'Deutsch', 'wird', 'immer', 'besser'], p: '.', alt: [], ar: 'لغتي الألمانية تتحسّن أكثر فأكثر.', g: 'immer + Komparativ.' },
+      { w: ['Wir', 'suchen', 'eine', 'größere', 'Wohnung'], p: '.', alt: [['Eine', 'größere', 'Wohnung', 'suchen', 'wir']], ar: 'نبحث عن شقة أكبر.', g: 'Komparativ + Endung.' }
+    ] },
+    { id: 'u8', typ: 'mc', titel: 'Mehr Vergleiche (B1)', ar: 'تراكيب مقارنة متقدّمة', niveau: 'B1', items: [
+      { s: 'Die Mieten werden ___ teurer.', o: ['immer', 'sehr', 'so'], a: 0, w: 'immer + Komparativ.' },
+      { s: 'Mein Koffer ist doppelt so schwer ___ deiner.', o: ['wie', 'als', 'so'], a: 0, w: 'doppelt so … wie.' },
+      { s: 'Je länger ich hier lebe, ___ besser verstehe ich die Leute.', o: ['desto', 'als', 'so'], a: 0, w: 'je … desto.' },
+      { s: 'Das Wetter ist heute ___ schöner als gestern.', o: ['viel', 'sehr', 'mehr'], a: 0, w: 'viel + Komparativ.' },
+      { s: 'Es ist ganz anders, ___ ich gedacht habe.', o: ['als', 'wie', 'so'], a: 0, w: 'anders als.' },
+      { s: 'Er verdient ___ als 2000 Euro im Monat.', o: ['mehr', 'viel', 'meisten'], a: 0, w: 'mehr … als.' },
+      { s: 'Die neue Wohnung ist nur ___ so groß wie die alte.', o: ['halb', 'mehr', 'viel'], a: 0, w: 'halb so … wie.' },
+      { s: 'Es wird jeden Tag ___.', o: ['kälter', 'kalt', 'am kältesten'], a: 0, w: 'Entwicklung ← Komparativ.' }
+    ] }
+  ],
+
+  hoeren: [
+    { id: 'h1', titel: 'Kairo und Hannover', ar: 'القاهرة وهانوفر', niveau: 'A2', stimme: 'm',
+      saetze: [
+        'Ich komme aus Kairo und lebe jetzt seit zwei Jahren in Hannover.',
+        'Kairo ist **viel größer als** Hannover, denn dort leben über zwanzig Millionen Menschen.',
+        'In Hannover ist es **ruhiger**, und die Straßen sind **sauberer**.',
+        'Im Sommer ist es in Kairo natürlich **heißer als** in Hannover.',
+        'Aber der Winter in Hannover ist **nicht so schön wie** der Winter in Ägypten.',
+        'Das Essen in Kairo finde ich **besser**, aber das Brot ist hier **genauso gut wie** zu Hause.',
+        'Die Mieten in Hannover sind **teurer**, aber die Busse und Bahnen sind **pünktlicher**.',
+        'Am **liebsten** bin ich im Winter in Kairo und im Sommer in Hannover.'
+      ],
+      fragen: [
+        { s: 'Welche Stadt ist größer?', o: ['Kairo', 'Hannover', 'Beide sind gleich groß.'], a: 0, w: 'Kairo ist viel größer als Hannover.' },
+        { s: 'Wo ist es ruhiger?', o: ['in Hannover', 'in Kairo', 'in beiden Städten gleich'], a: 0, w: 'In Hannover ist es ruhiger.' },
+        { s: 'Wie findet er das Brot in Hannover?', o: ['genauso gut wie zu Hause', 'schlechter als zu Hause', 'besser als zu Hause'], a: 0, w: 'genauso gut wie zu Hause.' },
+        { s: 'Was ist in Hannover teurer?', o: ['die Mieten', 'das Essen', 'die Busse'], a: 0, w: 'Die Mieten in Hannover sind teurer.' }
+      ] },
+    { id: 'h2', titel: 'Welcher Laptop?', ar: 'أيّ لابتوب؟', niveau: 'A2–B1', stimme: 'w',
+      saetze: [
+        'Guten Tag, ich suche einen **neuen** Laptop für mein Studium.',
+        'Wir haben hier zwei Modelle: Der graue Laptop ist **leichter**, aber der schwarze ist **schneller**.',
+        'Der schwarze ist auch **größer** und hat einen **besseren** Bildschirm.',
+        'Und welcher ist **billiger**?',
+        'Der graue kostet 600 Euro, der schwarze ist 150 Euro **teurer**.',
+        'Ich trage den Laptop jeden Tag zur Uni, deshalb ist ein **leichteres** Modell **besser** für mich.',
+        'Außerdem hält der Akku beim grauen Laptop **länger als** beim schwarzen.',
+        'Gut, dann nehme ich den grauen: Er ist zwar **langsamer**, aber **praktischer**.'
+      ],
+      fragen: [
+        { s: 'Welcher Laptop ist schneller?', o: ['der schwarze', 'der graue', 'Beide sind gleich schnell.'], a: 0, w: 'der schwarze ist schneller.' },
+        { s: 'Wie viel kostet der schwarze Laptop?', o: ['750 Euro', '600 Euro', '450 Euro'], a: 0, w: '600 + 150 = 750 Euro.' },
+        { s: 'Warum möchte die Frau ein leichtes Modell?', o: ['Sie trägt den Laptop jeden Tag zur Uni.', 'Sie hat wenig Geld.', 'Sie spielt gern Computerspiele.'], a: 0, w: 'Ich trage den Laptop jeden Tag zur Uni.' },
+        { s: 'Welchen Laptop nimmt sie?', o: ['den grauen', 'den schwarzen', 'keinen'], a: 0, w: 'dann nehme ich den grauen.' }
+      ] }
+  ],
+
+  test: [
+    { typ: 'mc', s: 'Ein Auto ist ___ als ein Fahrrad. (schnell)', o: ['schneller', 'schnell', 'mehr schnell'], a: 0, w: 'schnell ← schneller.' },
+    { typ: 'mc', s: 'Ich esse ___ Fisch als Fleisch. (gern)', o: ['lieber', 'gerner', 'mehr gern'], a: 0, w: 'gern ← lieber.' },
+    { typ: 'mc', s: 'Der Nil ist ___ als der Rhein. (lang)', o: ['länger', 'langer', 'mehr lang'], a: 0, w: 'lang ← länger.' },
+    { typ: 'mc', s: 'Meine Tochter ist so groß ___ ich.', o: ['wie', 'als', 'so'], a: 0, w: 'so … wie.' },
+    { typ: 'mc', s: 'Berlin ist größer ___ Hannover.', o: ['als', 'wie', 'so'], a: 0, w: 'Komparativ + als.' },
+    { typ: 'mc', s: 'Dieses Kleid ist ___ als das blaue. (teuer)', o: ['teurer', 'teuerer', 'mehr teuer'], a: 0, w: 'teuer ← teurer.' },
+    { typ: 'mc', s: 'Heute fühle ich mich ___ als gestern. (gut)', o: ['besser', 'guter', 'güter'], a: 0, w: 'gut ← besser.' },
+    { typ: 'mc', s: 'Wir brauchen eine ___ Wohnung.', o: ['größere', 'größer', 'größeren'], a: 0, w: 'Akkusativ feminin ← e.' },
+    { typ: 'mc', s: 'Er hat ___ Geld als ich.', o: ['mehr', 'vieler', 'mehrere'], a: 0, w: 'viel ← mehr.' },
+    { typ: 'mc', s: 'Der Turm ist ___ als die Kirche. (hoch)', o: ['höher', 'hocher', 'hoher'], a: 0, w: 'hoch ← höher.' },
+    { typ: 'mc', s: 'Das Wetter wird immer ___.', o: ['besser', 'gut', 'am besten'], a: 0, w: 'immer + Komparativ (B1).' },
+    { typ: 'mc', s: 'Je mehr ich lerne, ___ besser spreche ich.', o: ['desto', 'als', 'wie'], a: 0, w: 'je … desto (B1).' },
+    { typ: 'luecke', s: 'Ich bin zwei Jahre ___ als meine Schwester. (alt)', a: ['älter'], w: 'alt ← älter.' },
+    { typ: 'luecke', s: 'Der Bus ist langsamer ___ die U-Bahn.', a: ['als'], w: 'Komparativ + als.' },
+    { typ: 'luecke', s: 'Er spricht genauso schnell ___ sein Lehrer.', a: ['wie'], w: 'genauso … wie.' },
+    { typ: 'luecke', s: 'Im Winter ist es ___ als im Sommer. (kalt)', a: ['kälter'], w: 'kalt ← kälter.' },
+    { typ: 'luecke', s: 'Die Apotheke ist ___ als das Krankenhaus. (nah)', a: ['näher'], w: 'nah ← näher.' },
+    { typ: 'luecke', s: 'Ich trinke ___ Tee als Kaffee. (gern)', a: ['lieber'], w: 'gern ← lieber.' },
+    { typ: 'luecke', s: 'Gemüse ist ___ als Pommes. (gesund)', a: ['gesünder'], w: 'gesund ← gesünder.' },
+    { typ: 'luecke', s: 'Mein Handy ist ___ als deins. (neu)', a: ['neuer'], w: 'neu ← neuer.' }
+  ]
+};

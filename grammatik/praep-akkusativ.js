@@ -1,0 +1,300 @@
+/* Grammatiktrainer – Modul Präpositionen mit Akkusativ (A1–C1, Einheit 32)
+   durch, ohne, gegen, für, um (DOGFU) + bis, entlang, pro, per, je, wider, gen; alle Bedeutungen */
+window.GR_DATA = window.GR_DATA || {};
+window.GR_DATA['praep-akkusativ'] = {
+  id: 'praep-akkusativ', titel: 'Präpositionen mit Akkusativ', ar: 'حروف الجرّ مع الـ Akkusativ', niveau: 'A1–C1',
+  intro: 'خمسة حروف جرّ مهمة تأتي دائمًا مع الـ Akkusativ، ونحفظها بكلمة DOGFU. في هذا الدرس تتعلّم كل معاني هذه الحروف، ثم الحروف الأخرى مع الـ Akkusativ، والأفعال التي تأتي مع حرف جرّ و Akkusativ.',
+  verbenTitel: 'Verben mit Präposition + Akkusativ',
+  verbenAr: 'أفعال مع حرف جرّ ثابت + Akkusativ',
+  verbenText: 'كل فعل مع حرف الجرّ الذي يأتي معه، ومعناه، وصيغة الـ Perfekt، ومثال. بعض هذه الحروف من الحروف المتغيّرة، لكنها مع هذه الأفعال تأخذ دائمًا الـ Akkusativ.',
+  praepTitel: 'Alle Präpositionen mit Akkusativ',
+  praepAr: 'كل حروف الجرّ مع الـ Akkusativ',
+  hoerenInfo: 'استمع إلى النص، وتابع الجملة المقروءة وهي تُظلَّل. حروف الجرّ مع الـ Akkusativ بخط عريض. ثم أجب عن الأسئلة. يمكنك إخفاء النص لتتدرّب على الفهم بالسمع فقط.',
+
+  erklaerung: [
+    { titel: 'DOGFU: immer Akkusativ', ar: 'دائمًا Akkusativ', svg: 'akk-dogfu',
+      text: 'الحروف الخمسة في الرسم تأخذ دائمًا الـ Akkusativ. الحروف الأولى منها تكوّن الكلمة DOGFU، وهكذا نحفظها بسهولة. وبعدها تأتي حروف أخرى مع الـ Akkusativ في المستويات الأعلى.',
+      bsp: [['Das Geschenk ist **für** [m:meinen Vater].', 'الهدية لأبي.'],
+            ['Wir gehen **durch** [m:den Park].', 'نمشي عبر الحديقة.'],
+            ['Ich trinke Tee **ohne** [m:Zucker].', 'أشرب الشاي بدون سكر.']] },
+    { titel: 'Nur maskulin ändert sich', ar: 'المذكر فقط يتغيّر', svg: 'artikel',
+      text: 'في الـ Akkusativ يتغيّر المذكر فقط. أما المؤنث والمحايد والجمع فتبقى كما هي في الـ Nominativ. والضمائر تتغيّر كلها تقريبًا، وتجدها في الجدول.',
+      bsp: [['**für** [m:den] Sohn', 'للابن'],
+            ['**für** [f:die] Tochter', 'للابنة'],
+            ['**für** [n:das] Kind', 'للطفل'],
+            ['Das ist **für** dich.', 'هذا لك.']] },
+    { titel: 'für', ar: 'لـ، من أجل، لمدة، مقابل', svg: '',
+      text: 'كلمة für لها معانٍ كثيرة: لشخص، ومن أجل هدف، ولمدة زمنية، وبسعر معيّن. ونقول أيضًا für mich بمعنى «في رأيي».',
+      bsp: [['Ich lerne **für** die Prüfung.', 'أذاكر من أجل الامتحان.'],
+            ['Wir fahren **für** eine Woche nach Dahab.', 'نسافر إلى دهب لمدة أسبوع.'],
+            ['Ich habe das Handy **für** 200 Euro gekauft.', 'اشتريت الهاتف بمئتي يورو.'],
+            ['**Für** mich ist das zu teuer.', 'بالنسبة لي هذا غالٍ جدًا.']] },
+    { titel: 'durch', ar: 'عبر، بواسطة، بسبب', svg: '',
+      text: 'نستخدم durch عندما نتحرّك من جهة إلى جهة داخل مكان. وفي المستوى B1 تعني أيضًا «بواسطة» أو «بسبب»، وتأتي مع المبني للمجهول.',
+      bsp: [['Der Zug fährt **durch** einen Tunnel.', 'يمرّ القطار عبر نفق.'],
+            ['Ich habe die Wohnung **durch** einen Freund gefunden.', 'وجدت الشقة عن طريق صديق.'],
+            ['Die Straße wurde **durch** den Regen beschädigt.', 'تضرّر الشارع بسبب المطر.']] },
+    { titel: 'gegen', ar: 'ضدّ، في، حوالي', svg: '',
+      text: 'كلمة gegen تعني اصطدامًا بشيء، أو اللعب أو العمل ضدّ أحد، أو دواءً ضدّ مرض. ومع الساعة تعني «حوالي».',
+      bsp: [['Das Kind ist **gegen** die Tür gelaufen.', 'اصطدم الطفل بالباب.'],
+            ['Ägypten spielt heute **gegen** Marokko.', 'تلعب مصر اليوم ضدّ المغرب.'],
+            ['Ich brauche etwas **gegen** Husten.', 'أحتاج إلى شيء ضدّ الكحّة.'],
+            ['Wir kommen **gegen** acht Uhr.', 'نأتي حوالي الساعة الثامنة.']] },
+    { titel: 'ohne und um', ar: 'بدون، حول', svg: '',
+      text: 'كلمة ohne تعني «بدون»، وكثيرًا ما تأتي بدون أداة. وكلمة um تعني «حول» مكان، ومع الساعة تعني الوقت بالضبط. وفي المستوى B1 تعني um أيضًا مقدار الفرق.',
+      bsp: [['Er geht nie **ohne** Handy aus dem Haus.', 'لا يخرج أبدًا من البيت بدون هاتف.'],
+            ['Die Kinder laufen **um** den Baum.', 'يجري الأطفال حول الشجرة.'],
+            ['Die Apotheke ist gleich **um** die Ecke.', 'الصيدلية بعد الناصية مباشرة.'],
+            ['Die Miete ist **um** 50 Euro gestiegen.', 'زاد الإيجار بمقدار خمسين يورو.']] },
+    { titel: 'bis, entlang, pro, per', ar: 'حتى، على طول، لكل، عن طريق (A2–B1)', svg: '',
+      text: 'كلمة bis تأتي غالبًا بدون أداة. وإذا جاءت أداة نضيف حرف جرّ آخر بعدها، مثل bis zum. وكلمة entlang تأتي بعد الاسم مع الـ Akkusativ. والكلمتان pro و per تأتيان غالبًا بدون أداة.',
+      bsp: [['Der Zug fährt nur **bis** Hannover.', 'القطار يسافر حتى هانوفر فقط.'],
+            ['Gehen Sie die Straße **entlang**.', 'امشِ على طول الشارع. (رسمي)'],
+            ['Das Zimmer kostet 60 Euro **pro** Nacht.', 'الغرفة بستين يورو في الليلة.'],
+            ['Ich schicke Ihnen die Unterlagen **per** E-Mail.', 'أرسل لك الأوراق بالبريد الإلكتروني. (رسمي)']] },
+    { titel: 'je, wider, gen', ar: 'حروف الـ Akkusativ في المستويات العليا (B2–C1)', svg: '',
+      text: 'كلمة je تعني «لكل» مثل pro. وكلمة wider تعني «ضدّ»، وتظهر في تعبيرات ثابتة. وكلمة gen تعني «نحو»، وهي لغة أدبية. هذه الحروف تأتي غالبًا بدون أداة.',
+      bsp: [['Die Teilnahme kostet 20 Euro **je** Person.', 'تكلفة المشاركة عشرون يورو لكل شخص.'],
+            ['Er hat **wider** besseres Wissen gehandelt.', 'تصرّف رغم أنه كان يعرف أن ذلك خطأ.'],
+            ['Die Vögel fliegen **gen** Süden.', 'تطير الطيور نحو الجنوب.']] }
+  ],
+
+  tabellen: [
+    { titel: 'Artikel nach Akkusativ-Präpositionen', ar: 'الأدوات بعد حروف الـ Akkusativ',
+      kopf: ['', 'maskulin', 'feminin', 'neutral', 'Plural'],
+      zeilen: [['bestimmt', 'für [m:den] Mann', 'für [f:die] Frau', 'für [n:das] Kind', 'für [p:die] Kinder'],
+               ['unbestimmt', 'für [m:einen] Mann', 'für [f:eine] Frau', 'für [n:ein] Kind', 'für – Kinder'],
+               ['Negation', 'für [m:keinen] Mann', 'für [f:keine] Frau', 'für [n:kein] Kind', 'für [p:keine] Kinder'],
+               ['Possessiv', 'für [m:meinen] Mann', 'für [f:meine] Frau', 'für [n:mein] Kind', 'für [p:meine] Kinder']],
+      hinweis: 'لاحظ: الاختلاف عن الـ Nominativ في المذكر فقط.' },
+    { titel: 'Pronomen nach Akkusativ-Präpositionen', ar: 'الضمائر بعد حروف الـ Akkusativ',
+      kopf: ['Nominativ', 'ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr', 'sie / Sie'],
+      zeilen: [['Akkusativ', 'für **mich**', 'für **dich**', 'für **ihn**', 'für **sie**', 'für **es**', 'für **uns**', 'für **euch**', 'für **sie** / **Sie**']] },
+    { titel: 'Bedeutungen im Überblick', ar: 'معاني كل حرف',
+      kopf: ['Präposition', 'Bedeutung', 'Beispiel', 'Niveau'],
+      zeilen: [['durch', 'räumlich: von einer Seite zur anderen', 'durch die Stadt', 'A1'], ['durch', 'Mittel, Ursache, Passiv', 'durch einen Unfall', 'B1'],
+               ['für', 'Person, Zweck', 'für meine Mutter, für den Test', 'A1'], ['für', 'Dauer, Preis, Meinung', 'für zwei Tage, für 5 Euro, für mich', 'A2'],
+               ['gegen', 'Kontakt, Gegner, Medikament', 'gegen die Wand, gegen Fieber', 'A2'], ['gegen', 'ungefähre Uhrzeit', 'gegen 9 Uhr', 'A2'],
+               ['ohne', 'Fehlen', 'ohne Geld, ohne dich', 'A1'],
+               ['um', 'räumlich: rund um', 'um den Tisch, um die Ecke', 'A2'], ['um', 'genaue Uhrzeit', 'um 9 Uhr', 'A1'], ['um', 'Differenz', 'um 10 % teurer', 'B1'],
+               ['bis', 'Ende (Zeit, Ort)', 'bis Freitag, bis Berlin', 'A1'], ['entlang', 'räumlich: parallel zu', 'den Fluss entlang', 'B1'],
+               ['pro', 'für jede Einheit', 'pro Woche, pro Person', 'A2'], ['per', 'Mittel', 'per Post, per E-Mail', 'B1'],
+               ['je', 'für jede Einheit', 'je Kind', 'B2'], ['wider', 'gegen (gehoben)', 'wider Willen', 'C1'], ['gen', 'in Richtung (gehoben)', 'gen Himmel', 'C1']] },
+    { titel: 'bis + zweite Präposition', ar: 'bis مع حرف جرّ آخر',
+      kopf: ['Form', 'Kasus', 'Beispiel'],
+      zeilen: [['bis', '– (ohne Artikel)', 'bis Montag, bis Kairo, bis morgen'], ['bis zu', 'Dativ', 'bis zum Bahnhof, bis zur Ampel'],
+               ['bis an', 'Akkusativ', 'bis an die Grenze'], ['bis nach', '– (ohne Artikel)', 'bis nach Assuan'], ['bis in', 'Akkusativ', 'bis in die Nacht'], ['bis auf', 'Akkusativ', 'bis auf den letzten Platz']],
+      hinweis: 'مع bis zu يحدّد الحرف الثاني الحالة. و bis auf تعني أيضًا «ما عدا»: Alle bis auf einen sind gekommen.' },
+    { titel: 'entlang: Stellung und Kasus', ar: 'entlang قبل الاسم أو بعده (B1–B2)',
+      kopf: ['Stellung', 'Kasus', 'Beispiel'],
+      zeilen: [['nach dem Nomen', 'Akkusativ', 'Wir gehen den Nil entlang.'], ['vor dem Nomen', 'Dativ oder Genitiv', 'Entlang dem Fluss / Entlang des Flusses stehen Bäume.'], ['an … entlang', 'Dativ', 'Wir laufen am Ufer entlang.']] }
+  ],
+
+  // [Infinitiv + Präposition, Arabisch, Perfekt, Beispiel, Beispiel AR]
+  verben: {
+    a1: [
+      ['danken für', 'يشكر على', 'hat gedankt', 'Ich **danke** dir **für** die Blumen.', 'أشكرك على الزهور.'],
+      ['bezahlen für', 'يدفع ثمن', 'hat bezahlt', 'Ich **bezahle für** das Essen.', 'أدفع ثمن الطعام.'],
+      ['warten auf', 'ينتظر', 'hat gewartet', 'Ich **warte auf** den Bus.', 'أنتظر الأتوبيس.'],
+      ['spielen gegen', 'يلعب ضدّ', 'hat gespielt', 'Al Ahly **spielt gegen** Zamalek.', 'يلعب الأهلي ضدّ الزمالك.'],
+      ['gehen durch', 'يمشي عبر', 'ist gegangen', 'Wir **gehen durch** die Altstadt.', 'نمشي عبر المدينة القديمة.'],
+      ['kaufen für', 'يشتري لـ', 'hat gekauft', 'Ich **kaufe** ein Geschenk **für** meine Frau.', 'أشتري هدية لزوجتي.'],
+      ['fahren bis', 'يسافر حتى', 'ist gefahren', 'Der Bus **fährt bis** zum Bahnhof.', 'يسير الأتوبيس حتى المحطة.'],
+      ['schreiben an', 'يكتب إلى', 'hat geschrieben', 'Ich **schreibe** eine E-Mail **an** meinen Lehrer.', 'أكتب بريدًا إلكترونيًا لمعلّمي.']
+    ],
+    a2: [
+      ['sich interessieren für', 'يهتمّ بـ', 'hat sich interessiert', 'Ich **interessiere mich für** Fußball.', 'أهتمّ بكرة القدم.'],
+      ['sich freuen auf', 'يتطلّع بفرح إلى', 'hat sich gefreut', 'Wir **freuen uns auf** die Ferien.', 'نتطلّع إلى العطلة.'],
+      ['sich freuen über', 'يفرح بـ', 'hat sich gefreut', 'Sie **freut sich über** das Geschenk.', 'تفرح بالهدية.'],
+      ['denken an', 'يفكّر في', 'hat gedacht', 'Ich **denke** oft **an** meine Familie in Ägypten.', 'أفكّر كثيرًا في عائلتي في مصر.'],
+      ['sich kümmern um', 'يعتني بـ', 'hat sich gekümmert', 'Sie **kümmert sich um** ihre Mutter.', 'تعتني بأمها.'],
+      ['bitten um', 'يطلب', 'hat gebeten', 'Ich **bitte** Sie **um** Hilfe.', 'أطلب منك المساعدة. (رسمي)'],
+      ['sprechen über', 'يتكلّم عن', 'hat gesprochen', 'Wir **sprechen über** das Wetter.', 'نتكلّم عن الطقس.'],
+      ['sich ärgern über', 'يغضب من', 'hat sich geärgert', 'Er **ärgert sich über** den Lärm.', 'يغضب من الضوضاء.'],
+      ['sich entscheiden für', 'يقرّر اختيار', 'hat sich entschieden', 'Ich **habe mich für** den Abendkurs **entschieden**.', 'قرّرت اختيار الدورة المسائية.'],
+      ['sich bewerben um', 'يتقدّم لـ', 'hat sich beworben', 'Sie **bewirbt sich um** eine Stelle als Krankenschwester.', 'تتقدّم لوظيفة ممرّضة.'],
+      ['Angst haben um', 'يخاف على', 'hat Angst gehabt', 'Die Mutter **hat Angst um** ihr Kind.', 'تخاف الأم على طفلها.'],
+      ['glauben an', 'يؤمن بـ', 'hat geglaubt', 'Ich **glaube an** dich.', 'أنا أؤمن بك.']
+    ],
+    b1: [
+      ['sich bedanken für', 'يشكر على', 'hat sich bedankt', 'Ich **bedanke mich für** Ihre Einladung.', 'أشكرك على دعوتك. (رسمي)'],
+      ['sich entschuldigen für', 'يعتذر عن', 'hat sich entschuldigt', 'Er **entschuldigt sich für** die Verspätung.', 'يعتذر عن التأخير.'],
+      ['sich einsetzen für', 'يناضل من أجل', 'hat sich eingesetzt', 'Sie **setzt sich für** Kinderrechte **ein**.', 'تناضل من أجل حقوق الأطفال.'],
+      ['sein für / gegen', 'يؤيّد / يعارض', 'ist gewesen', 'Ich **bin für** mehr Radwege und **gegen** zu viele Autos.', 'أؤيّد مزيدًا من طرق الدراجات وأعارض كثرة السيارات.'],
+      ['protestieren gegen', 'يحتجّ على', 'hat protestiert', 'Die Bürger **protestieren gegen** die hohen Mieten.', 'يحتجّ المواطنون على الإيجارات المرتفعة.'],
+      ['sich wehren gegen', 'يدافع عن نفسه ضدّ', 'hat sich gewehrt', 'Er **wehrt sich gegen** die Kündigung.', 'يعترض على فصله من العمل.'],
+      ['es geht um', 'الأمر يتعلّق بـ', 'ist gegangen', 'In dem Artikel **geht es um** Integration.', 'يتناول المقال موضوع الاندماج.'],
+      ['sich handeln um', 'يتعلّق الأمر بـ', 'hat sich gehandelt', 'Es **handelt sich um** ein Missverständnis.', 'الأمر يتعلّق بسوء فهم.'],
+      ['sich bemühen um', 'يسعى إلى', 'hat sich bemüht', 'Wir **bemühen uns um** eine schnelle Lösung.', 'نسعى إلى حلّ سريع.'],
+      ['sich verlassen auf', 'يعتمد على', 'hat sich verlassen', 'Auf meinen Bruder kann ich **mich** immer **verlassen**.', 'أستطيع دائمًا الاعتماد على أخي.'],
+      ['sich gewöhnen an', 'يعتاد على', 'hat sich gewöhnt', 'Ich **habe mich an** das kalte Wetter **gewöhnt**.', 'اعتدت على الطقس البارد.'],
+      ['sich beschweren über', 'يشتكي من', 'hat sich beschwert', 'Die Nachbarn **beschweren sich über** die laute Musik.', 'يشتكي الجيران من الموسيقى العالية.']
+    ]
+  },
+
+  // [Präposition, Arabisch, Beispiel, Beispiel AR, Symbol, Hinweis]
+  praep: [
+    ['durch', 'عبر / بواسطة / بسبب (A1–B1)', 'Wir fahren **durch** [f:die] Stadt.', 'نسافر عبر المدينة.', 'durch', 'durch einen Freund، durch den Regen.'],
+    ['ohne', 'بدون (A1)', 'Ich gehe nicht **ohne** [m:meinen] Schirm.', 'لا أخرج بدون مظلّتي.', 'ohne', 'غالبًا بدون أداة: ohne Zucker، ohne Probleme.'],
+    ['gegen', 'ضدّ / حوالي (A2)', 'Ich nehme eine Tablette **gegen** [p:die] Schmerzen.', 'آخذ قرصًا ضدّ الألم.', 'gegen', 'gegen 8 Uhr، gegen Abend.'],
+    ['für', 'لـ / من أجل / لمدة (A1)', 'Die Blumen sind **für** [f:meine] Mutter.', 'الزهور لأمي.', 'fuer', 'für zwei Wochen، für 10 Euro، für mich.'],
+    ['um', 'حول / في الساعة (A1)', 'Wir sitzen **um** [m:den] Tisch.', 'نجلس حول الطاولة.', 'um', 'um 9 Uhr، um die Ecke، um 5 Euro billiger.'],
+    ['bis', 'حتى (A1)', 'Ich bleibe **bis** Sonntag.', 'أبقى حتى الأحد.', '', 'غالبًا بدون أداة. مع أداة: bis zum Ende.'],
+    ['entlang', 'على طول (B1)', 'Wir fahren [f:die] Küste **entlang**.', 'نسافر على طول الساحل.', '', 'بعد الاسم مع الـ Akkusativ.'],
+    ['pro', 'لكل (A2)', 'Ich trainiere dreimal **pro** Woche.', 'أتدرّب ثلاث مرات في الأسبوع.', '', 'غالبًا بدون أداة.'],
+    ['per', 'عن طريق / بواسطة (B1)', 'Die Rechnung kommt **per** Post.', 'تصل الفاتورة بالبريد.', '', 'غالبًا بدون أداة: per Telefon، per Fax.'],
+    ['je', 'لكل (B2)', 'Die Kinder bekommen **je** einen Apfel.', 'يحصل كل طفل على تفاحة.', '', 'je Person، je Stück.'],
+    ['um … herum', 'حول (B1)', 'Wir laufen **um** [m:den] See **herum**.', 'نجري حول البحيرة.', '', 'مع الزمن: um Weihnachten herum.'],
+    ['wider', 'ضدّ (C1)', 'Er hat **wider** [m:den] Rat des Arztes gehandelt.', 'تصرّف خلافًا لنصيحة الطبيب.', '', 'لغة رسمية أو أدبية: wider Willen، wider Erwarten.'],
+    ['gen', 'نحو (C1)', 'Das Schiff fährt **gen** Norden.', 'تبحر السفينة نحو الشمال.', '', 'لغة أدبية، بدون أداة.']
+  ],
+  praepHinweis: 'حروف الجرّ المتغيّرة مثل in، an، auf، über تأخذ الـ Akkusativ مع السؤال «إلى أين؟»، وستتعلّمها في الدرسين 33 و 34. أما الحروف في هذه القائمة فتأخذ الـ Akkusativ دائمًا.',
+
+  uebungen: [
+    { id: 'u1', typ: 'mc', titel: 'den, die oder das?', ar: 'اختر الأداة الصحيحة', niveau: 'A1', items: [
+      { s: 'Das Geschenk ist für ___ Lehrer. (der Lehrer)', o: ['den', 'dem', 'der'], a: 0, w: 'für + Akkusativ، der ← den.' },
+      { s: 'Wir gehen durch ___ Stadt. (die Stadt)', o: ['die', 'der', 'den'], a: 0, w: 'المؤنث لا يتغيّر ← die.' },
+      { s: 'Er ist gegen ___ Baum gefahren. (der Baum)', o: ['einen', 'einem', 'ein'], a: 0, w: 'gegen + Akkusativ ← einen.' },
+      { s: 'Ich komme ohne ___ Mann. (mein Mann)', o: ['meinen', 'meinem', 'mein'], a: 0, w: 'ohne + Akkusativ ← meinen.' },
+      { s: 'Die Kinder laufen um ___ Haus. (das Haus)', o: ['das', 'dem', 'den'], a: 0, w: 'المحايد لا يتغيّر ← das.' },
+      { s: 'Ich kaufe Brot für ___ Familie. (meine Familie)', o: ['meine', 'meiner', 'meinen'], a: 0, w: 'المؤنث ← meine.' },
+      { s: 'Wir fahren durch ___ Tunnel. (ein Tunnel)', o: ['einen', 'einem', 'ein'], a: 0, w: 'der Tunnel ← einen.' },
+      { s: 'Das Spiel gegen ___ Freunde war toll. (unsere Freunde)', o: ['unsere', 'unseren', 'unserer'], a: 0, w: 'الجمع لا يتغيّر ← unsere.' },
+      { s: 'Sie geht ___ Fluss entlang. (der Fluss)', o: ['den', 'dem', 'der'], a: 0, w: 'entlang بعد الاسم + Akkusativ ← den.' },
+      { s: 'Ohne ___ Kaffee kann ich nicht arbeiten. (mein Kaffee)', o: ['meinen', 'meinem', 'mein'], a: 0, w: 'ohne + Akkusativ ← meinen.' }
+    ] },
+    { id: 'u2', typ: 'luecke', titel: 'mich, dich, ihn …', ar: 'اكتب الضمير في الـ Akkusativ', niveau: 'A1', items: [
+      { s: 'Das Geschenk ist für ___. (du)', a: ['dich'], w: 'du ← dich.' },
+      { s: 'Wir gehen nicht ohne ___. (er)', a: ['ihn'], w: 'er ← ihn.' },
+      { s: 'Ist der Brief für ___? (ich)', a: ['mich'], w: 'ich ← mich.' },
+      { s: 'Ich habe nichts gegen ___. (sie, Singular)', a: ['sie'], w: 'sie ← sie.' },
+      { s: 'Die Pizza ist für ___. (wir)', a: ['uns'], w: 'wir ← uns.' },
+      { s: 'Ohne ___ macht es keinen Spaß. (ihr)', a: ['euch'], w: 'ihr ← euch.' },
+      { s: 'Herr Weber, dieser Anruf ist für ___. (Sie)', a: ['Sie'], w: 'Sie ← Sie.' },
+      { s: 'Ich kaufe Spielzeug für ___. (sie, Plural)', a: ['sie'], w: 'sie (جمع) ← sie.' }
+    ] },
+    { id: 'u3', typ: 'sortieren', titel: 'Welche Bedeutung hat „für“?', ar: 'صنّف معنى für', niveau: 'A2',
+      gruppen: ['Person / Zweck', 'Dauer', 'Preis'], items: [
+      { s: 'Das ist *für meine Schwester*.', a: 0, w: 'لشخص.' },
+      { s: 'Ich fahre *für drei Tage* weg.', a: 1, w: 'لمدة.' },
+      { s: 'Ich habe die Jacke *für 40 Euro* gekauft.', a: 2, w: 'بسعر.' },
+      { s: 'Ich lerne *für die Prüfung*.', a: 0, w: 'من أجل هدف.' },
+      { s: 'Sie bleibt *für ein Jahr* in Berlin.', a: 1, w: 'لمدة.' },
+      { s: 'Er verkauft sein Fahrrad *für 100 Euro*.', a: 2, w: 'بسعر.' },
+      { s: 'Wir sparen *für ein Auto*.', a: 0, w: 'من أجل هدف.' },
+      { s: 'Ich miete die Wohnung *für sechs Monate*.', a: 1, w: 'لمدة.' }
+    ] },
+    { id: 'u4', typ: 'mc', titel: 'Welche Präposition?', ar: 'اختر حرف الجرّ المناسب', niveau: 'A1–A2', items: [
+      { s: 'Wir gehen ___ den Wald.', o: ['durch', 'um', 'ohne'], a: 0, w: 'من جهة إلى جهة ← durch.' },
+      { s: 'Ich trinke Kaffee ___ Milch.', o: ['ohne', 'gegen', 'durch'], a: 0, w: 'بدون ← ohne.' },
+      { s: 'Ich brauche ein Medikament ___ Fieber.', o: ['gegen', 'für', 'um'], a: 0, w: 'دواء ضدّ مرض ← gegen.' },
+      { s: 'Der Supermarkt ist gleich ___ die Ecke.', o: ['um', 'durch', 'gegen'], a: 0, w: 'um die Ecke.' },
+      { s: 'Das Spiel beginnt ___ 18 Uhr.', o: ['um', 'gegen', 'für'], a: 0, w: 'الساعة بالضبط ← um.' },
+      { s: 'Ich komme ___ 18 Uhr, ich weiß es nicht genau.', o: ['gegen', 'um', 'für'], a: 0, w: 'حوالي ← gegen.' },
+      { s: 'Der Eintritt kostet 5 Euro ___ Person.', o: ['pro', 'per', 'für'], a: 0, w: 'لكل ← pro.' },
+      { s: 'Ich schicke die Fotos ___ WhatsApp.', o: ['per', 'pro', 'durch'], a: 0, w: 'عن طريق ← per.' },
+      { s: 'Der Zug fährt nur ___ Hamburg.', o: ['bis', 'um', 'gegen'], a: 0, w: 'حتى ← bis.' },
+      { s: 'Wir laufen den Strand ___.', o: ['entlang', 'durch', 'um'], a: 0, w: 'على طول ← entlang بعد الاسم.' }
+    ] },
+    { id: 'u5', typ: 'luecke', titel: 'Verben mit Präposition', ar: 'اكتب حرف الجرّ الذي يأتي مع الفعل', niveau: 'A2–B1', items: [
+      { s: 'Ich interessiere mich ___ Musik.', a: ['für'], w: 'sich interessieren für.' },
+      { s: 'Wir warten ___ den Zug.', a: ['auf'], w: 'warten auf.' },
+      { s: 'Sie kümmert sich ___ die Kinder.', a: ['um'], w: 'sich kümmern um.' },
+      { s: 'Ich denke oft ___ meine Heimat.', a: ['an'], w: 'denken an.' },
+      { s: 'Er bittet den Lehrer ___ Hilfe.', a: ['um'], w: 'bitten um.' },
+      { s: 'Die Mieter protestieren ___ die neue Regel.', a: ['gegen'], w: 'protestieren gegen.' },
+      { s: 'Wir freuen uns ___ den Urlaub im Sommer.', a: ['auf'], w: 'sich freuen auf = شيء في المستقبل.' },
+      { s: 'In dem Film geht es ___ eine Familie aus Kairo.', a: ['um'], w: 'es geht um.' },
+      { s: 'Ich danke dir ___ deine Hilfe.', a: ['für'], w: 'danken für.' },
+      { s: 'Er ärgert sich ___ seinen Chef.', a: ['über'], w: 'sich ärgern über.' }
+    ] },
+    { id: 'u6', typ: 'satzbau', titel: 'Sätze bauen', ar: 'رتّب الكلمات لتكوّن جملة صحيحة', niveau: 'A1–B1', items: [
+      { w: ['Das', 'Geschenk', 'ist', 'für', 'meinen', 'Bruder'], p: '.', alt: ['Für meinen Bruder ist das Geschenk'], ar: 'الهدية لأخي.', g: 'für + Akkusativ ← meinen Bruder.' },
+      { w: ['Wir', 'fahren', 'durch', 'den', 'Tunnel'], p: '.', alt: ['Durch den Tunnel fahren wir'], ar: 'نمرّ عبر النفق.', g: 'durch + Akkusativ ← den Tunnel.' },
+      { w: ['Ich', 'trinke', 'Tee', 'ohne', 'Zucker'], p: '.', alt: ['Ohne Zucker trinke ich Tee'], ar: 'أشرب الشاي بدون سكر.', g: 'ohne بدون أداة.' },
+      { w: ['Gehen', 'Sie', 'die', 'Straße', 'entlang'], p: '.', alt: [], ar: 'امشِ على طول الشارع.', g: 'entlang في آخر العبارة بعد الاسم.' },
+      { w: ['Ich', 'interessiere', 'mich', 'für', 'Geschichte'], p: '.', alt: ['Für Geschichte interessiere ich mich'], ar: 'أهتمّ بالتاريخ.', g: 'sich interessieren für.' },
+      { w: ['Wir', 'kommen', 'gegen', 'acht', 'Uhr'], p: '.', alt: ['Gegen acht Uhr kommen wir'], ar: 'نأتي حوالي الثامنة.', g: 'gegen = حوالي.' }
+    ] },
+    { id: 'u7', typ: 'fehler', titel: 'Finde den Fehler', ar: 'اضغط على الكلمة الخطأ', niveau: 'A1–A2', items: [
+      { s: 'Das ist für meinem Vater.', f: 3, k: 'meinen', w: 'für + Akkusativ ← meinen.' },
+      { s: 'Wir gehen durch dem Park.', f: 3, k: 'den', w: 'durch + Akkusativ ← den.' },
+      { s: 'Ich komme ohne mein Bruder.', f: 3, k: 'meinen', w: 'ohne + Akkusativ، der Bruder ← meinen.' },
+      { s: 'Ist das Geschenk für mir oder für dich?', f: 4, k: 'mich', w: 'für + Akkusativ ← mich.' },
+      { s: 'Er fährt gegen einem Baum.', f: 3, k: 'einen', w: 'gegen + Akkusativ ← einen.' },
+      { s: 'Wir sitzen um dem Tisch.', f: 3, k: 'den', w: 'um + Akkusativ ← den.' },
+      { s: 'Ich warte für den Bus.', f: 2, k: 'auf', w: 'warten auf.' },
+      { s: 'Sie interessiert sich über Kunst.', f: 3, k: 'für', w: 'sich interessieren für.' }
+    ] },
+    { id: 'u8', typ: 'mc', titel: 'Akkusativ-Präpositionen B1–C1', ar: 'معانٍ في المستويات العليا', niveau: 'B1–C1', items: [
+      { s: 'Die Preise sind ___ zehn Prozent gestiegen.', o: ['um', 'für', 'gegen'], a: 0, w: 'مقدار الفرق ← um.' },
+      { s: 'Das Haus wurde ___ ein Feuer zerstört.', o: ['durch', 'für', 'ohne'], a: 0, w: 'السبب مع المبني للمجهول ← durch.' },
+      { s: 'Ich habe den Job ___ eine Freundin bekommen.', o: ['durch', 'gegen', 'um'], a: 0, w: 'عن طريق شخص ← durch.' },
+      { s: 'Jeder Teilnehmer bekommt ___ zwei Tickets.', o: ['je', 'per', 'wider'], a: 0, w: 'لكل واحد ← je.' },
+      { s: 'Er hat ___ Willen zugestimmt.', o: ['wider', 'gen', 'je'], a: 0, w: 'تعبير ثابت: wider Willen = رغمًا عنه.' },
+      { s: 'Die Störche fliegen im Herbst ___ Süden.', o: ['gen', 'je', 'per'], a: 0, w: 'نحو ← gen (لغة أدبية).' },
+      { s: 'Alle ___ auf einen Schüler haben bestanden.', o: ['bis', 'um', 'gegen'], a: 0, w: 'bis auf = ما عدا.' },
+      { s: 'Ich bin ___ den neuen Plan, er ist zu teuer.', o: ['gegen', 'für', 'um'], a: 0, w: 'معارض ← gegen.' }
+    ] }
+  ],
+
+  hoeren: [
+    { id: 'h1', titel: 'Ein Geschenk für Mama', ar: 'هدية لماما', niveau: 'A1', stimme: 'w',
+      saetze: [
+        'Morgen hat meine Mutter Geburtstag, und ich suche ein Geschenk **für** sie.',
+        'Ich gehe **durch** die ganze Stadt, aber ich finde nichts.',
+        'Dann sehe ich **um** die Ecke ein kleines Geschäft.',
+        'Dort gibt es schöne Tücher **für** 25 Euro.',
+        'Ich kaufe ein rotes Tuch und eine Karte **für** meinen Vater.',
+        'Er soll auch etwas schreiben, denn **ohne** ihn ist die Karte nicht komplett.',
+        'Ich bin **gegen** sechs Uhr wieder zu Hause.',
+        'Ich freue mich schon auf das Gesicht meiner Mutter.'
+      ],
+      fragen: [
+        { s: 'Für wen sucht die Sprecherin ein Geschenk?', o: ['für ihre Mutter', 'für ihren Vater', 'für ihre Schwester'], a: 0, w: 'Morgen hat meine Mutter Geburtstag, und ich suche ein Geschenk für sie.' },
+        { s: 'Wo findet sie das Geschäft?', o: ['um die Ecke', 'im Bahnhof', 'im Kaufhaus'], a: 0, w: 'Dann sehe ich um die Ecke ein kleines Geschäft.' },
+        { s: 'Wie viel kostet ein Tuch?', o: ['25 Euro', '15 Euro', '35 Euro'], a: 0, w: 'Dort gibt es schöne Tücher für 25 Euro.' },
+        { s: 'Wann ist sie wieder zu Hause?', o: ['gegen sechs Uhr', 'um acht Uhr', 'am Morgen'], a: 0, w: 'Ich bin gegen sechs Uhr wieder zu Hause.' }
+      ] },
+    { id: 'h2', titel: 'Eine Fahrradtour am Nil', ar: 'رحلة بالدرّاجة على النيل', niveau: 'A2–B1', stimme: 'm',
+      saetze: [
+        'Letzten Winter habe ich mit Freunden eine Fahrradtour in Luxor gemacht.',
+        'Wir sind morgens den Nil **entlang** gefahren und dann **durch** kleine Dörfer.',
+        'Die Tour hat 15 Euro **pro** Person gekostet, das Fahrrad inklusive.',
+        'Die Tour habe ich **durch** eine Internetseite gefunden und **per** E-Mail gebucht.',
+        'Mittags sind wir **um** einen großen Tempel **herum** gelaufen.',
+        'Leider ist mein Freund **gegen** einen Stein gefahren und hingefallen.',
+        'Zum Glück hatte der Guide Pflaster und eine Creme **gegen** Schmerzen dabei.',
+        '**Ohne** ihn wäre der Tag nicht so schön gewesen.'
+      ],
+      fragen: [
+        { s: 'Wo hat der Sprecher die Tour gemacht?', o: ['in Luxor', 'in Assuan', 'in Kairo'], a: 0, w: 'eine Fahrradtour in Luxor.' },
+        { s: 'Wie viel hat die Tour gekostet?', o: ['15 Euro pro Person', '15 Euro für alle', '50 Euro pro Person'], a: 0, w: 'Die Tour hat 15 Euro pro Person gekostet.' },
+        { s: 'Wie hat er die Tour gebucht?', o: ['per E-Mail', 'per Telefon', 'im Hotel'], a: 0, w: 'per E-Mail gebucht.' },
+        { s: 'Was ist dem Freund passiert?', o: ['Er ist gegen einen Stein gefahren.', 'Er hat sein Fahrrad verloren.', 'Er war krank.'], a: 0, w: 'Leider ist mein Freund gegen einen Stein gefahren und hingefallen.' }
+      ] }
+  ],
+
+  test: [
+    { typ: 'mc', s: 'Das Buch ist für ___ Sohn.', o: ['meinen', 'meinem', 'mein'], a: 0, w: 'für + Akkusativ ← meinen.' },
+    { typ: 'mc', s: 'Wir gehen durch ___ Park.', o: ['den', 'dem', 'der'], a: 0, w: 'durch + Akkusativ ← den.' },
+    { typ: 'mc', s: 'Ich komme nicht ohne ___.', o: ['dich', 'dir', 'du'], a: 0, w: 'ohne + Akkusativ ← dich.' },
+    { typ: 'mc', s: 'Er hat etwas gegen ___.', o: ['ihn', 'ihm', 'er'], a: 0, w: 'gegen + Akkusativ ← ihn.' },
+    { typ: 'mc', s: 'Der Film beginnt ___ 20 Uhr.', o: ['um', 'gegen', 'für'], a: 0, w: 'الساعة بالضبط ← um.' },
+    { typ: 'mc', s: 'Ich brauche Tabletten ___ Kopfschmerzen.', o: ['gegen', 'für', 'ohne'], a: 0, w: 'ضدّ ← gegen.' },
+    { typ: 'mc', s: 'Wir fahren ___ eine Woche nach Alexandria.', o: ['für', 'um', 'durch'], a: 0, w: 'لمدة ← für.' },
+    { typ: 'mc', s: 'Gehen Sie den Fluss ___.', o: ['entlang', 'durch', 'um'], a: 0, w: 'entlang بعد الاسم.' },
+    { typ: 'mc', s: 'Der Kurs kostet 100 Euro ___ Monat.', o: ['pro', 'per', 'um'], a: 0, w: 'لكل ← pro.' },
+    { typ: 'mc', s: 'Ich interessiere mich ___ Sport.', o: ['für', 'um', 'gegen'], a: 0, w: 'sich interessieren für.' },
+    { typ: 'mc', s: 'Die Miete ist ___ 30 Euro teurer geworden.', o: ['um', 'für', 'durch'], a: 0, w: 'مقدار الفرق ← um.' },
+    { typ: 'mc', s: 'Es geht ___ deine Zukunft.', o: ['um', 'für', 'durch'], a: 0, w: 'es geht um.' },
+    { typ: 'luecke', s: 'Die Karte ist für ___ Oma. (meine)', a: ['meine'], w: 'المؤنث لا يتغيّر ← meine.' },
+    { typ: 'luecke', s: 'Wir sitzen um ___ Tisch. (der)', a: ['den'], w: 'um + Akkusativ ← den.' },
+    { typ: 'luecke', s: 'Ich gehe nicht ohne ___. (er)', a: ['ihn'], w: 'er ← ihn.' },
+    { typ: 'luecke', s: 'Das Auto ist gegen ___ Wand gefahren. (eine)', a: ['eine'], w: 'المؤنث ← eine.' },
+    { typ: 'luecke', s: 'Ich warte ___ meine Freundin.', a: ['auf'], w: 'warten auf.' },
+    { typ: 'luecke', s: 'Sie kümmert sich ___ ihren Opa.', a: ['um'], w: 'sich kümmern um.' },
+    { typ: 'luecke', s: 'Ich schicke dir das Dokument ___ E-Mail.', a: ['per'], w: 'عن طريق ← per.' },
+    { typ: 'luecke', s: 'Vielen Dank ___ die Einladung!', a: ['für'], w: 'Dank für.' }
+  ]
+};

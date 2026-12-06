@@ -46,11 +46,11 @@ window.GR_DATA.dativ = {
             ['Ich schenke sie [f:meiner Mutter].', 'أهديها لأمي.'],
             ['Zeigst du **mir** das Foto?', 'هل تريني الصورة؟']] },
     { titel: 'Präpositionen mit Dativ', ar: 'حروف الجر مع Dativ', svg: 'dat-praep',
-      text: 'بعد aus و bei و mit و nach و seit و von و zu و gegenüber يأتي الاسم دائمًا في الـ Dativ. وانتبه إلى الاختصارات مثل zum و zur و beim و vom (الجدول في قسم «الجداول»). وفي قسم «حروف الجر» القائمة كاملة، ومعها حروف المستويات B1 إلى C1 مثل ab و außer و dank و laut و gemäß.',
+      text: 'بعد aus، bei، mit، nach، seit، von، zu، gegenüber يأتي الاسم دائمًا في الـ Dativ. وانتبه إلى الاختصارات مثل zum، zur، beim، vom (الجدول في قسم «الجداول»). وفي قسم «حروف الجر» القائمة كاملة، ومعها حروف المستويات B1 إلى C1 مثل ab، außer، dank، laut، gemäß.',
       bsp: [['Ich fahre mit [m:dem Bus] zur Arbeit.', 'أذهب إلى العمل بالحافلة.'],
             ['Nach [m:dem Unterricht] gehe ich [m:zum Arzt].', 'بعد الدرس أذهب إلى الطبيب.']] },
     { titel: 'Feste Ausdrücke mit Dativ', ar: 'تعبيرات يومية (A1–A2)', svg: '',
-      text: 'في عبارات كثيرة نستخدم الـ Dativ لنعبّر عن الحال أو الشعور: Wie geht es dir? و Mir ist kalt. و Das tut mir leid. و Das ist mir egal. وفيها يكون الشخص في الـ Dativ لا في الـ Nominativ.',
+      text: 'في عبارات كثيرة نستخدم الـ Dativ لنعبّر عن الحال أو الشعور: Wie geht es dir? و Mir ist kalt.، Das tut mir leid.، Das ist mir egal. وفيها يكون الشخص في الـ Dativ لا في الـ Nominativ.',
       bsp: [['Wie geht es **dir**? – Danke, **mir** geht es gut.', 'كيف حالك؟ – شكرًا، أنا بخير.'],
             ['Das tut **mir** leid.', 'أنا آسف.'],
             ['Ist **dir** kalt?', 'هل تشعر بالبرد؟']] }
