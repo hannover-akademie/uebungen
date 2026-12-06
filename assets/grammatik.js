@@ -326,6 +326,63 @@
       w.forEach(function (k, i) { s += '<g transform="translate(' + (8 + i * 126) + ',8)">' + ICON[k === 'für' ? 'fuer' : k]() + T(55, 132, k, { s: 19 }) + '</g>'; });
       return '<svg viewBox="0 0 640 175" role="img" aria-label="durch, ohne, gegen, für, um">' + PFEIL + s +
         T(320, 168, 'D – O – G – F – U  ·  immer + Akkusativ', { s: 15, c: C.gold }) + '</svg>';
+    },
+    // ----- Dativ -----
+    'dat-szene': function () {
+      var box = function (x, f) { return '<rect x="' + x + '" y="15" width="180" height="150" rx="16" fill="' + f + '"/>'; };
+      return '<svg viewBox="0 0 640 230" role="img" aria-label="Die Mutter gibt dem Kind einen Ball">' + PFEIL +
+        box(10, '#eef3fb') + '<circle cx="100" cy="55" r="22" fill="#f2c9a0" stroke="#12355b" stroke-width="2"/><path d="M78,40 q22,-26 44,0 v18 q-22,-8 -44,0z" fill="#334155"/>' +
+        '<path d="M66,140 Q68,85 100,82 Q132,85 134,140 z" fill="' + C.f + '"/>' + T(100, 158, 'Die Mutter', { c: C.f, s: 18 }) +
+        box(230, '#fff7e6') + '<circle cx="320" cy="72" r="17" fill="#f2c9a0" stroke="#12355b" stroke-width="2"/><path d="M296,140 Q298,96 320,94 Q342,96 344,140 z" fill="' + C.n + '"/>' +
+        '<path d="M344,112 l26,-8" stroke="#f2c9a0" stroke-width="7" stroke-linecap="round"/>' + T(320, 158, 'dem Kind', { c: C.n, s: 18 }) +
+        box(450, '#eef3fb') + '<circle cx="540" cy="80" r="34" fill="#fde047" stroke="#12355b" stroke-width="2"/><path d="M506,80 h68 M540,46 q-18,34 0,68 M540,46 q18,34 0,68" stroke="#12355b" stroke-width="2" fill="none"/>' + T(540, 158, 'einen Ball', { c: C.m, s: 18 }) +
+        '<path d="M150,60 Q320,-4 500,52" stroke="' + C.gold + '" stroke-width="4" fill="none" marker-end="url(#pfg)"/>' + T(210, 30, 'gibt', { s: 18 }) +
+        '<rect x="10" y="178" width="180" height="40" rx="20" fill="' + C.navy + '"/>' + T(100, 204, 'Wer? → Nominativ', { c: '#fff', s: 14 }) +
+        '<rect x="230" y="178" width="180" height="40" rx="20" fill="' + C.gold + '"/>' + T(320, 204, 'Wem? → Dativ', { c: '#fff', s: 14 }) +
+        '<rect x="450" y="178" width="180" height="40" rx="20" fill="#5d6779"/>' + T(540, 204, 'Was? → Akkusativ', { c: '#fff', s: 14 }) + '</svg>';
+    },
+    'dat-artikel': function () {
+      var sp = [['der', 'dem', C.m, 'maskulin', ''], ['die', 'der', C.f, 'feminin', ''], ['das', 'dem', C.n, 'neutral', ''], ['die', 'den', C.p, 'Plural', '+ n']], s = '';
+      sp.forEach(function (k, i) {
+        var x = 20 + i * 155;
+        s += '<rect x="' + x + '" y="10" width="135" height="200" rx="14" fill="#fff7e6" stroke="' + C.gold + '" stroke-width="3"/>' +
+          T(x + 67, 34, k[3], { s: 14, w: 600, c: '#5d6779' }) +
+          '<rect x="' + (x + 22) + '" y="46" width="91" height="44" rx="10" fill="' + k[2] + '"/>' + T(x + 67, 76, k[0], { c: '#fff', s: 22 }) +
+          '<line x1="' + (x + 67) + '" y1="96" x2="' + (x + 67) + '" y2="132" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/>' +
+          '<rect x="' + (x + 22) + '" y="140" width="91" height="44" rx="10" fill="' + k[2] + '" stroke="' + C.gold + '" stroke-width="4"/>' + T(x + 67, 170, k[1], { c: '#fff', s: 22 }) +
+          (k[4] ? '<rect x="' + (x + 92) + '" y="124" width="40" height="24" rx="12" fill="' + C.gold + '"/>' + T(x + 112, 141, k[4], { c: '#fff', s: 13 }) : '');
+      });
+      return '<svg viewBox="0 0 640 250" role="img" aria-label="der wird dem, die wird der, das wird dem, die Plural wird den">' + PFEIL + s +
+        T(10, 82, 'N', { a: 'start', s: 13, c: '#5d6779' }) + T(10, 176, 'D', { a: 'start', s: 13, c: '#5d6779' }) +
+        T(320, 240, 'Im Dativ ändern sich alle Artikel. Plural: den Kinder + n', { s: 16, c: C.navy }) + '</svg>';
+    },
+    'dat-ein': function () {
+      var w = [['ein', 'einem', C.m, 'maskulin + neutral'], ['eine', 'einer', C.f, 'feminin'], ['meine', 'meinen', C.p, 'Plural']], s = '';
+      w.forEach(function (k, i) {
+        var y = 14 + i * 64;
+        s += T(10, y + 30, k[3], { a: 'start', s: 13, w: 600, c: '#5d6779' }) +
+          '<rect x="150" y="' + y + '" width="140" height="48" rx="12" fill="' + k[2] + '"/>' + T(220, y + 32, k[0], { c: '#fff', s: 22 }) +
+          '<line x1="300" y1="' + (y + 24) + '" x2="430" y2="' + (y + 24) + '" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/>' +
+          '<rect x="440" y="' + y + '" width="180" height="48" rx="12" fill="' + k[2] + '" stroke="' + C.gold + '" stroke-width="4"/>' + T(530, y + 32, k[1], { c: '#fff', s: 22 });
+      });
+      return '<svg viewBox="0 0 640 210" role="img" aria-label="ein wird einem, eine wird einer, meine wird meinen">' + PFEIL + s + '</svg>';
+    },
+    'dat-pronomen': function () {
+      var w = [['ich', 'mir'], ['du', 'dir'], ['er / es', 'ihm'], ['sie', 'ihr'], ['wir', 'uns'], ['ihr', 'euch'], ['sie / Sie', 'ihnen / Ihnen']], s = '';
+      w.forEach(function (k, i) {
+        var x = 6 + i * 90, wd = 84;
+        s += '<rect x="' + x + '" y="12" width="' + wd + '" height="44" rx="22" fill="' + C.navy + '"/>' + T(x + wd / 2, 40, k[0], { c: '#fff', s: k[0].length > 5 ? 14 : 18 }) +
+          '<line x1="' + (x + wd / 2) + '" y1="62" x2="' + (x + wd / 2) + '" y2="96" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/>' +
+          '<rect x="' + x + '" y="104" width="' + wd + '" height="44" rx="22" fill="' + C.gold + '"/>' + T(x + wd / 2, 132, k[1], { c: '#fff', s: k[1].length > 5 ? 13 : 18 });
+      });
+      return '<svg viewBox="0 0 640 190" role="img" aria-label="ich mir, du dir, er ihm, sie ihr, wir uns, ihr euch, sie ihnen">' + PFEIL + s +
+        T(320, 180, 'Kannst du mir helfen? · Wie geht es Ihnen?', { s: 15, c: '#5d6779' }) + '</svg>';
+    },
+    'dat-praep': function () {
+      var w = ['aus', 'bei', 'mit', 'nach', 'seit', 'von', 'zu'], s = '';
+      w.forEach(function (k, i) { s += '<g transform="translate(' + (6 + i * 90) + ',6) scale(.78)">' + ICON[k]() + T(55, 134, k, { s: 22 }) + '</g>'; });
+      return '<svg viewBox="0 0 640 140" role="img" aria-label="aus, bei, mit, nach, seit, von, zu">' + PFEIL + s +
+        T(320, 134, 'aus · bei · mit · nach · seit · von · zu  ·  immer + Dativ', { s: 15, c: C.gold }) + '</svg>';
     }
   };
   var ICON = {
@@ -333,7 +390,15 @@
     fuer: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><rect x="28" y="48" width="54" height="44" rx="4" fill="#dc2626"/><rect x="24" y="38" width="62" height="14" rx="3" fill="#ef4444"/><rect x="51" y="38" width="8" height="54" fill="#e8a33d"/><path d="M55,38 q-18,-20 -22,-4 q4,8 22,4 q18,4 22,-4 q-4,-16 -22,4z" fill="#e8a33d"/>'; },
     gegen: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><rect x="72" y="18" width="18" height="76" fill="#94a3b8"/><path d="M72,30 h18 M72,46 h18 M72,62 h18 M72,78 h18" stroke="#64748b" stroke-width="2"/><line x1="12" y1="56" x2="66" y2="56" stroke="#e8a33d" stroke-width="5" marker-end="url(#pfg)"/><path d="M66,44 l-6,-8 M66,68 l-6,8" stroke="#dc2626" stroke-width="3"/>'; },
     ohne: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><path d="M34,40 h40 l-6,46 h-28z" fill="#fff" stroke="#12355b" stroke-width="3"/><path d="M74,50 q14,2 10,16 q-3,8 -12,8" fill="none" stroke="#12355b" stroke-width="3"/><circle cx="55" cy="55" r="38" fill="none" stroke="#dc2626" stroke-width="6"/><line x1="28" y1="28" x2="82" y2="82" stroke="#dc2626" stroke-width="6"/>'; },
-    um: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><ellipse cx="55" cy="58" rx="20" ry="14" fill="#a16207"/><path d="M34,30 A34,30 0 1 1 20,62" fill="none" stroke="#e8a33d" stroke-width="5" marker-end="url(#pfg)"/>'; }
+    um: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><ellipse cx="55" cy="58" rx="20" ry="14" fill="#a16207"/><path d="M34,30 A34,30 0 1 1 20,62" fill="none" stroke="#e8a33d" stroke-width="5" marker-end="url(#pfg)"/>'; },
+    // Dativ-Präpositionen
+    aus: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><path d="M14,52 L42,28 L70,52 V92 H14z" fill="#c7d2e3" stroke="#12355b" stroke-width="3"/><rect x="32" y="64" width="20" height="28" fill="#1d2433"/><line x1="46" y1="78" x2="98" y2="78" stroke="#e8a33d" stroke-width="5" marker-end="url(#pfg)"/>'; },
+    bei: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><path d="M12,50 L40,26 L68,50 V92 H12z" fill="#c7d2e3" stroke="#12355b" stroke-width="3"/><rect x="30" y="64" width="18" height="28" fill="#1d2433"/><circle cx="84" cy="50" r="9" fill="#f2c9a0" stroke="#12355b" stroke-width="2"/><path d="M72,92 Q72,64 84,62 Q96,64 96,92z" fill="#e8a33d"/>'; },
+    mit: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><circle cx="36" cy="40" r="11" fill="#f2c9a0" stroke="#12355b" stroke-width="2"/><path d="M20,92 Q20,58 36,56 Q52,58 52,92z" fill="#2563eb"/><circle cx="74" cy="40" r="11" fill="#f2c9a0" stroke="#12355b" stroke-width="2"/><path d="M58,92 Q58,58 74,56 Q90,58 90,92z" fill="#dc2626"/><path d="M48,72 h14" stroke="#e8a33d" stroke-width="6" stroke-linecap="round"/>'; },
+    nach: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><line x1="12" y1="78" x2="62" y2="78" stroke="#e8a33d" stroke-width="5" marker-end="url(#pfg)"/><path d="M80,84 C62,58 64,30 80,30 C96,30 98,58 80,84z" fill="#dc2626"/><circle cx="80" cy="46" r="7" fill="#fff"/>'; },
+    seit: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><rect x="18" y="22" width="74" height="62" rx="8" fill="#fff" stroke="#12355b" stroke-width="3"/><rect x="18" y="22" width="74" height="14" rx="6" fill="#dc2626"/><circle cx="32" cy="58" r="6" fill="#12355b"/><line x1="40" y1="58" x2="88" y2="58" stroke="#e8a33d" stroke-width="5" marker-end="url(#pfg)"/><path d="M30,94 h50" stroke="#94a3b8" stroke-width="3" stroke-dasharray="4 4"/>'; },
+    von: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><path d="M28,70 C12,46 14,20 28,20 C42,20 44,46 28,70z" fill="#16a34a"/><circle cx="28" cy="34" r="6" fill="#fff"/><line x1="40" y1="80" x2="98" y2="80" stroke="#e8a33d" stroke-width="5" marker-end="url(#pfg)"/>'; },
+    zu: function () { return '<rect x="5" y="5" width="100" height="100" rx="18" fill="#eef3fb"/><line x1="10" y1="72" x2="62" y2="72" stroke="#e8a33d" stroke-width="5" marker-end="url(#pfg)"/><circle cx="82" cy="40" r="10" fill="#f2c9a0" stroke="#12355b" stroke-width="2"/><path d="M68,94 Q68,58 82,56 Q96,58 96,94z" fill="#16a34a"/>'; }
   };
   function svgEl(name) { var d = el('div', 'gr-svg'); if (!SVG[name]) return null; d.innerHTML = SVG[name](); return d; }
   function iconEl(name) { if (!ICON[name]) return null; var d = el('div', 'gr-icon'); d.innerHTML = '<svg viewBox="0 0 110 110">' + PFEIL + ICON[name]() + '</svg>'; return d; }
@@ -481,12 +546,12 @@
       });
       if (!n) liste.appendChild(ar('p', 'gr-leer', 'لا توجد نتائج.'));
     }
-    add(inhalt, add(el('article', 'gr-karte'), add(el('h2'), document.createTextNode('Verben mit Akkusativ'), ar('small', null, 'أفعال تأخذ مفعولًا به حسب المستوى (Netzwerk neu)')),
-      ar('p', 'gr-text', 'كل فعل مع التصريف الثالث (Perfekt) ومثال. المفعول به في المثال ملوّن حسب الجنس.'), leiste, suche, liste));
+    add(inhalt, add(el('article', 'gr-karte'), add(el('h2'), document.createTextNode(D.verbenTitel || 'Verben mit Akkusativ'), ar('small', null, D.verbenAr || 'أفعال تأخذ مفعولًا به حسب المستوى (Netzwerk neu)')),
+      ar('p', 'gr-text', D.verbenText || 'كل فعل مع التصريف الثالث (Perfekt) ومثال. المفعول به في المثال ملوّن حسب الجنس.'), leiste, suche, liste));
     zeichnen();
   }
   function praep() {
-    add(inhalt, add(el('article', 'gr-karte'), add(el('h2'), document.createTextNode('Präpositionen mit Akkusativ'), ar('small', null, 'حروف الجر التي تأخذ دائمًا Akkusativ')), svgEl('praep')));
+    add(inhalt, add(el('article', 'gr-karte'), add(el('h2'), document.createTextNode(D.praepTitel || 'Präpositionen mit Akkusativ'), ar('small', null, D.praepAr || 'حروف الجر التي تأخذ دائمًا Akkusativ')), svgEl(D.praepSvg || 'praep')));
     var g = el('div', 'gr-praep');
     D.praep.forEach(function (p) {
       g.appendChild(add(el('div', 'gr-praep-k'), iconEl(p[4]) || el('div', 'gr-icon gr-icon-leer', p[0]),
@@ -634,7 +699,7 @@
 
   // ---------- Hören ----------
   function hoeren() {
-    add(inhalt, add(el('article', 'gr-karte gr-info'), ar('p', 'gr-text', 'استمع إلى النص، وتابع الجملة المقروءة وهي تُظلَّل. كلمات الـ Akkusativ ملوّنة حسب الجنس. ثم أجب عن الأسئلة. يمكنك إخفاء النص لتتدرّب على الفهم بالسمع فقط.')));
+    add(inhalt, add(el('article', 'gr-karte gr-info'), ar('p', 'gr-text', D.hoerenInfo || 'استمع إلى النص، وتابع الجملة المقروءة وهي تُظلَّل. كلمات الـ Akkusativ ملوّنة حسب الجنس. ثم أجب عن الأسئلة. يمكنك إخفاء النص لتتدرّب على الفهم بالسمع فقط.')));
     D.hoeren.forEach(function (h) {
       var text = el('div', 'gr-hoertext'), saetze = [];
       h.saetze.forEach(function (s, i) { var sp = txt(s, 'span', 'gr-hs'); sp.onclick = function () { start(i, true); }; saetze.push(sp); text.appendChild(sp); text.appendChild(document.createTextNode(' ')); });
@@ -693,7 +758,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261206e';
+  sc.src = 'grammatik/' + M + '.js?v=20261206f';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);
