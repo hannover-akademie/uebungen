@@ -13,7 +13,7 @@ window.HA_CONFIG = {
   // Wortschatztrainer: fertige Kapitel je Kurs (Dateien wortschatz/<kurs>/k<N>.js)
   wortschatz: { a1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], a2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], b1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], b2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], c1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
   // Grammatiktrainer: fertige Module (Dateien grammatik/<modul>.js)
-  grammatik: ['akkusativ', 'dativ', 'possessivartikel'],
+  grammatik: ['akkusativ', 'dativ', 'possessivartikel', 'artikel-interrogativ'],
   kurse: [
     {
       id: 'a1',

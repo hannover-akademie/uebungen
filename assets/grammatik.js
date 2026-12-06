@@ -424,6 +424,37 @@
         '<line x1="430" y1="80" x2="458" y2="66" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/><line x1="430" y1="112" x2="458" y2="124" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/>' +
         ding(468, 40, 'ihr Auto', C.f) + ding(468, 106, 'ihre Tasche', C.f) +
         T(320, 216, 'Der Besitzer entscheidet: er → sein, sie → ihr', { s: 16, c: C.navy }) + '</svg>';
+    },
+    // ----- welcher / dieser -----
+    'dies-szene': function () {
+      var pulli = function (x, farbe, gewaehlt) {
+        return '<g transform="translate(' + x + ',92)">' + (gewaehlt ? '<rect x="-44" y="-22" width="88" height="88" rx="12" fill="none" stroke="' + C.gold + '" stroke-width="4"/>' : '') +
+          '<line x1="0" y1="-20" x2="0" y2="-4" stroke="#64748b" stroke-width="2"/><path d="M-30,0 L-12,-8 h24 L30,0 L26,18 L16,14 V56 H-16 V14 L-26,18z" fill="' + farbe + '" stroke="#12355b" stroke-width="2"/></g>';
+      };
+      var person = function (cx, farbe) {
+        return '<circle cx="' + cx + '" cy="118" r="18" fill="#f2c9a0" stroke="#12355b" stroke-width="2"/><path d="M' + (cx - 26) + ',190 Q' + (cx - 24) + ',142 ' + cx + ',140 Q' + (cx + 24) + ',142 ' + (cx + 26) + ',190 z" fill="' + farbe + '"/>';
+      };
+      var blase = function (x, y, w, txt, farbe) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="40" rx="14" fill="#fff" stroke="' + farbe + '" stroke-width="2.5"/>' + T(x + w / 2, y + 26, txt, { s: 16, c: farbe }); };
+      return '<svg viewBox="0 0 640 230" role="img" aria-label="Welcher Pullover gefällt dir? – Dieser hier!">' + PFEIL +
+        '<rect x="150" y="50" width="340" height="140" rx="14" fill="#f6f8fc"/><line x1="170" y1="72" x2="470" y2="72" stroke="#64748b" stroke-width="4"/>' +
+        pulli(230, C.m, true) + pulli(320, C.f, false) + pulli(410, C.n, false) +
+        person(70, C.navy) + person(570, C.f) +
+        blase(8, 8, 250, 'Welcher Pullover gefällt dir?', C.navy) + blase(440, 8, 192, 'Dieser hier!', C.gold) +
+        '<path d="M548,150 Q420,214 262,170" stroke="' + C.gold + '" stroke-width="4" fill="none" marker-end="url(#pfg)"/>' +
+        T(320, 222, 'welcher? → dieser · welche? → diese · welches? → dieses', { s: 15, c: C.navy }) + '</svg>';
+    },
+    'dies-endungen': function () {
+      var sp = [['maskulin', 'der', 'er', C.m], ['feminin', 'die', 'e', C.f], ['neutral', 'das', 'es', C.n], ['Plural', 'die', 'e', C.p]], s = '';
+      sp.forEach(function (k, i) {
+        var x = 20 + i * 155, end = '<tspan fill="' + C.gold + '">' + k[2] + '</tspan>';
+        s += '<rect x="' + x + '" y="10" width="135" height="200" rx="14" fill="#f6f8fc" stroke="#dde3ee" stroke-width="1.5"/>' +
+          T(x + 67, 34, k[0], { s: 14, w: 600, c: '#5d6779' }) +
+          '<rect x="' + (x + 22) + '" y="46" width="91" height="40" rx="10" fill="' + k[3] + '"/>' + T(x + 67, 73, k[1], { c: '#fff', s: 21 }) +
+          '<line x1="' + (x + 67) + '" y1="92" x2="' + (x + 67) + '" y2="116" stroke="' + C.gold + '" stroke-width="4" marker-end="url(#pfg)"/>' +
+          T(x + 67, 150, 'dies' + end, { c: k[3], s: 24 }) + T(x + 67, 190, 'welch' + end, { c: k[3], s: 21 });
+      });
+      return '<svg viewBox="0 0 640 245" role="img" aria-label="der dieser welcher, die diese welche, das dieses welches, die diese welche">' + PFEIL + s +
+        T(320, 236, 'Die Endung kommt vom Artikel: der → -er, die → -e, das → -es', { s: 15, c: C.navy }) + '</svg>';
     }
   };
   var ICON = {
@@ -799,7 +830,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261206h';
+  sc.src = 'grammatik/' + M + '.js?v=20261206i';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);
