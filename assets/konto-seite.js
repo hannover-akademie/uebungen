@@ -4,6 +4,8 @@
    der Server prüft die Anmeldung selbst bei Google (accounts:lookup), bevor er etwas speichert. */
 (function () {
   'use strict';
+  // Schutz gegen Clickjacking: Die Anmeldeseite darf nicht in einer fremden Seite (iframe) laufen.
+  if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location.replace(window.self.location.href); } catch (e) {} return; }
   var CFG = window.HA_CONFIG || {};
   var KEY = CFG.firebaseApiKey;
   var ID = 'https://identitytoolkit.googleapis.com/v1/accounts:';
@@ -29,7 +31,8 @@
     INVALID_EMAIL: ['Die E-Mail-Adresse ist ungültig.', 'البريد الإلكتروني غير صالح.'],
     USER_DISABLED: ['Dieses Konto ist gesperrt. Bitte wenden Sie sich an die Akademie.', 'هذا الحساب موقوف. يُرجى التواصل مع الأكاديمية.'],
     TOO_MANY_ATTEMPTS_TRY_LATER: ['Zu viele Versuche. Bitte warten Sie einige Minuten.', 'محاولات كثيرة جدًّا. يُرجى الانتظار بضع دقائق.'],
-    WEAK_PASSWORD: ['Das Passwort ist zu schwach (mindestens 8 Zeichen).', 'كلمة المرور ضعيفة (8 أحرف على الأقل).'],
+    WEAK_PASSWORD: ['Das Passwort ist zu schwach: mindestens 10 Zeichen, mit Buchstaben und Zahlen.', 'كلمة المرور ضعيفة: 10 أحرف على الأقل، وفيها حروف وأرقام.'],
+    PASSWORD_DOES_NOT_MEET_REQUIREMENTS: ['Das Passwort ist zu schwach: mindestens 10 Zeichen, mit Buchstaben und Zahlen.', 'كلمة المرور ضعيفة: 10 أحرف على الأقل، وفيها حروف وأرقام.'],
     NETZ: ['Keine Verbindung. Bitte prüfen Sie Ihr Internet.', 'لا يوجد اتصال. يُرجى التحقق من الإنترنت.']
   };
   function fehlerText(code) {
@@ -146,8 +149,8 @@
       { ac: 'name', dir: 'ltr', max: 100, ph: 'z. B. Ahmed Mohamed Ali Hassan', hilfe: 'Dieser Name steht später auf Ihrem Zertifikat. · سيُكتب هذا الاسم على شهادتك.' });
     var mail = feld(f, 'k-mail', 'E-Mail', 'البريد الإلكتروني', 'email', { ac: 'email', dir: 'ltr', max: 120 });
     var tel = feld(f, 'k-tel', 'Telefonnummer (mit Ländervorwahl)', 'رقم الهاتف (مع مفتاح الدولة)', 'tel', { ac: 'tel', dir: 'ltr', max: 25, ph: '+20 10 1234 5678' });
-    var pw = feld(f, 'k-pw', 'Passwort (mindestens 8 Zeichen)', 'كلمة المرور (8 أحرف على الأقل)', 'password', { ac: 'new-password', dir: 'ltr', min: 8, max: 100 });
-    var pw2 = feld(f, 'k-pw2', 'Passwort wiederholen', 'أعد كتابة كلمة المرور', 'password', { ac: 'new-password', dir: 'ltr', min: 8, max: 100 });
+    var pw = feld(f, 'k-pw', 'Passwort (mindestens 10 Zeichen, Buchstaben und Zahlen)', 'كلمة المرور (10 أحرف على الأقل، حروف وأرقام)', 'password', { ac: 'new-password', dir: 'ltr', min: 10, max: 100 });
+    var pw2 = feld(f, 'k-pw2', 'Passwort wiederholen', 'أعد كتابة كلمة المرور', 'password', { ac: 'new-password', dir: 'ltr', min: 10, max: 100 });
     var ds = el('label', 'k-check'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'k-ds';
     var dsT = el('span');
     dsT.appendChild(document.createTextNode('Ich habe die '));
@@ -165,7 +168,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return meldung(box, fehlerText('INVALID_EMAIL'));
       if (!/^\+?[0-9][0-9 ()\/-]{6,22}$/.test(t) || t.replace(/\D/g, '').length < 8)
         return meldung(box, 'Bitte eine gültige Telefonnummer eingeben. · يُرجى إدخال رقم هاتف صحيح.');
-      if (pw.value.length < 8) return meldung(box, fehlerText('WEAK_PASSWORD'));
+      if (pw.value.length < 10 || !/[A-Za-z]/.test(pw.value) || !/[0-9]/.test(pw.value)) return meldung(box, fehlerText('WEAK_PASSWORD'));
       if (pw.value !== pw2.value) return meldung(box, 'Die Passwörter sind nicht gleich. · كلمتا المرور غير متطابقتين.');
       if (!cb.checked) return meldung(box, 'Bitte bestätigen Sie die Datenschutzerklärung. · يُرجى الموافقة على سياسة الخصوصية.');
       warte(b, true); meldung(box, '');

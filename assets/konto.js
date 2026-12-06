@@ -5,6 +5,8 @@
    Passwörter sieht die Website nie: Anmeldung über Google Firebase (siehe assets/konto-seite.js). */
 (function () {
   'use strict';
+  // Schutz gegen Clickjacking: keine Seite der Akademie in einer fremden Seite (iframe) anzeigen.
+  if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location.replace(window.self.location.href); } catch (e) {} return; }
   var SCHLUESSEL = 'ha_konto';
   var k = null;
   try { k = JSON.parse(localStorage.getItem(SCHLUESSEL) || 'null'); } catch (e) { k = null; }
