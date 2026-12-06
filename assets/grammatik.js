@@ -5,73 +5,106 @@
 (function () {
   'use strict';
   var CFG = window.HA_CONFIG || {};
-  // Themenkatalog A1–C1 (fertige Themen stehen in config.js → grammatik)
+  // Themenkatalog nach Niveau (Nummern = Lerneinheiten 1–80; fertige Themen stehen in config.js → grammatik)
+  // [id, Titel, Arabisch, Niveau, Nr.]
   var KATALOG = [
-    { id: 'nomen', ic: '🔤', de: 'Nomen, Artikel und Kasus', ar: 'الأسماء والأدوات وحالات الإعراب', farbe: '#7c3aed', themen: [
-      ['artikel-genus', 'Artikel und Genus', 'أدوات التعريف والجنس', 'A1'],
-      ['plural', 'Pluralformen', 'جمع الأسماء', 'A1'],
-      ['nominativ', 'Nominativ', 'حالة الفاعل', 'A1'],
-      ['akkusativ', 'Akkusativ', 'حالة المفعول به', 'A1–B1'],
-      ['dativ', 'Dativ', 'حالة المفعول غير المباشر', 'A1–B1'],
-      ['dativ-akkusativ', 'Verben mit Dativ und Akkusativ', 'أفعال بمفعولين', 'A2–B1'],
-      ['genitiv', 'Genitiv', 'حالة الإضافة', 'A2–B2'],
-      ['n-deklination', 'n-Deklination', 'أسماء مذكرة تأخذ ‎-(e)n', 'A2–B1'],
-      ['possessivartikel', 'Possessivartikel', 'أدوات الملكية', 'A1–A2'],
-      ['pronomen', 'Personal- und Reflexivpronomen', 'الضمائر الشخصية والانعكاسية', 'A1–B1'],
-      ['adjektive', 'Adjektivdeklination', 'نهايات الصفات', 'A2–B1'],
-      ['komparation', 'Komparativ und Superlativ', 'التفضيل', 'A2']
+    { id: 'a1', ic: 'A1', de: 'A1 · Grundstufe 1', ar: 'المستوى المبتدئ الأول', farbe: '#1a9b8a', themen: [
+      ['personalpronomen', 'Personalpronomen', 'الضمائر الشخصية', 'A1', 1],
+      ['konjugation-praesens', 'Konjugation Präsens', 'تصريف الفعل في المضارع', 'A1', 2],
+      ['sein-haben', 'sein, haben und besondere Verben', 'الفعلان sein و haben وأفعال خاصة', 'A1', 3],
+      ['vokalwechsel', 'Verben mit Vokalwechsel', 'أفعال يتغيّر فيها حرف العلّة', 'A1', 4],
+      ['modalverben-konjugation', 'Modalverben: Konjugation und Position im Satz', 'الأفعال الناقصة: التصريف والموقع في الجملة', 'A1', 5],
+      ['modalverben-gebrauch', 'Modalverben: Gebrauch', 'الأفعال الناقصة: الاستخدام', 'A1', 6],
+      ['trennbare-verben', 'Trennbare Verben', 'الأفعال المنفصلة', 'A1', 7],
+      ['imperativ', 'Imperativ', 'صيغة الأمر', 'A1', 8],
+      ['w-fragen', 'Fragen mit Fragewort', 'أسئلة بأداة استفهام', 'A1', 9],
+      ['ja-nein-fragen', 'Ja/Nein-Fragen', 'أسئلة نعم / لا', 'A1', 10],
+      ['satzstellung-1', 'Wörter im Satz 1', 'ترتيب الكلمات في الجملة 1', 'A1', 11],
+      ['satzstellung-2', 'Wörter im Satz 2', 'ترتيب الكلمات في الجملة 2', 'A1', 12],
+      ['plural', 'Nomen: Plural', 'جمع الأسماء', 'A1', 13],
+      ['artikel', 'Artikel: definit, indefinit, kein Artikel', 'أداة التعريف والنكرة وبدون أداة', 'A1', 14],
+      ['negation', 'Negation', 'النفي', 'A1', 15],
+      ['akkusativ', 'Akkusativ', 'حالة المفعول به', 'A1', 16],
+      ['dativ', 'Dativ', 'حالة المفعول غير المباشر', 'A1', 17],
+      ['possessivartikel', 'Possessivartikel', 'أدوات الملكية', 'A1', 18],
+      ['artikel-interrogativ', 'Artikel: interrogativ und demonstrativ', 'أدوات الاستفهام والإشارة (welcher, dieser)', 'A1', 19],
+      ['pronomen-akk-dat', 'Personalpronomen: Akkusativ und Dativ', 'الضمائر الشخصية في Akkusativ و Dativ', 'A1', 20],
+      ['praeteritum-sein-haben', 'Präteritum: sein und haben', 'الماضي البسيط لـ sein و haben', 'A1', 23],
+      ['perfekt-haben', 'Perfekt mit haben', 'الماضي التام مع haben', 'A1', 24],
+      ['temporale-praep', 'Temporale Präpositionen', 'حروف جرّ الزمن', 'A1', 30],
+      ['praep-dativ', 'Präpositionen mit Dativ', 'حروف الجرّ مع Dativ', 'A1', 31],
+      ['praep-akkusativ', 'Präpositionen mit Akkusativ', 'حروف الجرّ مع Akkusativ', 'A1', 32],
+      ['wechselpraep-dativ', 'Wechselpräpositionen mit Dativ', 'حروف الجرّ المتغيّرة مع Dativ', 'A1', 33],
+      ['komposita', 'Komposita', 'الأسماء المركّبة', 'A1', 45],
+      ['zusammengesetzte-verben', 'Zusammengesetzte Verben', 'الأفعال المركّبة', 'A1', 47],
+      ['genusregeln', 'Genusregeln', 'قواعد معرفة جنس الاسم', 'A1', 48]
     ] },
-    { id: 'praep', ic: '📍', de: 'Präpositionen', ar: 'حروف الجر', farbe: '#e8a33d', themen: [
-      ['praep-akkusativ', 'Präpositionen mit Akkusativ', 'حروف جر مع Akkusativ', 'A1–A2'],
-      ['praep-dativ', 'Präpositionen mit Dativ', 'حروف جر مع Dativ', 'A1–A2'],
-      ['wechselpraepositionen', 'Wechselpräpositionen', 'حروف الجر المتغيّرة', 'A2–B1'],
-      ['praep-genitiv', 'Präpositionen mit Genitiv', 'حروف جر مع Genitiv', 'B1–B2'],
-      ['lokal', 'Wo? Wohin? Woher?', 'حروف جر المكان', 'A2'],
-      ['temporal', 'Temporale Präpositionen', 'حروف جر الزمن', 'A2–B1'],
-      ['verben-praep', 'Verben mit Präpositionen', 'أفعال مع حروف جر', 'B1–B2']
+    { id: 'a2', ic: 'A2', de: 'A2 · Grundstufe 2', ar: 'المستوى المبتدئ الثاني', farbe: '#2f6fde', themen: [
+      ['dativ-akkusativ', 'Verben mit Akkusativ und Dativ', 'أفعال تأخذ مفعولين', 'A2', 21],
+      ['verben-dativ', 'Verben mit Dativ', 'أفعال تأخذ Dativ', 'A2', 22],
+      ['perfekt-sein', 'Perfekt mit sein', 'الماضي التام مع sein', 'A2', 25],
+      ['partizip-perfekt', 'Partizip Perfekt', 'التصريف الثالث (Partizip II)', 'A2', 26],
+      ['praeteritum-modalverben', 'Präteritum: Modalverben', 'الماضي البسيط للأفعال الناقصة', 'A2', 27],
+      ['zeitengebrauch', 'Zeitengebrauch', 'استخدام الأزمنة', 'A2', 28],
+      ['reflexive-verben', 'Reflexive (und reziproke) Verben', 'الأفعال الانعكاسية والتبادلية', 'A2', 29],
+      ['wechselpraepositionen', 'Wechselpräpositionen mit Dativ und Akkusativ', 'حروف الجرّ المتغيّرة مع Dativ و Akkusativ', 'A2', 34],
+      ['lokale-praep', 'Lokale Präpositionen', 'حروف جرّ المكان', 'A2', 35],
+      ['adjektive-nom-akk', 'Adjektive: Nominativ und Akkusativ', 'نهايات الصفات في Nominativ و Akkusativ', 'A2', 36],
+      ['adjektive-dativ', 'Adjektive: Nominativ, Akkusativ und Dativ', 'نهايات الصفات في الحالات الثلاث', 'A2', 37],
+      ['komparativ', 'Komparativ und Vergleichssätze', 'اسم التفضيل وجمل المقارنة', 'A2', 38],
+      ['hauptsaetze-pos0', 'Hauptsätze verbinden (Position 0)', 'ربط الجمل الرئيسية: und, aber, oder, denn', 'A2', 40],
+      ['hauptsaetze-pos1', 'Hauptsätze verbinden (Position 1)', 'ربط الجمل الرئيسية: deshalb, trotzdem …', 'A2', 41],
+      ['nebensaetze', 'Nebensätze', 'الجمل الفرعية', 'A2', 42],
+      ['positionsadverbien', 'Positionsadverbien und Direktionaladverbien', 'ظروف المكان والاتجاه', 'A2', 43],
+      ['partikeln', 'Partikeln', 'الكلمات الصغيرة (Partikeln)', 'A2', 44],
+      ['wortbildung', 'Aus Wörtern neue Wörter machen', 'تكوين كلمات جديدة', 'A2', 46]
     ] },
-    { id: 'verben', ic: '⏱️', de: 'Verben und Zeiten', ar: 'الأفعال والأزمنة', farbe: '#0ea5e9', themen: [
-      ['praesens', 'Präsens', 'المضارع', 'A1'],
-      ['trennbare-verben', 'Trennbare Verben', 'الأفعال المنفصلة', 'A1'],
-      ['modalverben', 'Modalverben', 'الأفعال الناقصة', 'A1–A2'],
-      ['imperativ', 'Imperativ', 'الأمر', 'A1'],
-      ['perfekt', 'Perfekt', 'الماضي التام', 'A1–A2'],
-      ['praeteritum', 'Präteritum', 'الماضي البسيط', 'A2–B1'],
-      ['plusquamperfekt', 'Plusquamperfekt', 'الماضي الأسبق', 'B1'],
-      ['futur', 'Futur I und II', 'المستقبل', 'B1–B2'],
-      ['reflexive-verben', 'Reflexive Verben', 'الأفعال الانعكاسية', 'A2'],
-      ['konjunktiv-2', 'Konjunktiv II', 'صيغة التمنّي والتهذيب', 'A2–B2'],
-      ['konjunktiv-1', 'Konjunktiv I und indirekte Rede', 'الكلام المنقول', 'B2–C1'],
-      ['lassen', 'Das Verb „lassen“', 'الفعل lassen', 'B1'],
-      ['infinitiv-zu', 'Infinitiv mit und ohne „zu“', 'المصدر مع zu وبدونها', 'A2–B1']
+    { id: 'b1', ic: 'B1', de: 'B1 · Mittelstufe', ar: 'المستوى المتوسط', farbe: '#b0306a', themen: [
+      ['superlativ', 'Superlativ', 'صيغة التفضيل العليا', 'B1', 39],
+      ['praeteritum', 'Präteritum', 'الماضي البسيط', 'B1', 49],
+      ['plusquamperfekt', 'Plusquamperfekt', 'الماضي الأسبق', 'B1', 50],
+      ['reflexivpronomen-dativ', 'Reflexivpronomen im Dativ', 'الضمائر الانعكاسية في Dativ', 'B1', 51],
+      ['trennbar-untrennbar', 'Trennbare und untrennbare Verben', 'الأفعال المنفصلة وغير المنفصلة', 'B1', 52],
+      ['verben-praep', 'Verben mit Präpositionen', 'أفعال مع حروف جرّ ثابتة', 'B1', 53],
+      ['praepositionaladverbien', 'Präpositionaladverbien und -pronomen', 'darauf / worauf …', 'B1', 54],
+      ['konjunktiv-2-formen', 'Konjunktiv 2: Formen', 'صيغ Konjunktiv II', 'B1', 55],
+      ['konjunktiv-2-gebrauch', 'Konjunktiv 2: Gebrauch', 'استخدام Konjunktiv II', 'B1', 56],
+      ['passiv-1', 'Passiv Teil 1', 'المبني للمجهول 1', 'B1', 57],
+      ['passiv-2', 'Passiv Teil 2', 'المبني للمجهول 2', 'B1', 58],
+      ['futur-1', 'Vermutung und Zukunft mit Futur 1', 'التخمين والمستقبل بـ Futur I', 'B1', 59],
+      ['werden', 'Funktionen von werden', 'وظائف الفعل werden', 'B1', 60],
+      ['lassen', 'Das Verb lassen', 'الفعل lassen', 'B1', 61],
+      ['positionsverben', 'Positions- und Direktionsverben', 'أفعال الوضع والاتجاه (liegen / legen)', 'B1', 62],
+      ['genitiv', 'Genitiv', 'حالة الإضافة', 'B1', 63],
+      ['n-deklination', 'N-Deklination', 'أسماء مذكّرة تأخذ ‎-(e)n', 'B1', 64],
+      ['adjektive-personen', 'Adjektive für Personen als Nomen', 'صفات تُستخدم أسماءً للأشخاص', 'B1', 65],
+      ['adjektive-neutral', 'Adjektive als neutrale Nomen', 'صفات كأسماء محايدة (etwas Neues)', 'B1', 66],
+      ['indirekte-fragen', 'Indirekte Fragen', 'السؤال غير المباشر', 'B1', 67],
+      ['infinitiv-zu', 'Infinitiv mit zu', 'المصدر مع zu', 'B1', 68],
+      ['infinitiv-ohne-zu', 'Infinitiv ohne zu', 'المصدر بدون zu', 'B1', 69],
+      ['relativsaetze-1', 'Relativsätze 1', 'جمل الصلة 1', 'B1', 70],
+      ['relativsaetze-2', 'Relativsätze 2', 'جمل الصلة 2', 'B1', 71],
+      ['wenn-als', 'Temporale Nebensätze mit wenn und als', 'جمل الزمن مع wenn و als', 'B1', 72],
+      ['temporale-nebensaetze', 'Temporale Nebensätze', 'جمل الزمن (bevor, nachdem, während …)', 'B1', 73],
+      ['finalsaetze', 'Finalsätze', 'جمل الغرض (um … zu, damit)', 'B1', 74],
+      ['doppelkonnektoren', 'Doppelkonnektoren', 'الروابط المزدوجة', 'B1', 75],
+      ['vergleichssaetze', 'Vergleichssätze', 'جمل المقارنة (je … desto)', 'B1', 76],
+      ['praep-genitiv', 'Präpositionen mit Genitiv', 'حروف الجرّ مع Genitiv', 'B1', 77],
+      ['temporale-praep-2', 'Temporale Präpositionen 2', 'حروف جرّ الزمن 2', 'B1', 78],
+      ['adjektivdeklination', 'Adjektivdeklination mit und ohne Artikel', 'نهايات الصفات مع الأداة وبدونها', 'B1', 79],
+      ['partizip-1', 'Partizip 1 als Adjektiv', 'اسم الفاعل كصفة', 'B1', 80]
     ] },
-    { id: 'passiv', ic: '🔄', de: 'Passiv', ar: 'المبني للمجهول', farbe: '#14b8a6', themen: [
-      ['passiv-praesens', 'Passiv Präsens', 'المبني للمجهول في المضارع', 'A2–B1'],
-      ['passiv-vergangenheit', 'Passiv Präteritum und Perfekt', 'المبني للمجهول في الماضي', 'B1'],
-      ['passiv-modalverben', 'Passiv mit Modalverben', 'المبني للمجهول مع الأفعال الناقصة', 'B1–B2'],
-      ['zustandspassiv', 'Zustandspassiv', 'مبني للمجهول يصف حالة', 'B2'],
-      ['passiversatz', 'Passiversatzformen', 'بدائل المبني للمجهول', 'B2–C1']
-    ] },
-    { id: 'satz', ic: '🔗', de: 'Satzbau und Konnektoren', ar: 'ترتيب الجملة وأدوات الربط', farbe: '#db2777', themen: [
-      ['wortstellung', 'Wortstellung im Hauptsatz', 'ترتيب الجملة الرئيسية', 'A1–B1'],
-      ['fragen', 'W-Fragen und Ja/Nein-Fragen', 'أنواع السؤال', 'A1'],
-      ['negation', 'Negation: nicht und kein', 'النفي', 'A1'],
-      ['hauptsatz-konnektoren', 'und, aber, oder, denn, sondern', 'روابط الجمل الرئيسية', 'A1–A2'],
-      ['nebensaetze', 'Nebensätze: weil, dass, wenn, ob', 'الجمل الفرعية', 'A2–B1'],
-      ['temporalsaetze', 'als, wenn, während, bevor, nachdem', 'جمل الزمن', 'B1'],
-      ['relativsaetze', 'Relativsätze', 'جمل الصلة', 'B1–B2'],
-      ['finalsaetze', 'um … zu und damit', 'جمل الغرض', 'B1'],
-      ['konzessiv', 'obwohl, trotzdem, dennoch', 'جمل الاستدراك', 'B1'],
-      ['adverb-konnektoren', 'deshalb, trotzdem, außerdem …', 'روابط ظرفية', 'A2–B1'],
-      ['zweiteilige-konnektoren', 'Zweiteilige Konnektoren', 'روابط من جزأين', 'B1–B2'],
-      ['indirekte-fragen', 'Indirekte Fragen', 'السؤال غير المباشر', 'B1']
-    ] },
-    { id: 'stil', ic: '🎓', de: 'Wortbildung und Stil (B2/C1)', ar: 'بناء الكلمات والأسلوب', farbe: '#12355b', themen: [
-      ['nominalisierung', 'Nominalisierung', 'تحويل الفعل إلى اسم', 'B2–C1'],
-      ['partizipien', 'Partizipien als Adjektive', 'اسم الفاعل والمفعول كصفات', 'B2–C1'],
-      ['nomen-verb', 'Nomen-Verb-Verbindungen', 'تراكيب الاسم والفعل', 'B2–C1'],
-      ['modalpartikeln', 'Modalpartikeln', 'كلمات التلوين', 'B2'],
-      ['subjektive-modalverben', 'Subjektive Modalverben', 'الأفعال الناقصة للتخمين', 'C1']
+    { id: 'b2c1', ic: 'B2', de: 'B2 – C1 · Aufbaustufe', ar: 'المستوى فوق المتوسط والمتقدّم', farbe: '#5b3fa8', themen: [
+      ['konjunktiv-1', 'Konjunktiv I und indirekte Rede', 'الكلام المنقول', 'B2', 0],
+      ['futur-2', 'Futur II', 'المستقبل التام', 'B2', 0],
+      ['zustandspassiv', 'Zustandspassiv', 'مبني للمجهول يصف حالة', 'B2', 0],
+      ['passiversatz', 'Passiversatzformen', 'بدائل المبني للمجهول', 'B2–C1', 0],
+      ['partizipien', 'Erweiterte Partizipien als Adjektive', 'الصفات من اسم الفاعل والمفعول مع مكمّلاتها', 'B2–C1', 0],
+      ['nominalisierung', 'Nominalisierung von Verben', 'تحويل الفعل إلى اسم', 'B2–C1', 0],
+      ['nomen-verb', 'Nomen-Verb-Verbindungen', 'تراكيب الاسم والفعل', 'B2–C1', 0],
+      ['modalpartikeln', 'Modalpartikeln', 'كلمات التلوين', 'B2', 0],
+      ['konnektoren-b2', 'Konnektoren: indem, sodass, falls, sofern …', 'روابط B2 و C1', 'B2–C1', 0],
+      ['subjektive-modalverben', 'Subjektive Modalverben', 'الأفعال الناقصة للتخمين', 'C1', 0]
     ] }
   ];
   var FERTIG = CFG.grammatik || [];
@@ -229,7 +262,7 @@
     add(app, add(el('section', 'gr-kopf'), el('h1', null, 'Grammatiktrainer'),
       ar('p', null, 'تدريب على القواعد من A1 حتى C1: شرح مصوّر وجداول وأفعال حسب المستوى، ثم تمارين متنوّعة واستماع واختبار. التدريب حرّ ولا تُرسَل النتائج إلى المحاضر.'),
       el('div', 'gr-zahl', fertig + ' / ' + alle + ' Themen verfügbar · ' + fertig + ' من ' + alle + ' موضوعًا متاح الآن')));
-    var such = el('input', 'gr-suche'); such.type = 'search'; such.placeholder = 'Thema suchen … · ابحث عن موضوع (z. B. Perfekt, Passiv, weil)';
+    var such = el('input', 'gr-suche'); such.type = 'search'; such.placeholder = 'Thema oder Nummer suchen … · ابحث عن موضوع أو رقم (z. B. Perfekt, Passiv, 57)';
     var stufen = el('div', 'gr-filter'), stufe = '';
     [['', 'Alle · الكل'], ['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['B2', 'B2'], ['C1', 'C1']].forEach(function (s) {
       var b = btn('gr-chip', s[1], function () { stufe = s[0]; zeichnen(); }); b.dataset.s = s[0]; stufen.appendChild(b);
@@ -246,21 +279,21 @@
       leeren(liste);
       KATALOG.forEach(function (k) {
         var th = k.themen.filter(function (t) {
-          return passt(t[3]) && (!nurFertig.classList.contains('aktiv') || FERTIG.indexOf(t[0]) >= 0) && (!q || (t[1] + ' ' + t[2]).toLowerCase().indexOf(q) >= 0);
+          return passt(t[3]) && (!nurFertig.classList.contains('aktiv') || FERTIG.indexOf(t[0]) >= 0) && (!q || (t[4] + ' ' + t[1] + ' ' + t[2]).toLowerCase().indexOf(q) >= 0);
         });
         if (!th.length) return;
         var n = k.themen.filter(function (t) { return FERTIG.indexOf(t[0]) >= 0; }).length;
         var det = el('details', 'gr-kat'); det.style.setProperty('--k', k.farbe);
         if (gefiltert || n || offen[k.id]) det.open = true;
         det.ontoggle = function () { offen[k.id] = det.open; };
-        var sum = add(el('summary'), el('span', 'gr-kat-ic', k.ic), add(el('span', 'gr-kat-t'), el('strong', null, k.de), ar('small', null, k.ar)),
+        var sum = add(el('summary'), el('span', 'gr-kat-ic lv', k.ic), add(el('span', 'gr-kat-t'), el('strong', null, k.de), ar('small', null, k.ar)),
           el('span', 'gr-kat-n', n ? n + ' / ' + k.themen.length + ' ✓' : k.themen.length + ' Themen'));
         var g = el('div', 'gr-themen');
         th.forEach(function (t) {
           var ok = FERTIG.indexOf(t[0]) >= 0, a = el(ok ? 'a' : 'div', 'gr-thema' + (ok ? '' : ' bald'));
           if (ok) a.href = 'grammatik.html?m=' + t[0];
           var bst = best(t[0], 'test');
-          add(a, add(el('span', 'gr-thema-t'), el('strong', null, t[1]), ar('small', null, t[2])),
+          add(a, t[4] ? el('span', 'gr-tnr', String(t[4])) : null, add(el('span', 'gr-thema-t'), el('strong', null, t[1]), ar('small', null, t[2])),
             add(el('span', 'gr-thema-r'), el('span', 'gr-niv', t[3]), el('em', null, ok ? (bst != null ? '✓ ' + bst + ' %' : 'Starten →') : 'bald')));
           g.appendChild(a);
         });
@@ -576,7 +609,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261206c';
+  sc.src = 'grammatik/' + M + '.js?v=20261206d';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);
