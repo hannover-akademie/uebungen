@@ -5,12 +5,74 @@
 (function () {
   'use strict';
   var CFG = window.HA_CONFIG || {};
-  var MODULE = [
-    { id: 'akkusativ', kurz: 'Akk', de: 'Akkusativ', ar: 'حالة المفعول به' },
-    { id: 'dativ', kurz: 'Dat', de: 'Dativ', ar: 'حالة المفعول غير المباشر' },
-    { id: 'dativ-akkusativ', kurz: 'D+A', de: 'Dativ + Akkusativ', ar: 'أفعال بمفعولين' },
-    { id: 'genitiv', kurz: 'Gen', de: 'Genitiv', ar: 'حالة الإضافة' },
-    { id: 'wechselpraepositionen', kurz: '⇄', de: 'Wechselpräpositionen', ar: 'حروف الجر المتغيّرة' }
+  // Themenkatalog A1–C1 (fertige Themen stehen in config.js → grammatik)
+  var KATALOG = [
+    { id: 'nomen', ic: '🔤', de: 'Nomen, Artikel und Kasus', ar: 'الأسماء والأدوات وحالات الإعراب', farbe: '#7c3aed', themen: [
+      ['artikel-genus', 'Artikel und Genus', 'أدوات التعريف والجنس', 'A1'],
+      ['plural', 'Pluralformen', 'جمع الأسماء', 'A1'],
+      ['nominativ', 'Nominativ', 'حالة الفاعل', 'A1'],
+      ['akkusativ', 'Akkusativ', 'حالة المفعول به', 'A1–B1'],
+      ['dativ', 'Dativ', 'حالة المفعول غير المباشر', 'A1–B1'],
+      ['dativ-akkusativ', 'Verben mit Dativ und Akkusativ', 'أفعال بمفعولين', 'A2–B1'],
+      ['genitiv', 'Genitiv', 'حالة الإضافة', 'A2–B2'],
+      ['n-deklination', 'n-Deklination', 'أسماء مذكرة تأخذ ‎-(e)n', 'A2–B1'],
+      ['possessivartikel', 'Possessivartikel', 'أدوات الملكية', 'A1–A2'],
+      ['pronomen', 'Personal- und Reflexivpronomen', 'الضمائر الشخصية والانعكاسية', 'A1–B1'],
+      ['adjektive', 'Adjektivdeklination', 'نهايات الصفات', 'A2–B1'],
+      ['komparation', 'Komparativ und Superlativ', 'التفضيل', 'A2']
+    ] },
+    { id: 'praep', ic: '📍', de: 'Präpositionen', ar: 'حروف الجر', farbe: '#e8a33d', themen: [
+      ['praep-akkusativ', 'Präpositionen mit Akkusativ', 'حروف جر مع Akkusativ', 'A1–A2'],
+      ['praep-dativ', 'Präpositionen mit Dativ', 'حروف جر مع Dativ', 'A1–A2'],
+      ['wechselpraepositionen', 'Wechselpräpositionen', 'حروف الجر المتغيّرة', 'A2–B1'],
+      ['praep-genitiv', 'Präpositionen mit Genitiv', 'حروف جر مع Genitiv', 'B1–B2'],
+      ['lokal', 'Wo? Wohin? Woher?', 'حروف جر المكان', 'A2'],
+      ['temporal', 'Temporale Präpositionen', 'حروف جر الزمن', 'A2–B1'],
+      ['verben-praep', 'Verben mit Präpositionen', 'أفعال مع حروف جر', 'B1–B2']
+    ] },
+    { id: 'verben', ic: '⏱️', de: 'Verben und Zeiten', ar: 'الأفعال والأزمنة', farbe: '#0ea5e9', themen: [
+      ['praesens', 'Präsens', 'المضارع', 'A1'],
+      ['trennbare-verben', 'Trennbare Verben', 'الأفعال المنفصلة', 'A1'],
+      ['modalverben', 'Modalverben', 'الأفعال الناقصة', 'A1–A2'],
+      ['imperativ', 'Imperativ', 'الأمر', 'A1'],
+      ['perfekt', 'Perfekt', 'الماضي التام', 'A1–A2'],
+      ['praeteritum', 'Präteritum', 'الماضي البسيط', 'A2–B1'],
+      ['plusquamperfekt', 'Plusquamperfekt', 'الماضي الأسبق', 'B1'],
+      ['futur', 'Futur I und II', 'المستقبل', 'B1–B2'],
+      ['reflexive-verben', 'Reflexive Verben', 'الأفعال الانعكاسية', 'A2'],
+      ['konjunktiv-2', 'Konjunktiv II', 'صيغة التمنّي والتهذيب', 'A2–B2'],
+      ['konjunktiv-1', 'Konjunktiv I und indirekte Rede', 'الكلام المنقول', 'B2–C1'],
+      ['lassen', 'Das Verb „lassen“', 'الفعل lassen', 'B1'],
+      ['infinitiv-zu', 'Infinitiv mit und ohne „zu“', 'المصدر مع zu وبدونها', 'A2–B1']
+    ] },
+    { id: 'passiv', ic: '🔄', de: 'Passiv', ar: 'المبني للمجهول', farbe: '#14b8a6', themen: [
+      ['passiv-praesens', 'Passiv Präsens', 'المبني للمجهول في المضارع', 'A2–B1'],
+      ['passiv-vergangenheit', 'Passiv Präteritum und Perfekt', 'المبني للمجهول في الماضي', 'B1'],
+      ['passiv-modalverben', 'Passiv mit Modalverben', 'المبني للمجهول مع الأفعال الناقصة', 'B1–B2'],
+      ['zustandspassiv', 'Zustandspassiv', 'مبني للمجهول يصف حالة', 'B2'],
+      ['passiversatz', 'Passiversatzformen', 'بدائل المبني للمجهول', 'B2–C1']
+    ] },
+    { id: 'satz', ic: '🔗', de: 'Satzbau und Konnektoren', ar: 'ترتيب الجملة وأدوات الربط', farbe: '#db2777', themen: [
+      ['wortstellung', 'Wortstellung im Hauptsatz', 'ترتيب الجملة الرئيسية', 'A1–B1'],
+      ['fragen', 'W-Fragen und Ja/Nein-Fragen', 'أنواع السؤال', 'A1'],
+      ['negation', 'Negation: nicht und kein', 'النفي', 'A1'],
+      ['hauptsatz-konnektoren', 'und, aber, oder, denn, sondern', 'روابط الجمل الرئيسية', 'A1–A2'],
+      ['nebensaetze', 'Nebensätze: weil, dass, wenn, ob', 'الجمل الفرعية', 'A2–B1'],
+      ['temporalsaetze', 'als, wenn, während, bevor, nachdem', 'جمل الزمن', 'B1'],
+      ['relativsaetze', 'Relativsätze', 'جمل الصلة', 'B1–B2'],
+      ['finalsaetze', 'um … zu und damit', 'جمل الغرض', 'B1'],
+      ['konzessiv', 'obwohl, trotzdem, dennoch', 'جمل الاستدراك', 'B1'],
+      ['adverb-konnektoren', 'deshalb, trotzdem, außerdem …', 'روابط ظرفية', 'A2–B1'],
+      ['zweiteilige-konnektoren', 'Zweiteilige Konnektoren', 'روابط من جزأين', 'B1–B2'],
+      ['indirekte-fragen', 'Indirekte Fragen', 'السؤال غير المباشر', 'B1']
+    ] },
+    { id: 'stil', ic: '🎓', de: 'Wortbildung und Stil (B2/C1)', ar: 'بناء الكلمات والأسلوب', farbe: '#12355b', themen: [
+      ['nominalisierung', 'Nominalisierung', 'تحويل الفعل إلى اسم', 'B2–C1'],
+      ['partizipien', 'Partizipien als Adjektive', 'اسم الفاعل والمفعول كصفات', 'B2–C1'],
+      ['nomen-verb', 'Nomen-Verb-Verbindungen', 'تراكيب الاسم والفعل', 'B2–C1'],
+      ['modalpartikeln', 'Modalpartikeln', 'كلمات التلوين', 'B2'],
+      ['subjektive-modalverben', 'Subjektive Modalverben', 'الأفعال الناقصة للتخمين', 'C1']
+    ] }
   ];
   var FERTIG = CFG.grammatik || [];
   var app = document.getElementById('app');
@@ -162,15 +224,53 @@
   // ---------- Übersicht ----------
   function uebersicht() {
     leeren(app);
-    var h = add(el('section', 'gr-kopf'), el('h1', null, 'Grammatiktrainer'), ar('p', null, 'تدريب على القواعد: شرح مصوّر وجداول وأفعال حسب المستوى، ثم تمارين متنوّعة واستماع واختبار. التدريب حرّ ولا تُرسَل النتائج إلى المحاضر.'));
-    var g = el('div', 'gr-module');
-    MODULE.forEach(function (m) {
-      var ok = FERTIG.indexOf(m.id) >= 0, a = el(ok ? 'a' : 'div', 'gr-modul gm-' + m.id + (ok ? '' : ' bald'));
-      if (ok) a.href = 'grammatik.html?m=' + m.id;
-      add(a, el('b', null, m.kurz), add(el('span'), el('strong', null, m.de), ar('small', null, m.ar)), el('em', null, ok ? 'Starten →' : 'bald · قريبًا'));
-      g.appendChild(a);
+    var alle = 0, fertig = 0;
+    KATALOG.forEach(function (k) { k.themen.forEach(function (t) { alle++; if (FERTIG.indexOf(t[0]) >= 0) fertig++; }); });
+    add(app, add(el('section', 'gr-kopf'), el('h1', null, 'Grammatiktrainer'),
+      ar('p', null, 'تدريب على القواعد من A1 حتى C1: شرح مصوّر وجداول وأفعال حسب المستوى، ثم تمارين متنوّعة واستماع واختبار. التدريب حرّ ولا تُرسَل النتائج إلى المحاضر.'),
+      el('div', 'gr-zahl', fertig + ' / ' + alle + ' Themen verfügbar · ' + fertig + ' من ' + alle + ' موضوعًا متاح الآن')));
+    var such = el('input', 'gr-suche'); such.type = 'search'; such.placeholder = 'Thema suchen … · ابحث عن موضوع (z. B. Perfekt, Passiv, weil)';
+    var stufen = el('div', 'gr-filter'), stufe = '';
+    [['', 'Alle · الكل'], ['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['B2', 'B2'], ['C1', 'C1']].forEach(function (s) {
+      var b = btn('gr-chip', s[1], function () { stufe = s[0]; zeichnen(); }); b.dataset.s = s[0]; stufen.appendChild(b);
     });
-    add(app, h, g);
+    var nurFertig = btn('gr-chip', '✓ verfügbar · المتاح فقط', function () { nurFertig.classList.toggle('aktiv'); zeichnen(); });
+    stufen.appendChild(nurFertig);
+    var liste = el('div', 'gr-kat-liste');
+    add(app, add(el('div', 'gr-werkzeug'), such, stufen), liste);
+    var NIV = ['A1', 'A2', 'B1', 'B2', 'C1'];
+    function passt(niv) { if (!stufe) return true; var t = niv.split('–'), a = NIV.indexOf(t[0]), b = NIV.indexOf(t[1] || t[0]), s = NIV.indexOf(stufe); return s >= a && s <= b; }
+    function zeichnen() {
+      [].forEach.call(stufen.children, function (b) { if (b !== nurFertig) b.classList.toggle('aktiv', b.dataset.s === stufe); });
+      var q = such.value.trim().toLowerCase(), gefiltert = !!(q || stufe || nurFertig.classList.contains('aktiv'));
+      leeren(liste);
+      KATALOG.forEach(function (k) {
+        var th = k.themen.filter(function (t) {
+          return passt(t[3]) && (!nurFertig.classList.contains('aktiv') || FERTIG.indexOf(t[0]) >= 0) && (!q || (t[1] + ' ' + t[2]).toLowerCase().indexOf(q) >= 0);
+        });
+        if (!th.length) return;
+        var n = k.themen.filter(function (t) { return FERTIG.indexOf(t[0]) >= 0; }).length;
+        var det = el('details', 'gr-kat'); det.style.setProperty('--k', k.farbe);
+        if (gefiltert || n || offen[k.id]) det.open = true;
+        det.ontoggle = function () { offen[k.id] = det.open; };
+        var sum = add(el('summary'), el('span', 'gr-kat-ic', k.ic), add(el('span', 'gr-kat-t'), el('strong', null, k.de), ar('small', null, k.ar)),
+          el('span', 'gr-kat-n', n ? n + ' / ' + k.themen.length + ' ✓' : k.themen.length + ' Themen'));
+        var g = el('div', 'gr-themen');
+        th.forEach(function (t) {
+          var ok = FERTIG.indexOf(t[0]) >= 0, a = el(ok ? 'a' : 'div', 'gr-thema' + (ok ? '' : ' bald'));
+          if (ok) a.href = 'grammatik.html?m=' + t[0];
+          var bst = best(t[0], 'test');
+          add(a, add(el('span', 'gr-thema-t'), el('strong', null, t[1]), ar('small', null, t[2])),
+            add(el('span', 'gr-thema-r'), el('span', 'gr-niv', t[3]), el('em', null, ok ? (bst != null ? '✓ ' + bst + ' %' : 'Starten →') : 'bald')));
+          g.appendChild(a);
+        });
+        add(liste, add(det, sum, g));
+      });
+      if (!liste.children.length) liste.appendChild(ar('p', 'gr-leer', 'لا توجد نتائج.'));
+    }
+    var offen = {};
+    such.oninput = zeichnen;
+    zeichnen();
   }
 
   // ---------- Modul ----------
@@ -476,7 +576,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js';
+  sc.src = 'grammatik/' + M + '.js?v=20261206c';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);

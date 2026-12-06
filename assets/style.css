@@ -332,9 +332,6 @@ html { scroll-behavior: smooth; }
 a.wt-kreis:not(.bald):hover, a.wt-kreis:not(.bald):focus-visible { transform: translateY(-5px) scale(1.05); box-shadow: 0 12px 26px rgba(18,53,91,.35); outline: none; }
 .wt-kreis.bald { background: #c9d1de; border-color: #b4bfcf; box-shadow: none; cursor: default; color: #f4f6fb; }
 .wt-kreis.bald i { background: #e6eaf1; color: var(--muted); }
-.gr-kreis b { font-size: 24px; } .gr-kreis small { font-size: 10.5px; text-align: center; line-height: 1.15; padding: 0 6px; }
-.gr-kreis[data-modul="akkusativ"] { --c: #7c3aed; } .gr-kreis[data-modul="dativ"] { --c: #0ea5e9; } .gr-kreis[data-modul="dativ-akkusativ"] { --c: #14b8a6; } .gr-kreis[data-modul="genitiv"] { --c: #db2777; } .gr-kreis[data-modul="wechselpraepositionen"] { --c: #e8a33d; }
-@media (max-width: 560px) { .gr-kreis b { font-size: 19px; } .gr-kreis small { font-size: 8.5px; } }
 @media (max-width: 560px) { .wt-kreise { gap: 18px 14px; } .wt-kreis { width: 88px; height: 88px; } .wt-kreis b { font-size: 26px; } .wt-kreis small { font-size: 9px; } }
 
 /* Konto-Knopf oben rechts (assets/konto.js) */

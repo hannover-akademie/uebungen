@@ -40,18 +40,9 @@
 /* Wortschatztrainer-Kreise (Startseite): Kapitelzahl aus config.js; Niveaus ohne Kapitel = „bald“ (nicht klickbar) */
 (function () {
   var W = (window.HA_CONFIG || {}).wortschatz || {};
-  [].forEach.call(document.querySelectorAll('.wt-kreis:not(.gr-kreis)'), function (a) {
+  [].forEach.call(document.querySelectorAll('.wt-kreis'), function (a) {
     var n = (W[a.getAttribute('data-kurs')] || []).length, i = a.querySelector('i');
     if (n) { i.textContent = n + ' Kapitel'; }
-    else { a.classList.add('bald'); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); i.textContent = 'bald · قريبًا'; }
-  });
-})();
-/* Grammatiktrainer-Kreise: fertige Module aus config.js (grammatik), sonst „bald“ */
-(function () {
-  var G = (window.HA_CONFIG || {}).grammatik || [];
-  [].forEach.call(document.querySelectorAll('.gr-kreis'), function (a) {
-    var i = a.querySelector('i');
-    if (G.indexOf(a.getAttribute('data-modul')) >= 0) { i.textContent = 'A1–B1'; }
     else { a.classList.add('bald'); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); i.textContent = 'bald · قريبًا'; }
   });
 })();
