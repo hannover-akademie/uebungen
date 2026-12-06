@@ -14,7 +14,8 @@
   var gruppen = [
     { t: 'أدوات', punkte: [
       { id: 'einstufung', ic: '🧭', t: 'تحديد المستوى', de: 'Einstufungstest', cls: 'n-einst' },
-      { id: 'wortschatz', ic: '🃏', t: 'المفردات', de: 'Wortschatztrainer', cls: 'n-wort' }
+      { id: 'wortschatz', ic: '🃏', t: 'المفردات', de: 'Wortschatztrainer', cls: 'n-wort' },
+      { id: 'grammatik', ic: '🧩', t: 'القواعد', de: 'Grammatiktrainer', cls: 'n-gram' }
     ] },
     { t: 'التمارين', punkte: (CFG.kurse || []).map(function (k) {
       return { id: 'kurs-' + k.id, lv: k.id.toUpperCase(), de: k.name, cls: 'n-' + k.id };
@@ -30,6 +31,7 @@
     g.punkte.forEach(function (p) {
       var a = el('a', 'nav-btn ' + p.cls + (p.lv ? ' nav-rund' : ''));
       if (p.id === 'wortschatz' && hier === 'wortschatz') a.href = 'wortschatz.html';
+      else if (p.id === 'grammatik' && hier === 'grammatik') a.href = 'grammatik.html';
       else a.href = (start ? '' : 'uebungen.html') + '#' + p.id;
       a.title = p.de;
       if (p.lv) { a.appendChild(el('b', 'nav-lv', p.lv)); a.setAttribute('aria-label', p.de); }

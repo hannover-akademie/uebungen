@@ -1,0 +1,193 @@
+/* Hannover Sprachakademie – Grammatiktrainer */
+.gr { --m: #2563eb; --f: #dc2626; --n: #16a34a; --p: #ea7a0c; --soft: #eef3fb; --akz: #7c3aed; }
+.gr .wrap { max-width: 980px; }
+.gr .ar { unicode-bidi: isolate; }
+.gr-laden { text-align: center; color: var(--muted); padding: 40px 0; }
+
+/* Genusfarben */
+.g-m { color: var(--m); font-weight: 800; } .g-f { color: var(--f); font-weight: 800; } .g-n { color: var(--n); font-weight: 800; } .g-p { color: var(--p); font-weight: 800; }
+.g-hl { background: #fff1d6; color: #9a5b00; border-radius: 5px; padding: 0 3px; }
+.g-mark { background: #ffe27a; color: var(--text); border-radius: 5px; padding: 0 4px; font-weight: 800; }
+
+/* Kopf */
+.gr-kopf { background: linear-gradient(135deg, #12355b 0%, #1f4e80 55%, #5b3fa8 100%); color: #fff; border-radius: 20px; padding: 24px 26px 20px; margin: 18px 0 14px; box-shadow: 0 10px 28px rgba(18,53,91,.25); position: relative; overflow: hidden; }
+.gr-kopf::after { content: 'Akk · Dat · Gen'; position: absolute; right: -10px; bottom: -18px; font-size: 74px; font-weight: 800; color: rgba(255,255,255,.06); white-space: nowrap; pointer-events: none; }
+.gr-kopf h1 { margin: 2px 0 4px; font-size: 30px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gr-kopf .ar { color: #dbe6f5; max-width: 760px; margin: 6px 0 0 auto; }
+.gr-kopf .gr-ar-titel { font-size: 20px; font-weight: 700; color: #ffd98a; margin-top: 0; }
+.gr-niveau { font-size: 14px; background: #e8a33d; color: #fff; border-radius: 20px; padding: 3px 12px; }
+.gr-weg { margin-bottom: 6px; }
+.gr-weg a, .gr-link { color: #cfe0f5; text-decoration: none; font-weight: 700; font-size: 14px; background: none; border: 0; cursor: pointer; padding: 0; font-family: inherit; }
+.gr-inhalt .gr-weg .gr-link { color: var(--navy-2); }
+
+/* Modulübersicht */
+.gr-module { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 30px; }
+.gr-modul { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; text-decoration: none; color: var(--text); box-shadow: 0 4px 14px rgba(18,53,91,.07); transition: transform .15s, box-shadow .15s; }
+a.gr-modul:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(18,53,91,.16); }
+.gr-modul b { flex: 0 0 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; background: var(--c, #7c3aed); box-shadow: inset 0 -4px 0 rgba(0,0,0,.15); }
+.gr-modul span { flex: 1; display: flex; flex-direction: column; }
+.gr-modul small { font-size: 14px; }
+.gr-modul em { font-style: normal; font-weight: 800; color: var(--navy-2); font-size: 13px; white-space: nowrap; }
+.gr-modul.bald { opacity: .6; } .gr-modul.bald b { background: #b4bfcf; } .gr-modul.bald em { color: var(--muted); }
+.gm-akkusativ { --c: #7c3aed; } .gm-dativ { --c: #0ea5e9; } .gm-dativ-akkusativ { --c: #14b8a6; } .gm-genitiv { --c: #db2777; } .gm-wechselpraepositionen { --c: #e8a33d; }
+
+/* Tabs */
+.gr-tabs { position: sticky; top: 48px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; padding: 8px 4px 10px; margin: 0 -4px 6px; background: linear-gradient(var(--bg) 80%, rgba(244,246,251,0)); scrollbar-width: thin; }
+.gr-tab { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; border: 2px solid var(--line); background: #fff; border-radius: 30px; padding: 6px 13px 6px 7px; cursor: pointer; font-family: inherit; font-size: 15px; color: var(--text); transition: all .15s; }
+.gr-tab:hover { border-color: #b9c6db; }
+.gr-tab.aktiv { background: var(--navy); border-color: var(--navy); color: #fff; box-shadow: 0 6px 14px rgba(18,53,91,.25); }
+.gr-tab-nr { width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--navy); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.gr-tab.aktiv .gr-tab-nr { background: #e8a33d; color: #fff; }
+.gr-tab .ar { color: inherit; font-weight: 700; }
+
+/* Karten */
+.gr-karte { background: #fff; border-radius: 18px; padding: 20px 22px; margin: 0 0 16px; box-shadow: 0 4px 16px rgba(18,53,91,.07); border: 1px solid var(--line); }
+.gr-karte h2 { margin: 0 0 10px; font-size: 22px; color: var(--navy); display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.gr-karte h2 small, .gr-karte h3 small { font-size: 15px; font-weight: 600; margin-inline-start: auto; }
+.gr-karte h3 { margin: 22px 0 8px; display: flex; gap: 8px; color: var(--navy); }
+.gr-nr { width: 30px; height: 30px; border-radius: 50%; background: var(--akz); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; flex: 0 0 30px; }
+.gr-text { font-size: 17px; line-height: 1.9; color: var(--text); margin: 6px 0 12px; }
+.gr-info { background: #f5f1ff; border-color: #ddd3fb; }
+.gr-hinweis { background: var(--info-bg); border-radius: 10px; padding: 8px 12px; margin: 10px 0 0; color: #7a4c00; font-size: 15px; }
+.gr-legende { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; background: #fff; border: 1px dashed var(--line); border-radius: 14px; padding: 8px 12px; margin: 0 0 14px; font-size: 15px; }
+.gr-svg { background: linear-gradient(180deg, #fbfcff, #f2f6fd); border-radius: 14px; padding: 10px; margin: 4px 0 10px; }
+.gr-svg svg { display: block; width: 100%; height: auto; max-height: 260px; }
+
+/* Beispiele */
+.gr-bsp { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.gr-bsp li, .gr-verb-bsp { display: flex; gap: 10px; align-items: flex-start; background: var(--soft); border-radius: 12px; padding: 8px 12px; }
+.gr-de { font-size: 18px; font-weight: 600; }
+.gr-ue { font-size: 15px; }
+.gr-audio { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 2px 6px rgba(18,53,91,.15); cursor: pointer; font-size: 16px; }
+.gr-audio:hover { background: #fff7e6; }
+
+/* Tabellen */
+.gr-tab-wrap { overflow-x: auto; }
+table.gr-tabelle { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 17px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.gr-tabelle th, .gr-tabelle td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: start; }
+.gr-tabelle thead th { background: var(--navy); color: #fff; font-size: 15px; }
+.gr-tabelle thead th.th-m { background: var(--m); } .gr-tabelle thead th.th-f { background: var(--f); } .gr-tabelle thead th.th-n { background: var(--n); } .gr-tabelle thead th.th-p { background: var(--p); }
+.gr-tabelle tbody th { background: var(--soft); color: var(--navy); white-space: nowrap; }
+.gr-tabelle tbody tr:last-child th, .gr-tabelle tbody tr:last-child td { border-bottom: 0; }
+.gr-tabelle td.ar { color: var(--muted); }
+
+/* Verben */
+.gr-filter { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.gr-chip { border: 2px solid var(--line); background: #fff; border-radius: 20px; padding: 5px 14px; font-weight: 800; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--navy); }
+.gr-chip.aktiv { background: var(--navy); border-color: var(--navy); color: #fff; }
+.gr-suche { width: 100%; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 16px; font-family: inherit; margin-bottom: 12px; }
+.gr-suche:focus, .gr-inp:focus { outline: none; border-color: var(--navy-2); }
+.gr-verben { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.gr-verb { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: #fff; }
+.gr-verb-kopf { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.gr-verb-kopf strong { font-size: 19px; color: var(--navy); }
+.gr-perf { font-size: 14px; color: var(--muted); font-style: italic; }
+.gr-verb-ar { margin-inline-start: auto; font-size: 15px; }
+.gr-stufe { font-size: 12px; font-weight: 800; color: #fff; background: var(--akz); border-radius: 8px; padding: 2px 7px; }
+.gr-stufe.s-a1 { background: #22b573; } .gr-stufe.s-a2 { background: #14b8a6; } .gr-stufe.s-b1 { background: #3b82f6; }
+.gr-verb .gr-de { font-size: 16px; }
+.gr-leer { text-align: center; }
+
+/* Präpositionen */
+.gr-praep { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.gr-praep-k { display: flex; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; box-shadow: 0 4px 12px rgba(18,53,91,.06); }
+.gr-icon { flex: 0 0 74px; height: 74px; }
+.gr-icon svg { width: 74px; height: 74px; }
+.gr-icon-leer { display: flex; align-items: center; justify-content: center; background: var(--soft); border-radius: 14px; font-weight: 800; color: var(--navy); font-size: 15px; }
+.gr-praep-t { flex: 1; min-width: 0; }
+.gr-praep-kopf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.gr-praep-kopf strong { font-size: 22px; color: var(--navy); }
+.gr-praep-kopf .ar { margin-inline-start: auto; }
+.gr-praep .gr-de { font-size: 16px; }
+
+/* Übungsliste */
+.gr-uebliste { display: grid; gap: 10px; }
+.gr-ueb-k { display: flex; align-items: center; gap: 12px; text-align: start; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; font-family: inherit; color: var(--text); transition: all .15s; }
+.gr-ueb-k:hover { border-color: var(--akz); transform: translateX(3px); }
+.gr-ueb-t { flex: 1; display: flex; flex-direction: column; }
+.gr-ueb-t strong { font-size: 18px; color: var(--navy); }
+.gr-ueb-t small { font-size: 15px; }
+.gr-ueb-t em { font-style: normal; font-size: 13px; color: var(--muted); }
+.gr-best { font-weight: 800; color: var(--navy-2); white-space: nowrap; }
+.gr-best.gut { color: var(--ok); }
+.gr-best-z { font-weight: 800; color: var(--ok); }
+.gr-typ { font-size: 14px; color: var(--muted); margin: -4px 0 8px; }
+.gr-stand { position: sticky; top: 112px; z-index: 5; display: inline-block; background: var(--navy); color: #fff; font-weight: 800; border-radius: 20px; padding: 4px 14px; margin-bottom: 10px; font-size: 14px; white-space: pre; }
+
+/* Aufgaben */
+.gr-aufgaben { display: grid; gap: 12px; }
+.gr-auf { display: flex; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fcfdff; flex-wrap: wrap; }
+.gr-auf-nr { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--soft); color: var(--navy); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.gr-auf-in { flex: 1; min-width: 220px; }
+.gr-auf .gr-fb { flex-basis: 100%; }
+.gr-satz { font-size: 19px; font-weight: 600; margin-bottom: 10px; line-height: 1.9; }
+.gr-lk { display: inline-block; min-width: 52px; text-align: center; border-bottom: 3px solid var(--akz); color: var(--akz); margin: 0 3px; }
+.gr-lk.voll { color: var(--ok); border-color: var(--ok); }
+.gr-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.gr-opt { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 16px; font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--text); min-width: 70px; transition: all .12s; }
+.gr-opt:hover:not(:disabled) { border-color: var(--akz); background: #f7f3ff; }
+.gr-opts.sort .gr-opt { min-width: 150px; }
+.gr-opts.sort .gr-opt:first-child { border-color: #c4d2ea; } .gr-opts.sort .gr-opt:last-child { border-color: #f3d29a; }
+.gr-opt.ok, .gr-wort.ok { background: var(--ok-bg); border-color: var(--ok); color: #13693a; }
+.gr-opt.falsch, .gr-wort.falsch { background: var(--bad-bg); border-color: var(--bad); color: #a12b2b; }
+.gr-opt:disabled { cursor: default; }
+.gr-inp { font-size: 18px; font-weight: 700; border: 0; border-bottom: 3px solid var(--akz); background: #f7f3ff; border-radius: 6px 6px 0 0; padding: 2px 6px; margin: 0 4px; font-family: inherit; text-align: center; }
+.gr-inp.ok { border-color: var(--ok); background: var(--ok-bg); } .gr-inp.falsch { border-color: var(--bad); background: var(--bad-bg); }
+.gr-btn { border: 0; background: var(--navy); color: #fff; border-radius: 12px; padding: 10px 18px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; gap: 6px; align-items: center; }
+.gr-btn:hover { background: var(--navy-2); }
+.gr-btn .ar { color: #ffd98a; }
+.gr-btn.klein { padding: 7px 14px; font-size: 14px; margin-top: 6px; }
+.gr-btn.gross { padding: 14px 26px; font-size: 18px; }
+.gr-btn.hell { background: var(--soft); color: var(--navy); }
+.gr-btn:disabled { opacity: .5; cursor: default; }
+.gr-weiter { text-align: end; margin: 6px 0 30px; }
+
+/* Satzbau + Fehler */
+.gr-ueb-ar { font-size: 16px; margin-bottom: 6px; }
+.gr-ziel { min-height: 52px; border: 2px dashed #c4cfe0; border-radius: 12px; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; background: #fff; }
+.gr-ziel.ok { border-color: var(--ok); background: var(--ok-bg); } .gr-ziel.falsch { border-color: var(--bad); background: var(--bad-bg); }
+.gr-ziel-leer { font-size: 14px; }
+.gr-vorrat, .gr-woerter { display: flex; flex-wrap: wrap; gap: 6px; }
+.gr-wort { border: 2px solid #c9d5ea; background: #fff; border-radius: 10px; padding: 6px 12px; font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--text); box-shadow: 0 2px 0 #c9d5ea; }
+.gr-wort:hover:not(:disabled) { border-color: var(--akz); }
+.gr-wort.drin { background: #f2edff; border-color: #c6b5f5; box-shadow: 0 2px 0 #c6b5f5; }
+.gr-wort.fehlerwort { text-decoration: line-through wavy var(--bad); }
+.gr-wort:disabled { cursor: default; }
+.gr-punkt { font-size: 20px; font-weight: 800; }
+.wackeln { animation: wackeln .35s; }
+@keyframes wackeln { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Feedback */
+.gr-fb { border-radius: 12px; padding: 10px 14px; margin-top: 4px; animation: rein .25s ease-out; }
+.gr-fb.ok { background: var(--ok-bg); border: 1px solid #b6e4c8; }
+.gr-fb.falsch { background: var(--bad-bg); border: 1px solid #f3c1c1; }
+.gr-fb-t { font-weight: 800; }
+.gr-fb.ok .gr-fb-t { color: #13693a; } .gr-fb.falsch .gr-fb-t { color: #a12b2b; }
+.gr-fb-r { margin: 3px 0; font-size: 17px; }
+.gr-fb-w { color: var(--text); font-size: 16px; margin-top: 3px; }
+@keyframes rein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* Ergebnis */
+.gr-ergebnis { text-align: center; background: linear-gradient(135deg, #f5f1ff, #eef3fb); border-radius: 18px; padding: 22px; margin-top: 16px; }
+.gr-erg-ic { font-size: 46px; }
+.gr-erg-p { font-size: 42px; font-weight: 800; color: var(--navy); }
+.gr-erg-t { font-size: 20px; font-weight: 800; color: var(--akz); }
+.gr-ergebnis .ar { text-align: center; }
+.gr-erg-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+/* Hören */
+.gr-hoer-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.gr-hoertext { font-size: 19px; line-height: 2; background: var(--soft); border-radius: 14px; padding: 14px 16px; transition: filter .2s; }
+.gr-hoertext.verborgen { filter: blur(7px); user-select: none; }
+.gr-hs { border-radius: 6px; padding: 2px 2px; cursor: pointer; transition: background .2s; }
+.gr-hs:hover { background: #e4ebf7; }
+.gr-hs.jetzt { background: #ffe27a; box-shadow: 0 0 0 3px #ffe27a; }
+
+@media (max-width: 640px) {
+  .gr-kopf { padding: 18px 16px; } .gr-kopf h1 { font-size: 24px; }
+  .gr-karte { padding: 16px 14px; }
+  .gr-tabs { top: 44px; }
+  .gr-tab { font-size: 14px; padding: 5px 10px 5px 5px; }
+  .gr-satz { font-size: 17px; }
+  .gr-stand { top: 100px; }
+}
