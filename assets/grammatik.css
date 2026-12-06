@@ -224,3 +224,4 @@ a.gr-thema em { color: var(--ok); }
 @media (max-width: 640px) { .gr-werkzeug { top: 44px; } .gr-themen { grid-template-columns: 1fr; } }
 .gr-kat-ic.lv { background: var(--k); color: #fff; font-weight: 800; font-size: 17px; border-radius: 50%; }
 .gr-tnr { flex: 0 0 auto; min-width: 34px; font-size: 20px; font-weight: 800; color: var(--k, #7c3aed); text-align: center; }
+.gr-tnr.lang { font-size: 14px; min-width: 44px; white-space: nowrap; }

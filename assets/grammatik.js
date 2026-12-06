@@ -94,19 +94,103 @@
       ['adjektivdeklination', 'Adjektivdeklination mit und ohne Artikel', 'نهايات الصفات مع الأداة وبدونها', 'B1', 79],
       ['partizip-1', 'Partizip 1 als Adjektiv', 'اسم الفاعل كصفة', 'B1', 80]
     ] },
-    { id: 'b2c1', ic: 'B2', de: 'B2 – C1 · Aufbaustufe', ar: 'المستوى فوق المتوسط والمتقدّم', farbe: '#5b3fa8', themen: [
-      ['konjunktiv-1', 'Konjunktiv I und indirekte Rede', 'الكلام المنقول', 'B2', 0],
-      ['futur-2', 'Futur II', 'المستقبل التام', 'B2', 0],
-      ['zustandspassiv', 'Zustandspassiv', 'مبني للمجهول يصف حالة', 'B2', 0],
-      ['passiversatz', 'Passiversatzformen', 'بدائل المبني للمجهول', 'B2–C1', 0],
-      ['partizipien', 'Erweiterte Partizipien als Adjektive', 'الصفات من اسم الفاعل والمفعول مع مكمّلاتها', 'B2–C1', 0],
-      ['nominalisierung', 'Nominalisierung von Verben', 'تحويل الفعل إلى اسم', 'B2–C1', 0],
-      ['nomen-verb', 'Nomen-Verb-Verbindungen', 'تراكيب الاسم والفعل', 'B2–C1', 0],
-      ['modalpartikeln', 'Modalpartikeln', 'كلمات التلوين', 'B2', 0],
-      ['konnektoren-b2', 'Konnektoren: indem, sodass, falls, sofern …', 'روابط B2 و C1', 'B2–C1', 0],
-      ['subjektive-modalverben', 'Subjektive Modalverben', 'الأفعال الناقصة للتخمين', 'C1', 0]
-    ] }
+    { id: 'b2', ic: 'B2', de: 'B2 · Aufbaustufe', ar: 'المستوى فوق المتوسط', farbe: '#5b3fa8', themen: [] },
+    { id: 'c1', ic: 'C1', de: 'C1 · Fortgeschrittene', ar: 'المستوى المتقدّم', farbe: '#12355b', themen: [] }
   ];
+  // B2–C1: 88 Kapitel nach „Grammatik aktiv B2/C1“ (Nummer B·1 … B·88); B2 und B2–C1 → Abschnitt B2, nur C1 → Abschnitt C1
+  [
+    ['b2-verbposition', 'Verbposition in einfachen Sätzen', 'موقع الفعل في الجملة البسيطة', 'B2–C1'],
+    ['b2-satzverbindungen', 'Verbposition in Satzverbindungen', 'موقع الفعل في الجمل المركّبة', 'B2'],
+    ['b2-objekte', 'Position von Dativ- und Akkusativobjekt', 'ترتيب المفعولين في الجملة', 'B2'],
+    ['b2-angaben', 'Position der Angaben im Mittelfeld', 'ترتيب الظروف وسط الجملة', 'B2'],
+    ['b2-verbnah', 'Informationen direkt zum Verb', 'معلومات مرتبطة مباشرة بالفعل', 'B2'],
+    ['b2-nicht', 'Position von „nicht“', 'موقع أداة النفي nicht', 'B2'],
+    ['c1-fokuspartikeln', 'Position von „auch“ und Fokuspartikeln', 'موقع كلمات التركيز مثل auch', 'C1'],
+    ['c1-informationsverteilung', 'Informationsverteilung im Satz', 'توزيع المعلومات في الجملة', 'C1'],
+    ['b2-konj2-gegenwart', 'Konjunktiv II der Gegenwart: Formen', 'صيغ Konjunktiv II في الحاضر', 'B2'],
+    ['b2-konj2-vergangenheit', 'Konjunktiv II der Vergangenheit: Formen', 'صيغ Konjunktiv II في الماضي', 'B2–C1'],
+    ['b2-hoeflichkeit', 'Höflichkeit, Vorschläge, Ratschläge und Vorwürfe', 'التهذيب والاقتراح والنصيحة واللوم', 'B2'],
+    ['b2-irreale-wuensche', 'Wünsche, irreale Wünsche und irreale Bedingungen', 'الأمنيات والشروط غير الواقعية', 'B2–C1'],
+    ['b2-irreale-vergleiche', 'Irreale Vergleiche und irreale Folgen', 'التشبيه غير الواقعي والنتيجة غير الواقعية (als ob)', 'B2–C1'],
+    ['b2-passiv-zeiten', 'Passiv in allen Zeiten', 'المبني للمجهول في كل الأزمنة', 'B2–C1'],
+    ['b2-passiv-modalverben', 'Passiv mit Modalverben in allen Zeiten', 'المبني للمجهول مع الأفعال الناقصة', 'B2–C1'],
+    ['b2-passiv-alternativen', 'Alternativen zum Passiv', 'بدائل المبني للمجهول', 'B2'],
+    ['c1-passivbedeutung', 'Formen mit Passivbedeutung', 'صيغ بمعنى المبني للمجهول (Gerundiv)', 'C1'],
+    ['c1-passiv-ohne-subjekt', 'Passivsätze ohne Subjekt', 'جمل مبنية للمجهول بلا فاعل', 'C1'],
+    ['c1-passiv-moeglich', 'Wann ist Passiv möglich, wann nicht?', 'متى يصحّ المبني للمجهول ومتى لا يصحّ؟', 'C1'],
+    ['b2-wechselpraep', 'Wechselpräpositionen', 'حروف الجرّ المتغيّرة', 'B2'],
+    ['b2-lokale-praep', 'Oft gebrauchte lokale Präpositionen', 'حروف جرّ المكان الشائعة', 'B2'],
+    ['b2-lokale-praep-2', 'Weitere lokale Präpositionen', 'حروف جرّ مكان أخرى', 'B2'],
+    ['b2-temporale-praep', 'Die wichtigsten temporalen Präpositionen', 'أهم حروف جرّ الزمن', 'B2'],
+    ['b2-temporale-praep-2', 'Weitere temporale Präpositionen', 'حروف جرّ زمن أخرى', 'B2'],
+    ['b2-kausale-praep', 'Kausale Präpositionen', 'حروف جرّ السبب', 'B2'],
+    ['c1-praep-redewiedergabe', 'Präpositionen der Redewiedergabe und Referenz', 'حروف جرّ النقل والإشارة (laut, zufolge)', 'C1'],
+    ['b2-praep-positionen', 'Präpositionen mit verschiedenen Positionen', 'حروف جرّ قبل الاسم وبعده', 'B2–C1'],
+    ['c1-sprechende-praep', '„Sprechende“ Präpositionen', 'حروف جرّ ذات معنى خاص (zuliebe, mittels)', 'C1'],
+    ['c1-bedeutung-in-an-auf', 'Bedeutungen von in, an, auf, über, unter, vor', 'معاني حروف الجرّ in, an, auf …', 'C1'],
+    ['c1-bedeutung-um-bei', 'Bedeutungen von um, bei, von, nach, aus, mit, zu', 'معاني حروف الجرّ um, bei, von …', 'C1'],
+    ['b2-verben-kasus', 'Verben mit Nominativ, Akkusativ und Dativ', 'الأفعال وحالات مفعولاتها', 'B2–C1'],
+    ['c1-verben-genitiv', 'Verben mit Genitiv', 'أفعال مع Genitiv', 'C1'],
+    ['b2-praep-ergaenzungen', 'Verben, Nomen und Adjektive mit Präpositionen', 'أفعال وأسماء وصفات مع حروف جرّ', 'B2'],
+    ['b2-feste-praep-akk', 'Verben, Adjektive und Nomen mit festen Präpositionen mit Akkusativ', 'حروف جرّ ثابتة مع Akkusativ', 'B2'],
+    ['b2-feste-praep-dat', 'Verben, Adjektive und Nomen mit festen Präpositionen mit Dativ', 'حروف جرّ ثابتة مع Dativ', 'B2'],
+    ['b2-vergangenheit-bildung', 'Bildung der Vergangenheitszeiten', 'تكوين أزمنة الماضي', 'B2'],
+    ['b2-perfekt-besonders', 'Besondere Perfektformen: Modalverben, sehen, hören, lassen', 'صيغ خاصة للماضي التام', 'B2–C1'],
+    ['b2-vergangenheit-gebrauch', 'Gebrauch von Zeiten der Vergangenheit', 'استخدام أزمنة الماضي', 'B2'],
+    ['b2-futur', 'Vermutung und Zukunft mit Futur I und II', 'التخمين والمستقبل', 'B2–C1'],
+    ['c1-zeiten-ueberblick', 'Überblick über die Zeiten', 'نظرة شاملة على الأزمنة', 'C1'],
+    ['b2-modalverben', 'Modalverben in der Grundbedeutung', 'الأفعال الناقصة بمعناها الأساسي', 'B2'],
+    ['b2-modal-vermutung', 'Modalverben: Vermutungen über die Gegenwart', 'الأفعال الناقصة للتخمين في الحاضر', 'B2'],
+    ['c1-modal-vermutung-verg', 'Modalverben: Vermutungen über die Vergangenheit', 'الأفعال الناقصة للتخمين في الماضي', 'C1'],
+    ['b2-lassen', 'Das Verb „lassen“', 'الفعل lassen', 'B2'],
+    ['b2-trennbar-1', 'Trennbare und untrennbare Verben 1', 'الأفعال المنفصلة وغير المنفصلة 1', 'B2–C1'],
+    ['c1-trennbar-2', 'Trennbare und untrennbare Verben 2', 'الأفعال المنفصلة وغير المنفصلة 2', 'C1'],
+    ['b2-genusregeln', 'Genusregeln', 'قواعد معرفة جنس الاسم', 'B2'],
+    ['b2-artikelgebrauch', 'Artikelgebrauch', 'استخدام أدوات التعريف والتنكير', 'B2'],
+    ['b2-genitiv', 'Genitiv', 'حالة الإضافة', 'B2–C1'],
+    ['b2-n-deklination', 'n-Deklination', 'أسماء مذكّرة تأخذ ‎-(e)n', 'B2'],
+    ['b2-drei-deklinationen', 'Drei Deklinationen', 'أنواع التصريف الثلاثة', 'B2'],
+    ['b2-pronomen-deklination', 'Deklination der Indefinit- und Possessivpronomen', 'تصريف ضمائر النكرة والملكية', 'B2'],
+    ['b2-indefinit-personen', 'Indefinitpronomen für Personen', 'ضمائر النكرة للأشخاص (man, jemand)', 'B2–C1'],
+    ['b2-indefinit-dinge', 'Indefinitpronomen für Menschen und Dinge', 'ضمائر النكرة للناس والأشياء (beide, beides)', 'B2'],
+    ['b2-adjektivdeklination', 'Adjektivdeklination', 'نهايات الصفات', 'B2'],
+    ['c1-artikelwoerter-adjektiv', 'Artikelwörter und Adjektivdeklination', 'أدوات الاسم ونهايات الصفات (alle, viele)', 'C1'],
+    ['b2-komparation', 'Komparation', 'المقارنة والتفضيل', 'B2–C1'],
+    ['b2-partizip-adjektiv', 'Partizip I und II als Adjektiv', 'اسم الفاعل واسم المفعول كصفة', 'B2'],
+    ['b2-indirekte-rede', 'Indirekte Rede und Konjunktiv I', 'الكلام المنقول', 'B2'],
+    ['b2-indirekte-rede-verg', 'Indirekte Rede – Vergangenheit', 'الكلام المنقول في الماضي', 'B2'],
+    ['c1-redewiedergabe', 'Wiedergabe von Aufforderungen, Gerüchten und Selbstaussagen', 'نقل الطلبات والشائعات (sollen, wollen)', 'C1'],
+    ['b2-temporale-ns', 'Temporale Nebensätze', 'جمل الزمن', 'B2'],
+    ['b2-kausal-konzessiv', 'Kausale und konzessive Nebensätze', 'جمل السبب والاستدراك (weil, obwohl)', 'B2–C1'],
+    ['b2-konsekutiv', 'Konsekutive Nebensätze', 'جمل النتيجة (sodass)', 'B2–C1'],
+    ['b2-konditional-adversativ', 'Konditionale und adversative Nebensätze', 'جمل الشرط والمقابلة (falls, während)', 'B2–C1'],
+    ['b2-modale-ns', 'Modale Nebensätze', 'جمل الطريقة (indem, dadurch dass)', 'B2–C1'],
+    ['b2-infinitiv-zu', 'Infinitiv mit und ohne „zu“', 'المصدر مع zu وبدونها', 'B2–C1'],
+    ['b2-dass-infinitiv', 'Nebensatz mit „dass“ und Infinitiv mit „zu“', 'جملة dass أم المصدر مع zu؟', 'B2–C1'],
+    ['b2-final-modal', 'Finale und modale Infinitiv- und Nebensätze', 'جمل الغرض والطريقة (um … zu, damit)', 'B2'],
+    ['b2-relativpronomen', 'Relativpronomen im Nominativ, Akkusativ und Dativ', 'ضمائر الصلة', 'B2'],
+    ['b2-relativ-genitiv', 'Relativpronomen im Genitiv', 'ضمائر الصلة في Genitiv (dessen, deren)', 'B2–C1'],
+    ['b2-relativ-w', 'Relativpronomen mit w- und „als“', 'ضمائر الصلة المبدوءة بـ w (was, worüber)', 'B2–C1'],
+    ['b2-doppelkonnektoren', 'Doppelkonnektoren', 'الروابط المزدوجة', 'B2–C1'],
+    ['b2-negation', 'Negationswörter', 'كلمات النفي (nie, nirgends)', 'B2'],
+    ['b2-irgend', 'Irgend…', 'كلمات irgend (irgendwer, irgendwo)', 'B2'],
+    ['b2-position-direktion', 'Position und Direktion', 'أفعال الوضع والاتجاه (stehen, stellen)', 'B2'],
+    ['b2-es', '„Es“', 'استخدامات es', 'B2'],
+    ['b2-funktionsverbgefuege-1', 'Funktionsverbgefüge 1', 'تراكيب الاسم والفعل 1', 'B2'],
+    ['c1-funktionsverbgefuege-2', 'Funktionsverbgefüge 2', 'تراكيب الاسم والفعل 2', 'C1'],
+    ['b2-woerter-da', 'Wörter mit da-', 'كلمات تبدأ بـ da (dabei, dafür)', 'B2'],
+    ['b2-modalpartikeln', 'Modalpartikeln', 'كلمات التلوين (doch, ja, mal)', 'B2'],
+    ['c1-nominalisierung', 'Nominalisierung', 'تحويل الفعل إلى اسم', 'C1'],
+    ['c1-attribute', 'Links- und Rechtsattribute', 'الصفات الموسّعة قبل الاسم وبعده', 'C1'],
+    ['c1-pak-temporal', 'Präposition – Adverb – Konnektor 1: temporal', 'حرف جرّ أم ظرف أم رابط؟ 1: الزمن', 'C1'],
+    ['c1-pak-kausal', 'Präposition – Adverb – Konnektor 2: kausal, konsekutiv, konzessiv, adversativ', 'حرف جرّ أم ظرف أم رابط؟ 2: السبب والنتيجة', 'C1'],
+    ['c1-pak-modal', 'Präposition – Adverb – Konnektor 3: modal, konditional, final', 'حرف جرّ أم ظرف أم رابط؟ 3: الطريقة والشرط والغرض', 'C1'],
+    ['b2-kommaregeln', 'Kommaregeln', 'قواعد الفاصلة', 'B2'],
+    ['c1-muendliche-sprache', 'Besondere Formen der mündlichen Sprache', 'خصائص اللغة المنطوقة', 'C1']
+  ].forEach(function (t, i) {
+    t.push('B·' + (i + 1));
+    KATALOG[t[3] === 'C1' ? 4 : 3].themen.push(t);
+  });
   var FERTIG = CFG.grammatik || [];
   var app = document.getElementById('app');
   var M = new URLSearchParams(location.search).get('m');
@@ -293,7 +377,7 @@
           var ok = FERTIG.indexOf(t[0]) >= 0, a = el(ok ? 'a' : 'div', 'gr-thema' + (ok ? '' : ' bald'));
           if (ok) a.href = 'grammatik.html?m=' + t[0];
           var bst = best(t[0], 'test');
-          add(a, t[4] ? el('span', 'gr-tnr', String(t[4])) : null, add(el('span', 'gr-thema-t'), el('strong', null, t[1]), ar('small', null, t[2])),
+          add(a, t[4] ? el('span', 'gr-tnr' + (typeof t[4] === 'string' ? ' lang' : ''), String(t[4])) : null, add(el('span', 'gr-thema-t'), el('strong', null, t[1]), ar('small', null, t[2])),
             add(el('span', 'gr-thema-r'), el('span', 'gr-niv', t[3]), el('em', null, ok ? (bst != null ? '✓ ' + bst + ' %' : 'Starten →') : 'bald')));
           g.appendChild(a);
         });
@@ -609,7 +693,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261206d';
+  sc.src = 'grammatik/' + M + '.js?v=20261206e';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);
