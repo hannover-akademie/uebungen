@@ -252,7 +252,8 @@
       btn.disabled = false; aus.innerHTML = '';
       if (!j || !j.ok) {
         var m = j && j.fehler === 'LIMIT' && /Tageslimit$/.test(j.message || '') ? 'وصلت إلى الحد الأقصى (8 تصحيحات كل 6 ساعات). جرّب لاحقًا، وفي الأثناء قارن نصك بالنص النموذجي.' :
-          j && j.fehler === 'KONTO' ? 'انتهت صلاحية تسجيل الدخول. سجّل الدخول من جديد.' : HA.fehlerText(j);
+          j && j.fehler === 'KONTO' ? 'انتهت صلاحية تسجيل الدخول. سجّل الدخول من جديد.' :
+          j && j.fehler === 'KI' ? 'خدمة التصحيح الآلي مشغولة الآن بسبب كثرة الطلبات. نصك محفوظ، فأعد المحاولة بعد دقيقة أو دقيقتين (لم تُحسب هذه المحاولة من حدّك).' : HA.fehlerText(j);
         aus.appendChild(ar('p', 'pr-warn', m)); return;
       }
       aus.appendChild(bewertungBox(j.k));
