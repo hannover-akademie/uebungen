@@ -5,7 +5,7 @@
   'use strict';
   var CFG = window.HA_CONFIG || {};
   var ZCFG = CFG.zertifikat || {};
-  var BASIS = 'https://hannover-akademie.github.io/uebungen/';
+  var BASIS = 'https://lernen.hannover-akademie.com/';
   var app = document.getElementById('app');
   var modus = document.body.getAttribute('data-modus') || 'zertifikat';
   var qs = new URLSearchParams(location.search);
@@ -87,7 +87,7 @@
       add(el('div', 'zt-feld zt-sig'), el('span', 'zt-wert zt-sig-platz', ' '), el('span', 'zt-linie'),
         ZCFG.unterschrift ? el('span', 'zt-sig-name', ZCFG.unterschrift) : null, el('span', 'zt-label', ZCFG.funktion || 'Kursleitung')),
       add(el('div', 'zt-qr'), qrSvg(BASIS + 'pruefen.html?nr=' + z.nr, 104),
-        add(el('div', 'zt-qr-t'), el('span', null, 'Zertifikats-Nr.'), el('b', null, z.nr), el('span', null, 'Echtheit prüfen:'), el('span', null, 'hannover-akademie.github.io/uebungen/pruefen.html')))
+        add(el('div', 'zt-qr-t'), el('span', null, 'Zertifikats-Nr.'), el('b', null, z.nr), el('span', null, 'Echtheit prüfen:'), el('span', null, 'lernen.hannover-akademie.com/pruefen.html')))
     );
     b.appendChild(fuss);
     b.appendChild(el('p', 'zt-hinweis', 'Dieses Zertifikat bescheinigt den erfolgreichen Abschluss eines Kurses der Hannover Sprachakademie. ' +
