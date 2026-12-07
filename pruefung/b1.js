@@ -141,19 +141,19 @@ window.HA_PRUEFUNG = {
       aufgabe: {
         anweisung: 'Sie hören fünf kurze Texte. Sie hören jeden Text zweimal.\nZu jedem Text lösen Sie zwei Aufgaben. Wählen Sie bei jeder Aufgabe die richtige Lösung.',
         texte: [
-          { titel: 'Text 1', lines: [{ s: 'w', t: 'Hallo Mona, hier ist Petra aus dem Deutschkurs. Du, ich wollte dir nur sagen, dass der Kurs am Donnerstag ausfällt, weil Frau Schneider krank ist. Wir holen die Stunde nächste Woche nach, und zwar am Freitag um achtzehn Uhr, also eine Stunde später als sonst. Ach ja, und bring bitte das Arbeitsbuch mit, wir machen dann zusammen einen Modelltest. Bis dann, tschüss!' }],
+          { titel: 'Text 1', lines: [{ s: 'w', r: 1.08, t: 'Hallo Mona, hier ist Petra aus dem Deutschkurs. Du, ich wollte dir nur sagen, dass der Kurs am Donnerstag ausfällt, weil Frau Schneider krank ist. Wir holen die Stunde nächste Woche nach, und zwar am Freitag um achtzehn Uhr, also eine Stunde später als sonst. Ach ja, und bring bitte das Arbeitsbuch mit, wir machen dann zusammen einen Modelltest. Bis dann, tschüss!' }],
             items: [
               { nr: 1, typ: 'rf', t: 'Der Kurs findet am Donnerstag nicht statt.', l: 'R', ar: '„der Kurs fällt aus“ = لا يُقام الدرس.' },
               { nr: 2, typ: 'abc', t: 'Am Freitag beginnt der Kurs um …', o: ['17 Uhr.', '18 Uhr.', '19 Uhr.'], l: 1, ar: '„am Freitag um achtzehn Uhr“. الساعة 17 هي الموعد المعتاد (eine Stunde später als sonst).' }
             ] },
-          { titel: 'Text 2', lines: [{ s: 'm', t: 'Sehr geehrte Fahrgäste, eine Information zum ICE fünfhundertachtundsiebzig nach Berlin, planmäßige Abfahrt vierzehn Uhr zwölf. Der Zug hat heute etwa zwanzig Minuten Verspätung. Bitte beachten Sie außerdem: Der Zug fährt heute nicht von Gleis sieben, sondern von Gleis elf ab. Die Wagen eins bis fünf halten im Abschnitt A. Wir bitten um Entschuldigung.' }],
+          { titel: 'Text 2', lines: [{ s: 'm', r: 1.08, t: 'Sehr geehrte Fahrgäste, eine Information zum ICE fünfhundertachtundsiebzig nach Berlin, planmäßige Abfahrt vierzehn Uhr zwölf. Der Zug hat heute etwa zwanzig Minuten Verspätung. Bitte beachten Sie außerdem: Der Zug fährt heute nicht von Gleis sieben, sondern von Gleis elf ab. Die Wagen eins bis fünf halten im Abschnitt A. Wir bitten um Entschuldigung.' }],
             items: [
               { nr: 3, typ: 'rf', t: 'Der Zug nach Berlin fährt pünktlich ab.', l: 'F', ar: 'القطار متأخر نحو 20 دقيقة (Verspätung).' },
               { nr: 4, typ: 'abc', t: 'Der Zug fährt heute ab …', o: ['Gleis 5.', 'Gleis 7.', 'Gleis 11.'], l: 2, ar: '„nicht von Gleis sieben, sondern von Gleis elf“. الرقم 5 هو رقم العربات، لا الرصيف.' }
             ] },
-          { titel: 'Text 3', lines: [{ s: 'w', t: 'Und nun das Wetter für Niedersachsen: Am Vormittag ist es noch bewölkt, und an der Küste kann es regnen. Ab dem Nachmittag scheint dann überall die Sonne, bei Temperaturen bis zweiundzwanzig Grad. Am Wochenende wird es noch wärmer: Am Samstag erwarten wir bis zu siebenundzwanzig Grad. Am Sonntag kommen dann von Westen Gewitter.' }],
+          { titel: 'Text 3', lines: [{ s: 'w', a: 'at', t: 'Und nun das Wetter für Oberösterreich: Am Vormittag ist es noch bewölkt, und im Bergland kann es regnen. Ab dem Nachmittag scheint dann überall die Sonne, bei Temperaturen bis zweiundzwanzig Grad. Am Wochenende wird es noch wärmer: Am Samstag erwarten wir bis zu siebenundzwanzig Grad. Am Sonntag kommen dann von Westen Gewitter.' }],
             items: [
-              { nr: 5, typ: 'rf', t: 'Am Nachmittag regnet es an der Küste.', l: 'F', ar: 'المطر على الساحل في الصباح (am Vormittag)، وبعد الظهر تشرق الشمس في كل مكان.' },
+              { nr: 5, typ: 'rf', t: 'Am Nachmittag regnet es im Bergland.', l: 'F', ar: 'المطر في المناطق الجبلية في الصباح (am Vormittag)، وبعد الظهر تشرق الشمس في كل مكان.' },
               { nr: 6, typ: 'abc', t: 'Am Samstag …', o: ['gibt es Gewitter.', 'wird es bis zu 27 Grad warm.', 'ist es bewölkt.'], l: 1, ar: 'العواصف الرعدية يوم الأحد، والغيوم صباح اليوم. السبت: حتى 27 درجة.' }
             ] },
           { titel: 'Text 4', lines: [{ s: 'w2', t: 'Liebe Kundinnen und Kunden, nur heute bis zwanzig Uhr: In unserer Abteilung für Haushaltswaren im dritten Stock bekommen Sie dreißig Prozent Rabatt auf alle Kaffeemaschinen. Und wer heute für mehr als fünfzig Euro einkauft, bekommt an der Kasse einen Gutschein für eine Tasse Kaffee in unserem Café im Erdgeschoss. Vielen Dank für Ihren Einkauf!' }],
@@ -161,7 +161,7 @@ window.HA_PRUEFUNG = {
               { nr: 7, typ: 'rf', t: 'Das Angebot gilt nur heute.', l: 'R', ar: '„nur heute bis zwanzig Uhr“.' },
               { nr: 8, typ: 'abc', t: 'Einen Gutschein bekommt man, wenn man …', o: ['eine Kaffeemaschine kauft.', 'für mehr als 50 Euro einkauft.', 'im Café etwas trinkt.'], l: 1, ar: 'الشرط: „wer … für mehr als fünfzig Euro einkauft“. الخياران الآخران مذكوران في النص، لكنهما ليسا الشرط.' }
             ] },
-          { titel: 'Text 5', lines: [{ s: 'm', t: 'Guten Tag, hier ist die Praxis Doktor Hoffmann. Wir haben von Montag, dem dritten August, bis Freitag, dem vierzehnten August, Urlaub. In dringenden Fällen wenden Sie sich bitte an die Praxis Doktor Krüger in der Lindenstraße zwölf. Rezepte können Sie noch bis zum einunddreißigsten Juli bei uns abholen. Ab dem siebzehnten August sind wir wieder für Sie da.' }],
+          { titel: 'Text 5', lines: [{ s: 'm2', a: 'ch', r: 0.95, t: 'Guten Tag, hier ist die Praxis Doktor Hoffmann. Wir haben von Montag, dem dritten August, bis Freitag, dem vierzehnten August, Urlaub. In dringenden Fällen wenden Sie sich bitte an die Praxis Doktor Krüger in der Lindenstraße zwölf. Rezepte können Sie noch bis zum einunddreißigsten Juli bei uns abholen. Ab dem siebzehnten August sind wir wieder für Sie da.' }],
             items: [
               { nr: 9, typ: 'rf', t: 'Rezepte kann man auch während des Urlaubs in der Praxis abholen.', l: 'F', ar: 'الوصفات حتى 31 يوليو فقط، أي قبل الإجازة.' },
               { nr: 10, typ: 'abc', t: 'In dringenden Fällen soll man …', o: ['ins Krankenhaus gehen.', 'zu einer anderen Praxis gehen.', 'Doktor Hoffmann anrufen.'], l: 1, ar: '„wenden Sie sich bitte an die Praxis Doktor Krüger“ = عيادة أخرى.' }

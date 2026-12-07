@@ -80,6 +80,18 @@
       m2: ms[1] ? { v: ms[1], pitch: 1 } : (m ? { v: m, pitch: 0.85 } : { v: w, pitch: 0.6 })
     };
   }
+  // Akzent (Prüfungstraining): l.a = 'at' (Österreich) oder 'ch' (Schweiz) → passende Stimme, falls das Gerät eine hat
+  function akzentStimme(a, s) {
+    if (!synth || !a) return null;
+    var re = a === 'at' ? /^de[-_]AT/i : a === 'ch' ? /^de[-_]CH/i : null;
+    if (!re) return null;
+    var vs = synth.getVoices().filter(function (v) { return re.test(v.lang); });
+    if (!vs.length) return null;
+    var M = /jonas|jan|male|männlich|stefan|karl/i, mann = s === 'm' || s === 'm2';
+    var pass = vs.filter(function (v) { return mann ? M.test(v.name) : !M.test(v.name); });
+    return { v: (pass[0] || vs[0]), pitch: pass.length ? 1 : (mann ? 0.8 : 1.1) };
+  }
+  HA.hatAkzent = function (a) { return !!akzentStimme(a, 'w'); };
   var lauf = 0;   // jede Wiedergabe hat eine Nummer; eine neue beendet die alte
   HA.stopAudio = function () { lauf++; try { if (synth) synth.cancel(); } catch (e) {} };
   function sentences(t) { return String(t).match(/[^.!?…:]+[.!?…:]*\s*/g) || [t]; }
@@ -128,8 +140,8 @@
       label(true);
       var queue = [];
       o.lines.forEach(function (l, li) {
-        var sp = vo[l.s] || vo.w;
-        sentences(l.t).forEach(function (s) { queue.push({ text: s.trim(), sp: sp, pause: false }); });
+        var sp = akzentStimme(l.a, l.s) || vo[l.s] || vo.w;
+        sentences(l.t).forEach(function (s) { queue.push({ text: s.trim(), sp: sp, pause: false, rate: l.r }); });
         if (li < o.lines.length - 1) queue[queue.length - 1].pause = true;
       });
       var i = 0;
@@ -137,7 +149,7 @@
         if (i >= queue.length || run !== lauf) { label(false); return; }
         var q = queue[i++];
         var u = new SpeechSynthesisUtterance(q.text);
-        u.lang = q.sp.v ? q.sp.v.lang : 'de-DE'; if (q.sp.v) u.voice = q.sp.v; u.pitch = q.sp.pitch; u.rate = o.rate || 1;
+        u.lang = q.sp.v ? q.sp.v.lang : 'de-DE'; if (q.sp.v) u.voice = q.sp.v; u.pitch = q.sp.pitch; u.rate = (q.rate || 1) * (o.rate || 1);
         u.onend = function () { setTimeout(next, q.pause ? 450 : 60); };
         u.onerror = function () { setTimeout(next, 60); };
         synth.speak(u);

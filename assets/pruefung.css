@@ -194,3 +194,76 @@ a.pr-teil:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba
 .pr-aufnahme.laeuft .pr-timer-zeit { color: var(--bad); }
 .pr-aufnahme audio { width: 100%; margin-top: 6px; }
 .pr-unten { justify-content: center; }
+
+/* ---------- Ergänzung 07.12.2026: alle Teile ---------- */
+/* Auswahl Ja/Nein, Buchstaben */
+.pr-wahl { display: flex; flex-wrap: wrap; gap: 5px; }
+.pr-wahl-b { font: inherit; font-size: 14.5px; border: 1.5px solid #8b929c; background: #fff; border-radius: 4px; padding: 5px 12px; cursor: pointer; min-width: 64px; }
+.pr-wahl-b.an { background: #12355b; color: #fff; border-color: #12355b; }
+.pr-wahl-b.loesung { background: var(--ok); border-color: var(--ok); color: #fff; }
+.pr-wahl-b.falsch { background: var(--bad); border-color: var(--bad); color: #fff; text-decoration: line-through; }
+.pr-buchst .pr-wahl-b { min-width: 0; width: 34px; padding: 5px 0; text-align: center; font-weight: 700; }
+.pr-buchst .pr-wahl-b.belegt { opacity: .35; }
+.pr-buchst .pr-wahl-b.bsp, .pr-buchst .pr-wahl-b:disabled { opacity: .25; cursor: not-allowed; text-decoration: line-through; }
+.pr-item-buchst { grid-template-columns: 40px 1fr; }
+.pr-item-buchst .pr-wahl { grid-column: 2; }
+.pr-wahl.fertig .pr-wahl-b, .pr-rf.fertig .pr-rf-b, .pr-abc.fertig .pr-abc-b { cursor: default; }
+/* Lesen Teil 2: Zeitung */
+.pr-zeitung { border: 1px solid #c9ced6; border-radius: 4px; background: #fffdf8; padding: 12px 18px; margin: 14px 0 8px; font-family: Georgia, 'Times New Roman', serif; font-size: 15.5px; line-height: 1.6; columns: 2 280px; column-gap: 24px; }
+.pr-zeitung h3 { column-span: all; margin: 2px 0 2px; font-size: 22px; }
+.pr-zeitung-quelle { column-span: all; display: block; font-family: Arial, sans-serif; font-size: 11.5px; color: #777; text-transform: uppercase; letter-spacing: .5px; }
+.pr-zeitung-unter { column-span: all; font-style: italic; color: #444; margin: 0 0 8px; }
+.pr-zeitung p { margin: 0 0 8px; }
+/* Lesen Teil 3: Anzeigen */
+.pr-anzeigen { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
+.pr-anzeige { position: relative; border: 1.5px solid #8b929c; border-radius: 4px; padding: 8px 10px; background: #fff; font-size: 14px; line-height: 1.45; }
+.pr-anzeige p { margin: 3px 0 0; }
+.pr-anzeige-kopf { display: flex; gap: 8px; align-items: baseline; }
+.pr-anzeige-b { flex: none; width: 22px; height: 22px; line-height: 20px; text-align: center; border: 1.5px solid #12355b; border-radius: 3px; font-weight: 800; color: #12355b; }
+.pr-anzeige.bsp { background: #eceef1; opacity: .75; }
+.pr-anzeige-bsp { position: absolute; top: 6px; right: 8px; font-size: 11px; color: #777; }
+/* Lesen Teil 4: Leserbriefe */
+.pr-leser-kopf { text-align: center; letter-spacing: 3px; font-family: Arial, sans-serif; margin: 12px 0 6px; }
+.pr-brief { display: block; border: 1px solid #d5d9e0; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; background: #fff; }
+.pr-brief.pr-bsp { background: #eceef1; }
+.pr-brief-kopf { display: flex; gap: 10px; align-items: baseline; }
+.pr-brief-text { margin: 4px 0 8px; line-height: 1.55; }
+.pr-brief .pr-erkl { margin-top: 8px; }
+/* Lesen Teil 5: Ordnung */
+.pr-ordnung { border: 1.5px solid #8b929c; border-radius: 4px; padding: 10px 18px; margin-top: 14px; background: #fff; font-size: 15px; line-height: 1.55; }
+.pr-ordnung h3 { text-align: center; letter-spacing: 2px; font-family: Arial, sans-serif; margin: 4px 0 6px; }
+.pr-ordnung h4 { margin: 10px 0 2px; font-size: 15.5px; }
+.pr-ordnung p { margin: 0; }
+/* Schreiben Aufgabe 2: Forum */
+.pr-forum { margin: 10px 0 12px; }
+.pr-forum-eintrag { padding: 10px 16px; border-top: 1px solid #e1e4e8; font-size: 15.5px; line-height: 1.55; }
+.pr-forum-eintrag p { margin: 4px 0 0; }
+.pr-forum-meta { display: flex; gap: 12px; align-items: baseline; font-size: 13px; color: #555; }
+.pr-forum-meta b { color: #12355b; font-size: 14.5px; }
+.pr-forum-leer { background: #f7f8fa; color: #999; }
+/* Hören: Personen */
+.pr-personen { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 4px; font-size: 15px; }
+.pr-personen b { display: inline-block; width: 20px; height: 20px; border: 1px solid currentColor; text-align: center; line-height: 18px; font-size: 13px; border-radius: 2px; }
+/* Sprechen Teil 2: Themen + Folien */
+.pr-themenwahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.pr-thema-karte { font: inherit; text-align: left; border: 2px solid #c9d3e3; background: #fff; border-radius: 12px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.pr-thema-karte small { color: var(--muted); font-weight: 700; }
+.pr-thema-karte b { font-size: 17px; color: #12355b; }
+.pr-thema-karte .ar { text-align: right; color: #555; }
+.pr-thema-karte.an, .pr-thema-karte:hover { border-color: #12355b; box-shadow: 0 0 0 3px #d7e3f5; }
+.pr-folienreihe { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; margin: 10px 0; align-items: stretch; }
+@media (max-width: 640px) { .pr-folienreihe { grid-template-columns: 1fr; } }
+.pr-folie { border: 1.5px solid #12355b; border-radius: 6px; background: #fff; padding: 8px 12px; box-shadow: 3px 3px 0 #c9d3e3; }
+.pr-folie.gross { margin: 10px 0; padding: 14px 18px; font-size: 17px; }
+.pr-folie-kopf { display: flex; gap: 10px; align-items: center; }
+.pr-folie-nr { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #12355b; color: #fff; text-align: center; line-height: 26px; font-weight: 800; font-size: 14px; }
+.pr-folie-zitat { margin: 6px 0 0; font-style: italic; color: #444; }
+.pr-folie-anw { margin: 6px 0 0; font-size: 14px; color: #333; }
+.pr-folie-tipp { background: #fff6e6; border-radius: 8px; padding: 6px 10px; }
+.pr-folie-muster { background: #f1f7ee; border-radius: 8px; padding: 8px 12px; line-height: 1.6; }
+.pr-folien-schritt { margin-top: 8px; }
+.pr-muster-folie { border-left: 4px solid #12355b; padding: 4px 12px; margin: 10px 0; }
+.pr-muster-folie p { margin: 4px 0 0; line-height: 1.6; }
+.pr-muster-folie-kopf { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.pr-muster-box { background: #f1f7ee; border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+.pr-muster-box p { line-height: 1.6; }
