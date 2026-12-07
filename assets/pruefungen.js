@@ -63,7 +63,7 @@
     var a = el('a', 'pe-stufe pe-' + s.id); a.href = '#' + s.id;
     a.appendChild(de('b', null, s.lv)); a.appendChild(ar('small', null, s.ar));
     var n = s.pruef.filter(function (p) { return p.seite; }).length;
-    a.appendChild(ar('em', null, n ? n + ' متاح' : 'قريبًا'));
+    a.appendChild(el('em', null, n ? n + ' verfügbar · متاح' : 'bald · قريبًا'));
     leiste.appendChild(a);
   });
   app.appendChild(leiste);
@@ -84,9 +84,9 @@
       if (p.hinweis) k.appendChild(ar('small', null, p.hinweis));
       if (p.seite) {
         var f = p.stand ? fertigeVoll(p.stand) : 0;
-        k.appendChild(ar('em', 'pe-status', '✅ متاح · ابدأ التدريب ‹'));
-        if (p.voll) k.appendChild(ar('small', 'pe-fort', 'امتحانات كاملة أنهيتها: ' + f + ' / ' + p.voll));
-      } else k.appendChild(ar('em', 'pe-status', '⏳ قريبًا'));
+        k.appendChild(el('em', 'pe-status', '✅ Verfügbar · متاح – ابدأ التدريب'));
+        if (p.voll) k.appendChild(el('small', 'pe-fort', 'Komplette Prüfungen: ' + f + ' / ' + p.voll + ' · امتحانات كاملة أنهيتها'));
+      } else k.appendChild(el('em', 'pe-status', '⏳ Bald · قريبًا'));
       raster.appendChild(k);
     });
     sec.appendChild(raster);

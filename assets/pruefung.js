@@ -132,7 +132,7 @@
 
   function start() {
     app.innerHTML = '';
-    var zur = ar('a', 'pr-zurueck', '› كل الامتحانات والمستويات'); zur.href = 'pruefungen.html#b1'; app.appendChild(zur);
+    var zur = el('a', 'pr-zurueck', '← Alle Prüfungen · كل الامتحانات والمستويات'); zur.href = 'pruefungen.html#b1'; app.appendChild(zur);
     var hero = el('section', 'pr-hero');
     hero.appendChild(ar('p', 'pr-hero-klein', 'التدريب على الامتحانات'));
     hero.appendChild(de('h1', null, P.titel));
@@ -209,7 +209,7 @@
     return k;
   }
   function abschnittWas(T) {
-    var c = karte('Was müssen Sie tun?', '١ · ماذا يُطلب منك؟');
+    var c = karte('Was müssen Sie tun?', '١ · ماذا يُطلب منك؟', 'nur-ar-hilfe');
     c.appendChild(ar('p', 'pr-gross', T.was));
     var tb = el('table', 'pr-tab');
     tb.appendChild(h('tr', null, [de('th', null, 'Kriterium'), ar('th', null, 'المعيار'), ar('th', null, 'ماذا يُقيَّم؟'), de('th', 'pr-zahl', 'max.')]));
@@ -220,7 +220,7 @@
     return c;
   }
   function abschnittSchritte(T) {
-    var c = karte('Schritt für Schritt', '٢ · خطوات الحل');
+    var c = karte('Schritt für Schritt', '٢ · خطوات الحل', 'nur-ar-hilfe');
     var ol = el('ol', 'pr-schritte'); ol.dir = 'rtl';
     T.schritte.forEach(function (s) { ol.appendChild(h('li', null, [ar('b', null, s[0]), ar('span', null, s[1])])); });
     c.appendChild(ol);
@@ -231,7 +231,7 @@
     return c;
   }
   function abschnittFallen(T) {
-    var c = karte('Typische Fehler', '٣ · فخاخ شائعة', 'pr-fallen');
+    var c = karte('Typische Fehler', '٣ · فخاخ شائعة', 'pr-fallen nur-ar-hilfe');
     var ul = el('ul', 'pr-liste'); ul.dir = 'rtl';
     T.fallen.forEach(function (f) { ul.appendChild(ar('li', null, f)); });
     c.appendChild(ul);
