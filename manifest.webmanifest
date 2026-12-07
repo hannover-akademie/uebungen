@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "أكاديمية هانوفر – Hannover Sprachakademie",
+  "short_name": "Hannover Akademie",
+  "description": "Deutsch lernen A1–C1: Übungen, Wortschatz, Grammatik und Tagesaufgabe. تعلّم الألمانية من A1 إلى C1.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/lernstand.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#12355b",
+  "background_color": "#f4f6fb",
+  "categories": ["education"],
+  "icons": [
+    { "src": "assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "لوحتي · Mein Lernstand", "short_name": "لوحتي", "url": "/lernstand.html", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "المفردات · Wortschatz", "short_name": "المفردات", "url": "/wortschatz.html", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "القواعد · Grammatik", "short_name": "القواعد", "url": "/grammatik.html", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "التمارين · Übungen", "short_name": "التمارين", "url": "/uebungen.html", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

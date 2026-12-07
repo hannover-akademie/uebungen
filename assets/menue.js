@@ -49,6 +49,41 @@
   test.appendChild(el('span', 'sm-test-ic', '🧭')); test.appendChild(el('span', null, 'اختبار تحديد المستوى'));
   aktionen.appendChild(test);
 
+  // ---------- App (PWA): Service Worker + Knopf „التطبيق“ ----------
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  var alsApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var appKnopf = el('button', 'sm-app'); appKnopf.type = 'button'; appKnopf.hidden = true;
+  appKnopf.title = 'App installieren · تثبيت التطبيق';
+  appKnopf.appendChild(el('span', 'sm-app-ic', '📲')); appKnopf.appendChild(el('span', null, 'التطبيق'));
+  var aufforderung = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); aufforderung = e; if (!alsApp) appKnopf.hidden = false; });
+  window.addEventListener('appinstalled', function () { aufforderung = null; appKnopf.hidden = true; });
+  if (ios && !alsApp) appKnopf.hidden = false;
+  appKnopf.onclick = function () {
+    if (aufforderung) { aufforderung.prompt(); aufforderung.userChoice.then(function () { aufforderung = null; }, function () {}); return; }
+    appHilfe();
+  };
+  function appHilfe() {
+    var huelle = el('div', 'app-hilfe'), box = el('div', 'app-hilfe-box'); box.setAttribute('dir', 'rtl');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    var bild = el('img'); bild.src = 'assets/app/icon-192.png'; bild.alt = '';
+    box.appendChild(bild); box.appendChild(el('h2', null, 'ثبّت تطبيق أكاديمية هانوفر'));
+    var ol = el('ol');
+    (ios ? ['افتح الموقع في متصفح Safari.', 'اضغط زر المشاركة ⬆️ في أسفل الشاشة.', 'اختر «إضافة إلى الشاشة الرئيسية».', 'اضغط «إضافة». ستظهر أيقونة الأكاديمية على شاشتك.']
+         : ['افتح قائمة المتصفح ⋮ في أعلى الشاشة.', 'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'اضغط «تثبيت». ستظهر أيقونة الأكاديمية على شاشتك.'])
+      .forEach(function (t) { ol.appendChild(el('li', null, t)); });
+    box.appendChild(ol);
+    box.appendChild(el('p', 'app-de', ios ? 'Safari: Teilen ⬆️ → „Zum Home-Bildschirm“ → „Hinzufügen“.' : 'Browsermenü ⋮ → „App installieren“ oder „Zum Startbildschirm hinzufügen“.'));
+    var zu = el('button', null, 'حسنًا'); zu.type = 'button';
+    function schliessen() { if (huelle.parentNode) huelle.parentNode.removeChild(huelle); }
+    zu.onclick = schliessen; huelle.onclick = function (e) { if (e.target === huelle) schliessen(); };
+    box.appendChild(zu); huelle.appendChild(box); document.body.appendChild(huelle); zu.focus();
+  }
+  aktionen.insertBefore(appKnopf, aktionen.firstChild);
+
   innen.appendChild(nav); innen.appendChild(aktionen); innen.appendChild(burger);
   kopf.appendChild(innen);
 

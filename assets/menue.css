@@ -51,4 +51,18 @@
 .mit-menue .topbar .logo-img { display: none; }
 .mit-menue .topbar .konto-knopf { display: none; }
 
-@media print { .sm-kopf, .sf { display: none !important; } }
+/* App (PWA): Knopf „التطبيق“ + Hilfe zum Installieren */
+.sm-app { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 2px solid #12355b; border-radius: 999px; background: #fff; color: #12355b; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.sm-app:hover { background: #f2f5fa; }
+.sm-app-ic { font-size: 16px; }
+@media (max-width: 560px) { .sm-app { padding: 7px 10px; font-size: 13px; } }
+@media (max-width: 420px) { .sm-app { padding: 6px 8px; } .sm-app span:not(.sm-app-ic) { display: none; } .sm-aktionen { gap: 6px; } }
+.app-hilfe { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10,25,45,.55); }
+.app-hilfe-box { position: relative; width: 100%; max-width: 440px; background: #fff; border-radius: 16px; padding: 20px 18px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.3); font-family: "Cairo", "Segoe UI", Tahoma, sans-serif; color: #1d2433; }
+.app-hilfe-box h2 { margin: 0 0 6px; color: #12355b; font-size: 20px; text-align: center; }
+.app-hilfe-box img { display: block; margin: 0 auto 8px; width: 64px; height: 64px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.app-hilfe-box ol { margin: 10px 0; padding-right: 22px; line-height: 1.9; }
+.app-hilfe-box .app-de { direction: ltr; text-align: left; color: #5d6779; font-family: "Nunito", "Segoe UI", Arial, sans-serif; font-size: 14px; margin: 8px 0 12px; }
+.app-hilfe-box button { display: block; width: 100%; font: inherit; font-weight: 800; border: 0; border-radius: 12px; padding: 11px; background: #12355b; color: #fff; cursor: pointer; }
+
+@media print { .sm-kopf, .sf, .sm-app { display: none !important; } }
