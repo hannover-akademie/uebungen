@@ -54,12 +54,15 @@
       for (k in b) if (b.hasOwnProperty(k)) r[k] = maxMap(r[k], b[k]);
       return r;
     },
-    ha_tag_v1: function (a, b) {  // Tagesaufgabe/Serie: { tage: {Datum: Punkte}, … } → Maximum je Tag
+    ha_tag_v1: function (a, b) {  // Tagesaufgabe/Serie: { tage: {Datum: 1}, ch: {Datum: richtig+1} } → Maximum je Tag
       a = obj(a); b = obj(b);
       var r = {}, k;
       for (k in a) if (a.hasOwnProperty(k)) r[k] = a[k];
-      for (k in b) if (b.hasOwnProperty(k) && !(k in r)) r[k] = b[k];
-      r.tage = maxMap(a.tage, b.tage);
+      for (k in b) if (b.hasOwnProperty(k)) {
+        if (!(k in r)) r[k] = b[k];
+        else if (typeof r[k] === 'object' && typeof b[k] === 'object') r[k] = maxMap(r[k], b[k]);
+        else if (typeof r[k] === 'number' && typeof b[k] === 'number') r[k] = Math.max(r[k], b[k]);
+      }
       return r;
     }
   };

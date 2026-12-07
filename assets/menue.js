@@ -10,7 +10,7 @@
     { t: 'مواعيد الدورات', href: 'termine.html' },
     { t: 'العربية والقرآن', href: 'arabisch.html' },
     { t: 'المدونة', href: 'blog.html', seiten: ['blog.html', 'artikel.html'] },
-    { t: 'الاختبارات', href: 'uebungen.html', seiten: ['uebungen.html', 'uebung.html', 'wortschatz.html', 'einstufung.html', 'zertifikat.html'] },
+    { t: 'الاختبارات', href: 'uebungen.html', seiten: ['uebungen.html', 'uebung.html', 'wortschatz.html', 'grammatik.html', 'lernstand.html', 'einstufung.html', 'zertifikat.html'] },
     { t: 'آراء الطلاب', href: 'meinungen.html' },
     { t: 'تواصل معنا', href: 'kontakt.html' }
   ];

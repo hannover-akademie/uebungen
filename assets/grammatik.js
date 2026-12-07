@@ -223,7 +223,12 @@
   var KEY = 'ha_gr_v1';
   var S = (function () { try { var j = JSON.parse(localStorage.getItem(KEY) || '{}'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } })();
   function best(mod, id) { return (S[mod] || {})[id]; }
-  function merken(mod, id, p) { S[mod] = S[mod] || {}; if (!(S[mod][id] >= p)) S[mod][id] = p; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function merken(mod, id, p) {
+    S[mod] = S[mod] || {}; if (!(S[mod][id] >= p)) S[mod][id] = p;
+    var d = new Date(), h = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    S._tage = S._tage || {}; S._tage[h] = (S._tage[h] || 0) + 1;   // Lerntage für die Serie 🔥 (lernstand.html)
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
 
   // ---------- Sprachausgabe ----------
   var synth = window.speechSynthesis, stimmen = [];
@@ -1608,7 +1613,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261206k';
+  sc.src = 'grammatik/' + M + '.js?v=20261207c';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);

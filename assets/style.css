@@ -284,6 +284,7 @@ textarea { width: 100%; min-height: 150px; resize: vertical; }
 .n-einst .nav-ic { background: linear-gradient(135deg, #ffd34d, #e8a33d); }
 .n-wort .nav-ic { background: linear-gradient(135deg, #ff5a5a, #dd0000); }
 .n-gram .nav-ic { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+.n-lern .nav-ic { background: linear-gradient(135deg, #ffb347, #ff6a00); }
 .nav-btn.aktiv { background: #fff; color: var(--navy); border-color: #fff; box-shadow: 0 0 0 2px #ffce00, 0 6px 16px rgba(0,0,0,.25); }
 .nav-btn.aktiv .nav-t small { color: var(--muted); }
 .nav-btn.aktiv .nav-lv + .nav-t { color: var(--navy); }
