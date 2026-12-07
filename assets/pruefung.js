@@ -40,7 +40,10 @@
   }
   function de(tag, cls, text) { var e = el(tag, cls, text); e.lang = 'de'; e.dir = 'ltr'; return e; }
   function knopf(text, cls, fn) { var b = el('button', 'btn ' + (cls || ''), text); b.type = 'button'; b.onclick = fn; return b; }
+  // Prüfungsmodus (ganze Prüfung mit Zeit): Teile melden ihre Aufgaben hier an, statt eigene Knöpfe/Timer zu zeigen
+  var MODUS = null, laufendStop = null;
   function karte(titelDe, titelAr, cls) {
+    if (MODUS && MODUS.titel && titelDe === 'Prüfungsaufgabe') { titelDe = MODUS.titel.de; titelAr = MODUS.titel.ar; }
     var c = el('section', 'card pr-karte ' + (cls || ''));
     var k = el('div', 'pr-karte-kopf');
     if (titelAr) k.appendChild(ar('h2', null, titelAr));
@@ -75,6 +78,7 @@
 
   // ---------- Timer ----------
   function timer(minuten) {
+    if (MODUS) return el('span');
     var box = el('div', 'pr-timer'), anz = el('span', 'pr-timer-zeit', minuten + ':00'), rest = minuten * 60, id = null;
     var b = knopf('⏱ Zeit starten · ابدأ الوقت', 'ghost', function () {
       if (id) { clearInterval(id); id = null; b.textContent = '⏱ Weiter · تابِع'; return; }
@@ -99,6 +103,33 @@
     { m: 'Schreiben', ar: 'الكتابة', ic: '✍️', teile: [['s1', 'Aufgabe 1', 'E-Mail an Freunde'], ['s2', 'Aufgabe 2', 'Meinung im Forum'], ['s3', 'Aufgabe 3', 'Formelle E-Mail']] },
     { m: 'Sprechen', ar: 'المحادثة', ic: '🗣️', teile: [['sp1', 'Teil 1', 'Gemeinsam planen'], ['sp2', 'Teil 2', 'Präsentation'], ['sp3', 'Teil 3', 'Rückmeldung + Fragen']] }
   ];
+  // Modellsätze: Modell 1 = Daten im Teil selbst, weitere in P.modelle[n][teilId] = { aufgabe, muster }
+  var MODELLE = [1].concat(Object.keys(P.modelle || {}).map(Number).filter(function (n) { return n > 1; }).sort());
+  function teilMitModell(id, n) {
+    var T = P.teile.filter(function (t) { return t.id === id; })[0];
+    if (!T) return null;
+    var X = {}, k; for (k in T) X[k] = T[k];
+    X.basis = id; X.modell = 1;
+    var M = n > 1 && P.modelle && P.modelle[n] && P.modelle[n][id];
+    if (M) {
+      var a = {}; for (k in T.aufgabe) a[k] = T.aufgabe[k]; for (k in M.aufgabe) a[k] = M.aufgabe[k];
+      X.aufgabe = a; if (M.muster) X.muster = M.muster;
+      X.modell = n; X.id = id + '-m' + n;
+    }
+    return X;
+  }
+  function modellId(id, n) { return n > 1 ? id + '-m' + n : id; }
+  var VOLL = {
+    lesen: { m: 'Lesen', ar: 'القراءة', ic: '📖', min: 65, ids: ['l1', 'l2', 'l3', 'l4', 'l5'] },
+    hoeren: { m: 'Hören', ar: 'الاستماع', ic: '🎧', min: 40, ids: ['h1', 'h2', 'h3', 'h4'] },
+    schreiben: { m: 'Schreiben', ar: 'الكتابة', ic: '✍️', min: 60, ids: ['s1', 's2', 's3'] },
+    sprechen: { m: 'Sprechen', ar: 'المحادثة', ic: '🗣️', min: 15, ids: ['sp1', 'sp2', 'sp3'] }
+  };
+  var VOLL_ORDNUNG = ['lesen', 'hoeren', 'schreiben', 'sprechen'];
+  function praedikat(p) {
+    return p >= 90 ? ['sehr gut', 'ممتاز'] : p >= 80 ? ['gut', 'جيد جدًّا'] : p >= 70 ? ['befriedigend', 'جيد'] : p >= 60 ? ['ausreichend', 'مقبول (ناجح)'] : ['nicht bestanden', 'لم تنجح بعد'];
+  }
+
   function start() {
     app.innerHTML = '';
     var hero = el('section', 'pr-hero');
@@ -120,6 +151,26 @@
     c.appendChild(sk);
     app.appendChild(c);
 
+    // Ganze Prüfung mit Zeit
+    var vk = karte('Prüfung komplett · mit Zeit', '🎓 امتحان كامل بالوقت', 'pr-voll-karte');
+    vk.appendChild(ar('p', null, 'جرّب الوحدة كاملة كما في الامتحان: كل الأجزاء معًا، بوقت محدد، دون شرح أثناء الحل. في النهاية تحصل على درجتك من 100 وتقديرك. ابدأ بأي وحدة وبأي نموذج.'));
+    var vr = el('div', 'pr-voll-raster');
+    MODELLE.forEach(function (n) {
+      var z = el('div', 'pr-voll-zeile');
+      z.appendChild(de('b', 'pr-voll-name', 'Modellsatz ' + n));
+      VOLL_ORDNUNG.forEach(function (k) {
+        var V = VOLL[k], a = el('a', 'pr-voll-link'); a.href = '#voll-' + k + '-' + n;
+        a.appendChild(de('span', null, V.ic + ' ' + V.m));
+        var s = stand('voll-' + k + '-' + n);
+        a.appendChild(el('em', s && s.best != null ? 'fertig' : null, s && s.best != null ? s.best + ' / 100' : (k === 'sprechen' ? '15 + 15 Min.' : V.min + ' Min.')));
+        z.appendChild(a);
+      });
+      vr.appendChild(z);
+    });
+    vk.appendChild(vr);
+    app.appendChild(vk);
+    app.appendChild(ar('h2', 'pr-zwischen', '📚 التدريب جزءًا جزءًا (مع الشرح والحل)'));
+
     MODULE.forEach(function (M) {
       var sec = el('section', 'card pr-modul');
       sec.appendChild(h('div', 'pr-modul-kopf', [el('span', 'pr-modul-ic', M.ic), de('h2', null, M.m), ar('span', null, M.ar)]));
@@ -129,7 +180,13 @@
         if (T[0]) a.href = '#' + T[0];
         a.appendChild(de('b', null, T[1])); a.appendChild(de('span', null, T[2]));
         if (!T[0]) a.appendChild(ar('em', null, 'قريبًا'));
-        else { var s = stand(T[0]); a.appendChild(el('em', 'pr-stand', s ? (s.best != null ? '✓ ' + s.best + ' %' : '✓') : 'Start ▸')); }
+        else {
+          var s = stand(T[0]); a.appendChild(el('em', 'pr-stand', s ? (s.best != null ? '✓ ' + s.best + ' %' : '✓') : 'Start ▸'));
+          if (MODELLE.length > 1) {
+            var fertig = MODELLE.filter(function (n) { return stand(modellId(T[0], n)); }).length;
+            a.appendChild(de('small', 'pr-mod-zahl', fertig + ' / ' + MODELLE.length + ' Modelle'));
+          }
+        }
         g.appendChild(a);
       });
       sec.appendChild(g);
@@ -216,7 +273,7 @@
     }
     A.hinweis.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-hinweis', p)); });
     c.appendChild(b);
-    c.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + A.situation_ar));
+    if (!MODUS) c.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + A.situation_ar));
     c.appendChild(timer(min));
 
     var ta = el('textarea', 'pr-text'); ta.lang = 'de'; ta.dir = 'ltr'; ta.rows = ziel < 60 ? 10 : 14; ta.spellcheck = false;
@@ -231,6 +288,7 @@
     }
     ta.addEventListener('input', zaehlen); zaehlen();
     c.appendChild(ta); c.appendChild(wc);
+    if (MODUS) { var ausM = el('div', 'pr-ausgabe'); c.appendChild(ausM); MODUS.texte.push({ T: T, ta: ta, aus: ausM, karte: c }); return c; }
 
     // Selbstkontrolle
     var pl = el('div', 'pr-pruefliste');
@@ -259,28 +317,33 @@
     aus.innerHTML = '';
     var mindest = Math.min(30, Math.round((T.aufgabe.woerter || 80) / 2));
     if (HA.words(text) < mindest) { aus.appendChild(ar('p', 'pr-warn', 'اكتب نصًّا من ' + mindest + ' كلمة على الأقل أولًا.')); return; }
-    var konto = null; try { konto = JSON.parse(localStorage.getItem('ha_konto') || 'null'); } catch (e) {}
-    if (!konto || !konto.verified || !window.HA_SYNC || !HA_SYNC.token) {
-      var p = ar('p', 'pr-warn', 'التصحيح الآلي متاح للمسجَّلين فقط (مجانًا). ');
-      var a = el('a', null, 'سجّل الدخول أو أنشئ حسابًا'); a.href = 'konto.html?weiter=' + encodeURIComponent('pruefung.html' + location.hash);
-      p.appendChild(a); aus.appendChild(p); return;
-    }
+    if (!angemeldet()) { aus.appendChild(anmeldeHinweis()); return; }
     btn.disabled = true;
     var w = ar('p', 'korr-wait', '⏳ يقرأ المصحّح نصك الآن … (حتى 30 ثانية)'); aus.appendChild(w);
-    HA_SYNC.token().then(function (tok) {
-      return HA.api('pruefungKorrektur', { idToken: tok, aufgabe: T.aufgabe.key, text: text }, 120000);
-    }).then(function (j) {
+    kiAnfrage(T, text).then(function (j) {
       btn.disabled = false; aus.innerHTML = '';
-      if (!j || !j.ok) {
-        var m = j && j.fehler === 'LIMIT' && /Tageslimit$/.test(j.message || '') ? 'وصلت إلى الحد الأقصى (8 تصحيحات كل 6 ساعات). جرّب لاحقًا، وفي الأثناء قارن نصك بالنص النموذجي.' :
-          j && j.fehler === 'KONTO' ? 'انتهت صلاحية تسجيل الدخول. سجّل الدخول من جديد.' :
-          j && j.fehler === 'KI' ? 'خدمة التصحيح الآلي مشغولة الآن بسبب كثرة الطلبات. نصك محفوظ، فأعد المحاولة بعد دقيقة أو دقيقتين (لم تُحسب هذه المحاولة من حدّك).' : HA.fehlerText(j);
-        aus.appendChild(ar('p', 'pr-warn', m)); return;
-      }
+      if (!j || !j.ok) { aus.appendChild(ar('p', 'pr-warn', kiFehler(j))); return; }
       var bx = bewertungBox(j.k, T);
       aus.appendChild(bx);
       merken(T.id, bx._punkte / bx._max * 100);
     }).catch(function () { btn.disabled = false; aus.innerHTML = ''; aus.appendChild(ar('p', 'pr-warn', 'تعذّر تسجيل الدخول. افتح صفحة الحساب ثم أعد المحاولة.')); });
+  }
+  function angemeldet() {
+    var konto = null; try { konto = JSON.parse(localStorage.getItem('ha_konto') || 'null'); } catch (e) {}
+    return !!(konto && konto.verified && window.HA_SYNC && HA_SYNC.token);
+  }
+  function anmeldeHinweis() {
+    var p = ar('p', 'pr-warn', 'التصحيح الآلي متاح للمسجَّلين فقط (مجانًا). ');
+    var a = el('a', null, 'سجّل الدخول أو أنشئ حسابًا'); a.href = 'konto.html?weiter=' + encodeURIComponent('pruefung.html' + location.hash);
+    p.appendChild(a); return p;
+  }
+  function kiAnfrage(T, text) {
+    return HA_SYNC.token().then(function (tok) { return HA.api('pruefungKorrektur', { idToken: tok, aufgabe: T.aufgabe.key, text: text }, 120000); });
+  }
+  function kiFehler(j) {
+    return j && j.fehler === 'LIMIT' && /Tageslimit$/.test(j.message || '') ? 'وصلت إلى الحد الأقصى (8 تصحيحات كل 6 ساعات). جرّب لاحقًا، وفي الأثناء قارن نصك بالنص النموذجي.' :
+      j && j.fehler === 'KONTO' ? 'انتهت صلاحية تسجيل الدخول. سجّل الدخول من جديد.' :
+      j && j.fehler === 'KI' ? 'خدمة التصحيح الآلي مشغولة الآن بسبب كثرة الطلبات. نصك محفوظ، فأعد المحاولة بعد دقيقة أو دقيقتين (لم تُحسب هذه المحاولة من حدّك).' : HA.fehlerText(j);
   }
   // Punkte werden hier aus den Stufen und den Gewichten des Teils berechnet (A = 100 %, B = 75 %, C = 50 %, D = 25 %, E = 0)
   function bewertungBox(K, T) {
@@ -385,18 +448,23 @@
   }
   function absaetze(ziel, text, tag) { text.split('\n').forEach(function (p) { ziel.appendChild(de(tag || 'p', null, p)); }); }
   // Prüfen-Knopf für alle Aufgaben eines Teils. z._w = Auswahl, z._it = Aufgabe, z._l = Lösung (sonst z._it.l)
+  function auswerten(alle) {
+    var r = 0;
+    alle.forEach(function (z) {
+      var l = z._l != null ? z._l : z._it.l, ok = z._w.wert() === l; if (ok) r++;
+      if (z._w.markiere) z._w.markiere(ok, l); else markieren(z._w, ok, l, typeof l === 'number');
+      z.appendChild(h('div', 'pr-erkl ' + (ok ? 'ok' : 'nein'), [z._it.beleg ? de('q', null, z._it.beleg) : null, ar('p', null, (ok ? '✓ ' : '✗ ') + z._it.ar)]));
+    });
+    return r;
+  }
   function pruefLeiste(c, alle, T, nachher) {
+    if (MODUS) { MODUS.gruppen.push({ alle: alle, T: T, nachher: nachher }); return; }
     var aus = el('div', 'pr-ausgabe');
     var pb = knopf('✔ Prüfen · صحّح إجاباتي', 'gold', function () {
       var offen = alle.filter(function (z) { return z._w.wert() == null; }).length;
       if (offen && !confirm('Noch ' + offen + ' Aufgabe(n) offen. Trotzdem prüfen?\nلم تُجب عن ' + offen + ' من الأسئلة. هل تريد التصحيح الآن؟')) return;
       if (HA.stopAudio) HA.stopAudio();
-      var r = 0;
-      alle.forEach(function (z) {
-        var l = z._l != null ? z._l : z._it.l, ok = z._w.wert() === l; if (ok) r++;
-        if (z._w.markiere) z._w.markiere(ok, l); else markieren(z._w, ok, l, typeof l === 'number');
-        z.appendChild(h('div', 'pr-erkl ' + (ok ? 'ok' : 'nein'), [z._it.beleg ? de('q', null, z._it.beleg) : null, ar('p', null, (ok ? '✓ ' : '✗ ') + z._it.ar)]));
-      });
+      var r = auswerten(alle);
       if (nachher) nachher();
       aus.innerHTML = ''; aus.appendChild(ergebnisZeile(r, alle.length, T.id));
       pb.disabled = true;
@@ -533,17 +601,7 @@
     });
     b.appendChild(liste); c.appendChild(b);
     c.appendChild(timer(10));
-    var aus = el('div', 'pr-ausgabe');
-    var pb = knopf('✔ Prüfen · صحّح إجاباتي', 'gold', function () {
-      var offen = ws.filter(function (z) { return !z._w.wert(); }).length;
-      if (offen && !confirm('Noch ' + offen + ' Aufgabe(n) offen. Trotzdem prüfen?\nلم تُجب عن ' + offen + ' من الأسئلة. هل تريد التصحيح الآن؟')) return;
-      var r = 0;
-      ws.forEach(function (z) {
-        var ok = z._w.wert() === z._it.l; if (ok) r++;
-        markieren(z._w, ok, z._it.l, false);
-        var erk = h('div', 'pr-erkl ' + (ok ? 'ok' : 'nein'), [de('q', null, z._it.beleg), ar('p', null, (ok ? '✓ ' : '✗ ') + z._it.ar)]);
-        z.appendChild(erk);
-      });
+    pruefLeiste(c, ws, T, function () {
       // Belege im Text markieren (je Absatz einmal neu aufbauen, damit mehrere Markierungen erhalten bleiben)
       Array.prototype.forEach.call(bt.querySelectorAll('p'), function (p) {
         var txt = p.textContent, treffer = [];
@@ -562,11 +620,7 @@
         });
         p.appendChild(document.createTextNode(txt.slice(pos)));
       });
-      aus.innerHTML = ''; aus.appendChild(ergebnisZeile(r, ws.length, T.id));
-      pb.disabled = true;
-      aus.appendChild(knopf('↻ Noch einmal · أعد المحاولة', 'ghost', function () { zeigeTeil(T.id); }));
     });
-    c.appendChild(pb); c.appendChild(aus);
     return c;
   }
 
@@ -635,8 +689,8 @@
     c.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + A.situation_ar));
     c.appendChild(ar('h3', null, '🕒 التحضير: اكتب ملاحظاتك'));
     var notiz = el('textarea', 'pr-text pr-notiz'); notiz.rows = 6; notiz.lang = 'de'; notiz.dir = 'ltr';
-    notiz.placeholder = 'Wann/wo: Freitag, Park → billig, schönes Wetter\nWen: …\nEssen: …\nGeschenk: …\n…: …';
-    notiz.value = entwurf('b1-sp1-notiz'); notiz.addEventListener('input', function () { entwurf('b1-sp1-notiz', notiz.value); });
+    notiz.placeholder = A.punkte.map(function (p) { return p.replace(/\?$/, '') + ': …'; }).join('\n');
+    notiz.value = entwurf('b1-' + T.id + '-notiz'); notiz.addEventListener('input', function () { entwurf('b1-' + T.id + '-notiz', notiz.value); });
     c.appendChild(notiz);
     c.appendChild(timer(5));
     c.appendChild(ar('p', 'pr-klein', 'في الامتحان لديك 15 دقيقة تحضير للأجزاء الثلاثة كلها، أي نحو 5 دقائق لهذا الجزء.'));
@@ -647,14 +701,14 @@
     rs.appendChild(ar('p', 'pr-klein', 'اختر دورك. يقرأ الكمبيوتر جملة شريكك بصوت مسموع، ثم تقول أنت ردّك بصوت عالٍ. بعد ذلك يمكنك أن ترى الرد النموذجي وتقارن.'));
     var wahl = el('div', 'pr-leiste'), buehne = el('div', 'pr-buehne');
     ['A', 'B'].forEach(function (rolle) {
-      wahl.appendChild(knopf('Ich bin ' + rolle + (rolle === 'A' ? ' (beginnt) · أنا أبدأ الحوار' : ' · أنا الطرف الثاني'), rolle === 'A' ? '' : 'ghost', function () { rollenspiel(A.dialog, rolle, buehne); }));
+      wahl.appendChild(knopf('Ich bin ' + rolle + (rolle === 'A' ? ' (beginnt) · أنا أبدأ الحوار' : ' · أنا الطرف الثاني'), rolle === 'A' ? '' : 'ghost', function () { rollenspiel(A.dialog, rolle, buehne, T.id); }));
     });
     rs.appendChild(wahl); rs.appendChild(buehne);
     c.appendChild(rs);
     c.appendChild(aufnahme());
     return c;
   }
-  function rollenspiel(D, rolle, buehne) {
+  function rollenspiel(D, rolle, buehne, tid) {
     buehne.innerHTML = ''; var i = 0;
     var verlauf = el('div', 'pr-verlauf'), steuer = el('div', 'pr-leiste');
     buehne.appendChild(verlauf); buehne.appendChild(steuer);
@@ -670,7 +724,7 @@
       steuer.innerHTML = '';
       if (i >= D.length) {
         steuer.appendChild(ar('p', 'pr-ergebnis gut', '👏 انتهى الحوار! أعده بالدور الآخر، ثم سجّل نفسك وقارن.'));
-        merken('sp1', null); return;
+        merken(tid, null); return;
       }
       var z = D[i++];
       if (z.s !== rolle) {
@@ -744,7 +798,7 @@
       b.appendChild(de('p', 'pr-blatt-anw', 'Thema ' + th.nr + ': Präsentieren Sie Ihren Zuhörerinnen und Zuhörern ein aktuelles Thema. Dazu finden Sie fünf Folien. Folgen Sie den Anweisungen links und notieren Sie rechts Ihre Ideen.'));
       for (var i = 0; i < 5; i++) {
         var n = el('textarea', 'pr-text pr-notiz'); n.rows = 4; n.lang = 'de'; n.dir = 'ltr'; n.placeholder = 'Notizen …';
-        (function (n, k) { n.value = entwurf(k); n.addEventListener('input', function () { entwurf(k, n.value); }); })(n, 'b1-sp2-' + th.nr + '-' + i);
+        (function (n, k) { n.value = entwurf(k); n.addEventListener('input', function () { entwurf(k, n.value); }); })(n, 'b1-' + T.id + '-' + th.nr + '-' + i);
         b.appendChild(h('div', 'pr-folienreihe', [folie(th, i), n]));
       }
       buehne.appendChild(b);
@@ -766,7 +820,7 @@
       function schritt(i) {
         if (synth) try { synth.cancel(); } catch (e) {}
         st.innerHTML = '';
-        if (i >= 5) { st.appendChild(ar('p', 'pr-ergebnis gut', '👏 أكملت العرض كله! الآن سجّل العرض كاملًا (نحو 3 دقائق) دون توقف، واستمع إليه.')); merken('sp2', null); return; }
+        if (i >= 5) { st.appendChild(ar('p', 'pr-ergebnis gut', '👏 أكملت العرض كله! الآن سجّل العرض كاملًا (نحو 3 دقائق) دون توقف، واستمع إليه.')); merken(T.id, null); return; }
         st.appendChild(folie(th, i, true));
         st.appendChild(ar('p', 'pr-folie-tipp', '💡 ' + A.tipps[i] + ' · ⏱ ' + T.zeitplan[i][0]));
         var rm = el('div', 'pr-rm');
@@ -803,7 +857,7 @@
 
   // ---------- Teil 3: Rückmeldung, Frage, Antworten ----------
   function uebungRueckmeldung(T) {
-    var A = T.aufgabe, TH = P._themen || [];
+    var A = T.aufgabe, TH = teilMitModell('sp2', T.modell || 1).aufgabe.themen;
     var partner = TH.filter(function (th) { return th.nr === A.partner_thema; })[0], eigen = TH.filter(function (th) { return th.nr !== A.partner_thema; })[0];
     var c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
     var b = blatt(T, 'Dauer: circa zwei Minuten');
@@ -822,7 +876,7 @@
     s1.appendChild(HA.player({ lines: partner.muster.map(function (t) { return { s: 'm', t: t }; }), frei: true, transkriptKnopf: true, rate: 0.95, used: function () { return 0; }, setUsed: function () {} }));
     var notiz = el('textarea', 'pr-text pr-notiz'); notiz.rows = 4; notiz.lang = 'de'; notiz.dir = 'ltr';
     notiz.placeholder = 'Gefallen: …\nNeu für mich: …\nFrage: …';
-    notiz.value = entwurf('b1-sp3-notiz'); notiz.addEventListener('input', function () { entwurf('b1-sp3-notiz', notiz.value); });
+    notiz.value = entwurf('b1-' + T.id + '-notiz'); notiz.addEventListener('input', function () { entwurf('b1-' + T.id + '-notiz', notiz.value); });
     s1.appendChild(notiz);
     s1.appendChild(ar('p', 'pr-dran', '🎤 الآن قل تعليقك وسؤالك بصوت عالٍ (نحو 30 ثانية)، ثم قارن بالنموذج.'));
     var rmBox = el('div', 'pr-muster-box'); rmBox.hidden = true;
@@ -842,7 +896,7 @@
     var verlauf = el('div', 'pr-verlauf'), steuer = el('div', 'pr-leiste'), i = 0;
     function frage() {
       steuer.innerHTML = '';
-      if (i >= A.fragen.length) { steuer.appendChild(ar('p', 'pr-ergebnis gut', '👏 أحسنت! أعد التمرين وحاول أن تجيب بجمل أطول، ثم سجّل نفسك.')); merken('sp3', null); return; }
+      if (i >= A.fragen.length) { steuer.appendChild(ar('p', 'pr-ergebnis gut', '👏 أحسنت! أعد التمرين وحاول أن تجيب بجمل أطول، ثم سجّل نفسك.')); merken(T.id, null); return; }
       var f = A.fragen[i++];
       var bl = el('div', 'pr-blase partner spricht'); bl.appendChild(de('small', null, f.wer)); bl.appendChild(de('p', null, f.t)); verlauf.appendChild(bl);
       sprich(f.t, function () { bl.classList.remove('spricht'); }, f.s);
@@ -879,31 +933,232 @@
   // =====================================================================
   // Routing
   // =====================================================================
-  function zeigeTeil(id) {
-    var T = P.teile.filter(function (t) { return t.id === id; })[0];
+  function modellLeiste(T) {
+    var l = el('div', 'pr-modelle');
+    l.appendChild(ar('span', null, 'اختر النموذج:'));
+    MODELLE.forEach(function (n) {
+      var id = modellId(T.basis, n), a = el('a', 'pr-modell' + (n === T.modell ? ' an' : '')); a.href = '#' + id;
+      a.appendChild(de('span', null, 'Modell ' + n));
+      var s = stand(id); if (s) a.appendChild(el('em', null, s.best != null ? s.best + ' %' : '✓'));
+      l.appendChild(a);
+    });
+    return l;
+  }
+  function uebungFuer(T) {
+    if (T.modul === 'Schreiben') return uebungSchreiben(T);
+    if (T.modul === 'Lesen') return uebungLesen(T);
+    if (T.modul === 'Hören') return uebungHoeren(T);
+    if (T.typ === 'praesentation') return uebungPraesentation(T);
+    if (T.typ === 'rueckmeldung') return uebungRueckmeldung(T);
+    return uebungSprechen(T);
+  }
+  function zeigeTeil(hid) {
+    var m = /^([a-z]+\d)(?:-m(\d+))?$/.exec(hid || ''), T = m && teilMitModell(m[1], Number(m[2] || 1));
     if (!T) { start(); return; }
     if (HA.stopAudio) HA.stopAudio();
     app.innerHTML = '';
     app.appendChild(kopf(T));
+    if (MODELLE.length > 1) app.appendChild(modellLeiste(T));
     app.appendChild(abschnittWas(T));
     app.appendChild(abschnittSchritte(T));
     app.appendChild(abschnittFallen(T));
     app.appendChild(abschnittRedemittel(T));
-    if (T.modul === 'Schreiben') { app.appendChild(uebungSchreiben(T)); app.appendChild(musterSchreiben(T)); }
-    else if (T.modul === 'Lesen') app.appendChild(uebungLesen(T));
-    else if (T.modul === 'Hören') app.appendChild(uebungHoeren(T));
-    else if (T.modul === 'Sprechen') {
-      if (T.typ === 'praesentation') { var u = uebungPraesentation(T); app.appendChild(u); app.appendChild(u._muster); }
-      else if (T.typ === 'rueckmeldung') app.appendChild(uebungRueckmeldung(T));
-      else { app.appendChild(uebungSprechen(T)); app.appendChild(musterSprechen(T)); }
-    }
+    if (MODELLE.length > 1) app.appendChild(modellLeiste(T));
+    var u = uebungFuer(T); app.appendChild(u);
+    if (T.modul === 'Schreiben') app.appendChild(musterSchreiben(T));
+    else if (u._muster) app.appendChild(u._muster);
+    else if (T.modul === 'Sprechen' && !T.typ) app.appendChild(musterSprechen(T));
     var nav = el('div', 'pr-leiste pr-unten');
     var a = el('a', 'btn ghost', '‹ Alle Teile · كل الأجزاء'); a.href = '#'; nav.appendChild(a);
     app.appendChild(nav);
   }
+
+  // =====================================================================
+  // Ganze Prüfung mit Zeit (#voll-lesen-2 …)
+  // =====================================================================
+  var REGELN = {
+    lesen: ['لديك 65 دقيقة للأجزاء الخمسة (30 سؤالًا).', 'لا يوجد شرح أثناء الامتحان. يمكنك أن تبدأ بأي جزء.', 'عندما ينتهي الوقت تُصحَّح إجاباتك تلقائيًّا. ويمكنك أن تسلّم قبل ذلك.', 'تنجح إذا حصلت على 60 من 100 (نحو 18 إجابة صحيحة من 30).'],
+    hoeren: ['أربعة أجزاء و30 سؤالًا، نحو 40 دقيقة.', 'الجزآن 1 و4: تسمع كل نص مرتين. الجزآن 2 و3: مرة واحدة فقط.', 'اقرأ الأسئلة قبل أن تضغط على زر التشغيل، كما في الامتحان.', 'استخدم سماعات الأذن، ولا تغلق الصفحة قبل التسليم.'],
+    schreiben: ['ثلاث مهام في 60 دقيقة: نحو 20 + 25 + 15 دقيقة.', 'اكتب في المربعات مباشرة، ونصك يُحفظ على جهازك.', 'عند التسليم يصحّح الذكاء الاصطناعي المهام الثلاث (للمسجَّلين، 3 من حدّك اليومي)، وتحصل على درجتك من 100.', 'بعد التصحيح تظهر النصوص النموذجية.'],
+    sprechen: ['15 دقيقة تحضير للأجزاء الثلاثة: اقرأ المهام واكتب كلمات مفتاحية.', 'ثم نحو 15 دقيقة كلام: الجزء 1 حوار مع الكمبيوتر، الجزء 2 عرضك (سجّله)، الجزء 3 تعليق وسؤال وإجابات.', 'في النهاية تقيّم نفسك بمعايير الامتحان، فتحصل على درجة تقريبية من 100.']
+  };
+  function mmss(s) { s = Math.max(s, 0); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
+  function vollPruefung(k, n) {
+    var V = VOLL[k];
+    if (!V || MODELLE.indexOf(n) < 0) { start(); return; }
+    if (HA.stopAudio) HA.stopAudio();
+    app.innerHTML = '';
+    var c = karte('Modellsatz ' + n + ' · ' + V.m, '🎓 امتحان كامل: ' + V.ar, 'pr-voll-intro');
+    var ul = el('ul', 'pr-liste'); ul.dir = 'rtl';
+    REGELN[k].forEach(function (t) { ul.appendChild(ar('li', null, t)); });
+    c.appendChild(ul);
+    var s = stand('voll-' + k + '-' + n);
+    if (s && s.best != null) c.appendChild(ar('p', 'pr-klein', 'أفضل نتيجة سابقة لك هنا: ' + s.best + ' من 100.'));
+    var l = el('div', 'pr-leiste');
+    l.appendChild(knopf('▶ Prüfung starten · ابدأ الامتحان', 'gold', function () { vollLos(k, n); }));
+    var zu = el('a', 'btn ghost', '‹ Zurück · رجوع'); zu.href = '#'; l.appendChild(zu);
+    c.appendChild(l);
+    app.appendChild(c);
+  }
+  function vollLos(k, n) {
+    var V = VOLL[k], S = { gruppen: [], texte: [], teile: [] };
+    app.innerHTML = '';
+    var bar = el('div', 'pr-vollbar'), phase = ar('small', null, k === 'sprechen' ? 'التحضير' : 'الوقت المتبقي'), anz = el('span', 'pr-timer-zeit', mmss(V.min * 60));
+    var abg = knopf(k === 'sprechen' ? '▶ Prüfung beginnen · ابدأ الكلام' : '📤 Abgeben · سلّم', 'gold', function () { fertig(false); });
+    bar.appendChild(de('b', null, 'Modellsatz ' + n + ' · ' + V.m));
+    bar.appendChild(h('span', 'pr-vollbar-zeit', [phase, anz]));
+    bar.appendChild(abg);
+    app.appendChild(bar);
+    var ergebnis = el('div'); app.appendChild(ergebnis);
+    MODUS = S;
+    try {
+      V.ids.forEach(function (id) {
+        var T = teilMitModell(id, n);
+        S.teile.push(T);
+        MODUS.titel = { de: V.m + ' · ' + (T.modul === 'Schreiben' ? 'Aufgabe ' : 'Teil ') + T.nr, ar: T.name_ar };
+        app.appendChild(uebungFuer(T));
+      });
+    } finally { MODUS = null; }
+    var unten = el('div', 'pr-leiste pr-unten'), za = el('a', 'btn ghost', '‹ Alle Teile · كل الأجزاء'); za.href = '#'; unten.appendChild(za);
+    app.appendChild(unten);
+
+    var rest = V.min * 60, sprechPhase = 0, fertigSchon = false;
+    var uhr = setInterval(function () {
+      rest--; anz.textContent = mmss(rest);
+      bar.classList.toggle('knapp', rest <= 300);
+      if (rest <= 0) {
+        if (k === 'sprechen') { if (sprechPhase === 0) fertig(true); else { clearInterval(uhr); anz.textContent = 'Zeit ist um · انتهى الوقت'; } }
+        else fertig(true);
+      }
+    }, 1000);
+    laufendStop = function () { clearInterval(uhr); };
+
+    function fertig(auto) {
+      if (fertigSchon) return;
+      if (k === 'sprechen') {
+        if (sprechPhase === 0) {   // Vorbereitung → Prüfung
+          sprechPhase = 1; rest = 15 * 60; anz.textContent = mmss(rest); phase.textContent = 'الامتحان'; bar.classList.remove('knapp');
+          abg.textContent = '✅ Fertig · قيّم نفسك';
+          return;
+        }
+        fertigSchon = true; clearInterval(uhr); abg.disabled = true; anz.textContent = '✓';
+        if (HA.stopAudio) HA.stopAudio();
+        ergebnis.appendChild(selbstBewertung(S, n)); ergebnis.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      if (!auto) {
+        var offen = 0; S.gruppen.forEach(function (g) { offen += g.alle.filter(function (z) { return z._w.wert() == null; }).length; });
+        var leer = S.texte.filter(function (x) { return !x.ta.value.trim(); }).length;
+        var frage = k === 'schreiben' ? (leer ? leer + ' Aufgabe(n) ohne Text. Trotzdem abgeben?\nهناك ' + leer + ' مهمة بلا نص. هل تريد التسليم الآن؟' : 'Jetzt abgeben?\nهل تريد التسليم الآن؟')
+          : (offen ? 'Noch ' + offen + ' Aufgabe(n) offen. Trotzdem abgeben?\nلم تُجب عن ' + offen + ' من الأسئلة. هل تريد التسليم الآن؟' : 'Jetzt abgeben?\nهل تريد التسليم الآن؟');
+        if (!confirm(frage)) return;
+      }
+      fertigSchon = true; clearInterval(uhr); abg.disabled = true;
+      if (HA.stopAudio) HA.stopAudio();
+      if (auto) ergebnis.appendChild(ar('p', 'pr-warn', '⏰ انتهى الوقت، فسُلِّمت إجاباتك تلقائيًّا.'));
+      if (k === 'schreiben') vollSchreiben(S, n, ergebnis);
+      else vollObjektiv(S, k, n, ergebnis);
+    }
+  }
+  function ergebnisKarte(punkte, zeilen, titelAr) {
+    var pr = praedikat(punkte), c = karte('Ergebnis', titelAr || 'نتيجتك', 'pr-erg-karte ' + (punkte >= 60 ? 'gut' : 'schwach'));
+    c.appendChild(h('div', 'pr-erg-gross', [de('b', null, punkte + ' / 100'), h('span', null, [de('strong', null, pr[0]), ar('small', null, pr[1])])]));
+    if (zeilen && zeilen.length) {
+      var tb = el('table', 'pr-tab');
+      zeilen.forEach(function (z) { tb.appendChild(h('tr', null, [de('td', 'pr-fett', z[0]), ar('td', null, z[1]), de('td', 'pr-zahl', z[2])])); });
+      var w = el('div', 'pr-tabwrap'); w.appendChild(tb); c.appendChild(w);
+    }
+    c.appendChild(ar('p', null, punkte >= 60 ? 'ممتاز! هذه النتيجة تكفي للنجاح في هذه الوحدة. راجع الأسئلة الخاطئة في الأسفل، ثم جرّب نموذجًا آخر.' : 'تحتاج إلى 60 نقطة للنجاح. اقرأ الشرح تحت الأسئلة الخاطئة، وتدرّب على الأجزاء الأضعف جزءًا جزءًا، ثم أعد المحاولة.'));
+    return c;
+  }
+  function vollObjektiv(S, k, n, ziel) {
+    var r = 0, ges = 0, zeilen = [];
+    S.gruppen.forEach(function (g) {
+      var x = auswerten(g.alle); if (g.nachher) g.nachher();
+      r += x; ges += g.alle.length;
+      zeilen.push(['Teil ' + g.T.nr, g.T.name_ar, x + ' / ' + g.alle.length]);
+    });
+    var punkte = ges ? Math.round(r / ges * 100) : 0;
+    zeilen.push(['Summe', 'المجموع', r + ' / ' + ges]);
+    merken('voll-' + k + '-' + n, punkte);
+    ziel.appendChild(ergebnisKarte(punkte, zeilen));
+    ziel.scrollIntoView({ behavior: 'smooth' });
+  }
+  function vollSchreiben(S, n, ziel) {
+    S.texte.forEach(function (x) { x.ta.readOnly = true; });
+    function musterZeigen() { S.texte.forEach(function (x) { var m = musterSchreiben(x.T); m.hidden = false; m.removeAttribute('id'); x.karte.appendChild(m); }); }
+    if (!angemeldet()) {
+      ziel.appendChild(anmeldeHinweis());
+      ziel.appendChild(ar('p', 'pr-klein', 'قارن نصوصك الآن بالنصوص النموذجية تحت كل مهمة.'));
+      musterZeigen(); return;
+    }
+    var info = ar('p', 'korr-wait', '⏳ يصحّح المصحّح نصوصك الثلاثة الآن … (حتى دقيقة ونصف)'); ziel.appendChild(info);
+    ziel.scrollIntoView({ behavior: 'smooth' });
+    var summe = 0, vollstaendig = true, zeilen = [], i = 0;
+    function naechste() {
+      if (i >= S.texte.length) {
+        info.parentNode && info.parentNode.removeChild(info);
+        summe = Math.round(summe * 10) / 10;
+        if (vollstaendig) { merken('voll-schreiben-' + n, Math.round(summe)); ziel.appendChild(ergebnisKarte(Math.round(summe), zeilen)); }
+        else {
+          ziel.appendChild(ar('p', 'pr-warn', 'لم يُصحَّح كل النصوص، لذلك لم تُحسب درجة كاملة. النتائج الموجودة تحت كل مهمة.'));
+          var tb = ergebnisKarte(Math.round(summe), zeilen, 'نتيجة جزئية'); ziel.appendChild(tb);
+        }
+        musterZeigen(); return;
+      }
+      var x = S.texte[i++], text = x.ta.value, mindest = Math.min(30, Math.round((x.T.aufgabe.woerter || 80) / 2)), max = 0;
+      x.T.bewertung.forEach(function (b) { max += b[3]; });
+      var name = 'Aufgabe ' + x.T.nr;
+      if (HA.words(text) < mindest) {
+        x.aus.appendChild(ar('p', 'pr-warn', 'النص أقصر من نصف عدد الكلمات المطلوب، لذلك درجة هذه المهمة صفر.'));
+        zeilen.push([name, x.T.name_ar, '0 / ' + max]); naechste(); return;
+      }
+      kiAnfrage(x.T, text).then(function (j) {
+        if (!j || !j.ok) { vollstaendig = false; x.aus.appendChild(ar('p', 'pr-warn', kiFehler(j))); zeilen.push([name, x.T.name_ar, '– / ' + max]); naechste(); return; }
+        var bx = bewertungBox(j.k, x.T); x.aus.appendChild(bx);
+        summe += bx._punkte; zeilen.push([name, x.T.name_ar, String(bx._punkte).replace('.', ',') + ' / ' + max]);
+        naechste();
+      }).catch(function () { vollstaendig = false; x.aus.appendChild(ar('p', 'pr-warn', 'تعذّر تسجيل الدخول. افتح صفحة الحساب ثم أعد المحاولة.')); zeilen.push([name, x.T.name_ar, '– / ' + max]); naechste(); });
+    }
+    naechste();
+  }
+  // Sprechen: Selbstbewertung nach den Kriterien (Teil 1: 28, Teil 2: 40, Teil 3: 16, Aussprache: 16)
+  function selbstBewertung(S, n) {
+    var c = karte('Selbstbewertung', 'قيّم نفسك بمعايير الامتحان', 'pr-selbst');
+    c.appendChild(ar('p', null, 'استمع إلى تسجيلاتك، ثم اختر لكل معيار الدرجة التي تناسبك بصدق: A = ممتاز تقريبًا، B = جيد مع أخطاء قليلة، C = مقبول، D = ضعيف، E = لم تفعل ذلك.'));
+    var FAK = { A: 1, B: 0.75, C: 0.5, D: 0.25, E: 0 }, reihen = [];
+    var gruppen = S.teile.map(function (T) { return { titel: 'Teil ' + T.nr + ' · ' + T.name, krit: T.bewertung }; });
+    gruppen.push({ titel: 'Aussprache', krit: [['Aussprache', 'النطق', 'هل كلامك واضح ومفهوم؟ هل التنغيم والنبر طبيعيان؟ (يُقيَّم مرة واحدة للأجزاء الثلاثة)', 16]] });
+    var summe = de('b', null, '0 / 100'), knopfSp = knopf('💾 Ergebnis speichern · احفظ النتيجة', 'gold', speichern); knopfSp.disabled = true;
+    gruppen.forEach(function (g) {
+      c.appendChild(de('h3', 'pr-rm-t', g.titel));
+      g.krit.forEach(function (kr) {
+        var w = chipWahl(['A', 'B', 'C', 'D', 'E'], 'pr-wahl pr-buchst', rechnen);
+        reihen.push({ w: w, max: kr[3] });
+        c.appendChild(h('div', 'pr-selbst-zeile', [h('div', null, [de('b', null, kr[0] + ' '), ar('span', null, kr[1] + ' · ' + kr[2])]), de('em', null, 'max. ' + kr[3]), w]));
+      });
+    });
+    var erg = el('div');
+    c.appendChild(h('div', 'pr-korr-summe', [summe, ar('span', null, 'درجتك التقريبية في المحادثة')]));
+    c.appendChild(knopfSp); c.appendChild(erg);
+    var punkte = 0;
+    function rechnen() {
+      punkte = 0; var alle = true;
+      reihen.forEach(function (r) { var v = r.w.wert(); if (v == null) alle = false; else punkte += r.max * FAK[v]; });
+      punkte = Math.round(punkte); summe.textContent = punkte + ' / 100'; knopfSp.disabled = !alle;
+    }
+    function speichern() {
+      merken('voll-sprechen-' + n, punkte); knopfSp.disabled = true;
+      erg.innerHTML = ''; erg.appendChild(ergebnisKarte(punkte, null, 'نتيجتك التقريبية'));
+    }
+    return c;
+  }
+
   function route() {
-    var id = location.hash.replace(/^#/, '');
-    if (id) zeigeTeil(id); else start();
+    if (laufendStop) { laufendStop(); laufendStop = null; }
+    var id = location.hash.replace(/^#/, ''), v = /^voll-([a-z]+)-(\d+)$/.exec(id);
+    if (v) vollPruefung(v[1], Number(v[2]));
+    else if (id) zeigeTeil(id); else start();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
