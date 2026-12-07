@@ -13,7 +13,7 @@
   var konto = lesen('ha_konto');
   if (!konto || !konto.uid || !konto.refreshToken || !konto.verified) return;
 
-  var SCHLUESSEL = ['ha_ws_v1', 'ha_gr_v1', 'ha_tag_v1'];   // was gesichert wird
+  var SCHLUESSEL = ['ha_ws_v1', 'ha_gr_v1', 'ha_tag_v1', 'ha_pr_v1'];   // was gesichert wird (ha_pr_v1 = Prüfungstraining)
   var HASH = 'ha_sync_' + konto.uid;                        // Fingerabdruck des zuletzt gesicherten Stands
   var geladen = false, laeuft = false;
 
@@ -48,6 +48,13 @@
       return r;
     },
     ha_gr_v1: function (a, b) {   // Grammatik: { modul: { übung: Prozent } } → Maximum
+      a = obj(a); b = obj(b);
+      var r = {}, k;
+      for (k in a) if (a.hasOwnProperty(k)) r[k] = obj(a[k]);
+      for (k in b) if (b.hasOwnProperty(k)) r[k] = maxMap(r[k], b[k]);
+      return r;
+    },
+    ha_pr_v1: function (a, b) {   // Prüfungstraining: { teil: { best: Prozent, n: Versuche } } → Maximum
       a = obj(a); b = obj(b);
       var r = {}, k;
       for (k in a) if (a.hasOwnProperty(k)) r[k] = obj(a[k]);
@@ -177,7 +184,7 @@
     }
   }
 
-  window.HA_SYNC = { stand: 'laedt', jetzt: function () { return senden(false); }, _t: { mischen: MISCHEN, packen: packen, auspacken: auspacken } };
+  window.HA_SYNC = { stand: 'laedt', jetzt: function () { return senden(false); }, token: token, _t: { mischen: MISCHEN, packen: packen, auspacken: auspacken } };
   function start() {
     laden();
     setInterval(function () { if (!document.hidden) senden(false); }, 3 * 60000);
