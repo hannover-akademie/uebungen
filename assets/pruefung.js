@@ -132,6 +132,7 @@
 
   function start() {
     app.innerHTML = '';
+    var zur = ar('a', 'pr-zurueck', '› كل الامتحانات والمستويات'); zur.href = 'pruefungen.html#b1'; app.appendChild(zur);
     var hero = el('section', 'pr-hero');
     hero.appendChild(ar('p', 'pr-hero-klein', 'التدريب على الامتحانات'));
     hero.appendChild(de('h1', null, P.titel));

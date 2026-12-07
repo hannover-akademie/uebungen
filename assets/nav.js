@@ -17,7 +17,7 @@
       { id: 'wortschatz', ic: '🃏', t: 'المفردات', de: 'Wortschatztrainer', cls: 'n-wort' },
       { id: 'grammatik', ic: '🧩', t: 'القواعد', de: 'Grammatiktrainer', cls: 'n-gram' },
       { id: 'lernstand', ic: '📊', t: 'لوحتي', de: 'Mein Lernstand', cls: 'n-lern', seite: 'lernstand.html' },
-      { id: 'pruefung', ic: '🎓', t: 'الامتحانات', de: 'Prüfungstraining B1', cls: 'n-pruef', seite: 'pruefung.html' }
+      { id: 'pruefung', ic: '🎓', t: 'الامتحانات', de: 'Prüfungstraining', cls: 'n-pruef', seite: 'pruefungen.html' }
     ] },
     { t: 'التمارين', punkte: (CFG.kurse || []).map(function (k) {
       return { id: 'kurs-' + k.id, lv: k.id.toUpperCase(), de: k.name, cls: 'n-' + k.id };
