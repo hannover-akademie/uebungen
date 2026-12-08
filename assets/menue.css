@@ -65,4 +65,19 @@
 .app-hilfe-box .app-de { direction: ltr; text-align: left; color: #5d6779; font-family: "Nunito", "Segoe UI", Arial, sans-serif; font-size: 14px; margin: 8px 0 12px; }
 .app-hilfe-box button { display: block; width: 100%; font: inherit; font-weight: 800; border: 0; border-radius: 12px; padding: 11px; background: #12355b; color: #fff; cursor: pointer; }
 
+/* Language toggle inside the navigation bar */
+.sm-aktionen > #ha-sprache {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border-radius: 999px;
+  border: 1.5px solid #c9d2df; background: #fff; color: #12355b;
+  font: 700 13px/1.2 'Nunito', 'Cairo', sans-serif;
+  cursor: pointer; white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.sm-aktionen > #ha-sprache:hover { background: #f2f5fa; border-color: #12355b; }
+@media (max-width: 560px) {
+  .sm-aktionen > #ha-sprache .ha-spr-t { display: none; }
+  .sm-aktionen > #ha-sprache { padding: 6px 8px; }
+}
+
 @media print { .sm-kopf, .sf, .sm-app { display: none !important; } }

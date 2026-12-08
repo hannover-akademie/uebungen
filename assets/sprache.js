@@ -86,10 +86,15 @@
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'ha-sprache'; b.className = 'ha-sprache'; b.setAttribute('data-ar-lassen', '');
     b.title = modus === 'de' ? 'Arabische Hilfen einblenden · إظهار الشرح العربي' : 'Nur Deutsch · الألمانية فقط';
-    b.innerHTML = modus === 'de' ? '<span>🌐</span> <b>Deutsch + عربي</b>' : '<span>🌐</span> <b>Nur Deutsch</b> · ألماني فقط';
+    b.innerHTML = modus === 'de'
+      ? '<span>🌐</span><span class="ha-spr-t"> Deutsch + عربي</span>'
+      : '<span>🌐</span><span class="ha-spr-t"> Nur Deutsch · ألماني فقط</span>';
     b.onclick = function () { window.HA_SPRACHE.setzen(modus === 'de' ? 'ar' : 'de'); };
-    var kopf = document.querySelector('header.topbar');
-    if (kopf) kopf.appendChild(b); else { b.classList.add('schwebend'); document.body.appendChild(b); }
+    var smAkt = document.querySelector('.sm-aktionen');
+    var kopf  = document.querySelector('header.topbar');
+    if (smAkt)       smAkt.insertBefore(b, smAkt.firstChild);
+    else if (kopf)   kopf.appendChild(b);
+    else             { b.classList.add('schwebend'); document.body.appendChild(b); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', knopf); else knopf();
 })();
