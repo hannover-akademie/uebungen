@@ -1,10 +1,10 @@
-/* Hannover Sprachakademie – Service Worker (App / PWA), Version 1, 07.12.2026
+/* Hannover Sprachakademie – Service Worker (App / PWA), Version 2, 09.12.2026
    Regel: IMMER zuerst das Netz (neue Versionen sofort sichtbar), der Speicher nur, wenn kein Internet da ist.
-   - Nur eigene Dateien (GET). Anmeldung, Apps Script, Google Fonts usw. laufen am Service Worker vorbei.
+   - Nur eigene GET-Anfragen (gleiche Herkunft). Anmeldung, Apps Script, Google Fonts usw. laufen am Service Worker vorbei.
    - data/k/ (verschlüsselte Lösungen, nur für den Server) wird nie gespeichert.
    - Ohne Internet: zuletzt besuchte Seiten aus dem Speicher, sonst offline.html.
    Neue Version: VERSION ändern → alte Speicher werden beim Aktivieren gelöscht. */
-var VERSION = 'ha-app-1';
+var VERSION = 'ha-app-2';
 var MAX = 400;   // höchstens so viele Dateien im Speicher
 var KERN = ['offline.html', 'assets/style.css', 'assets/logo.png', 'assets/app/icon-192.png'];
 
@@ -22,9 +22,13 @@ function kuerzen(c) {
 }
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET') return;
+  // Nicht-GET (POST, …) und Cross-Origin-Anfragen (Apps Script, Firebase, Fonts) explizit durchleiten,
+  // damit Chrome kein CORS-Preflight auslöst, das Google Apps Script nicht beantwortet.
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) {
+    e.respondWith(fetch(req).catch(function () { return Response.error(); }));
+    return;
+  }
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
   if (/\/data\/k\//.test(url.pathname) || /\/sw\.js$/.test(url.pathname)) return;
   e.respondWith(
     fetch(req).then(function (res) {

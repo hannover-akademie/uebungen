@@ -16,7 +16,7 @@
     body.action = action;
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 60000);
-    return fetch(CFG.apiUrl, { method: 'POST', body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
+    return fetch(CFG.apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (j) { clearTimeout(timer); return j || { ok: false, fehler: 'LEER' }; })
       .catch(function () { clearTimeout(timer); return { ok: false, fehler: 'NETZ', message: 'Keine Verbindung' }; });
