@@ -10,27 +10,16 @@
   HA.words = function (s) { s = String(s || '').trim(); return s ? s.split(/\s+/).length : 0; };
 
   // ---------- Server (Google Apps Script). Antwort: { ok, … } oder { ok:false, fehler, message } ----------
-  // XHR statt fetch: fetch scheitert am CORS-Check auf dem 302-Redirect von script.google.com;
-  // XHR folgt dem Redirect transparent und prüft CORS nur auf der Endantwort (Access-Control-Allow-Origin: *).
   HA.api = function (action, daten, ms) {
     if (!CFG.apiUrl) return Promise.resolve({ ok: false, fehler: 'OFFLINE', message: 'apiUrl fehlt' });
     var body = {}; for (var k in daten) if (Object.prototype.hasOwnProperty.call(daten, k)) body[k] = daten[k];
     body.action = action;
-    return new Promise(function (resolve) {
-      var xhr = new XMLHttpRequest();
-      var done = false;
-      var timer = setTimeout(function () { if (!done) { done = true; xhr.abort(); resolve({ ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: 'Timeout' }); } }, ms || 60000);
-      xhr.open('POST', CFG.apiUrl, true);
-      xhr.setRequestHeader('Content-Type', 'text/plain');
-      xhr.onload = function () {
-        if (done) return; done = true; clearTimeout(timer);
-        try { resolve(JSON.parse(xhr.responseText) || { ok: false, fehler: 'LEER' }); }
-        catch (e) { resolve({ ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: 'JSON: ' + e.message }); }
-      };
-      xhr.onerror = function () { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: 'XHR onerror' }); };
-      xhr.onabort = function () { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: 'XHR abort' }); };
-      xhr.send(JSON.stringify(body));
-    });
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 60000);
+    return fetch(CFG.apiUrl, { method: 'POST', body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(timer); return j || { ok: false, fehler: 'LEER' }; })
+      .catch(function () { clearTimeout(timer); return { ok: false, fehler: 'NETZ', message: 'Keine Verbindung' }; });
   };
 
   // zufällige Gerätekennung (nur damit die Lehrkraft sieht, ob mehrere Namen vom selben Gerät kommen)
@@ -207,7 +196,7 @@
   // Meldung bei Serverfehlern (Arabisch Fusha + Deutsch)
   HA.fehlerText = function (j) {
     var f = j && j.fehler;
-    if (f === 'NETZ') return 'Keine Verbindung zum Server. · تعذّر الاتصال بالخادم.' + (j && j.debug ? ' [' + j.debug + ']' : '');
+    if (f === 'NETZ') return 'Keine Verbindung zum Server. Bitte prüfen Sie das Internet und versuchen Sie es erneut. · تعذّر الاتصال بالخادم. تحقّق من الإنترنت ثم أعد المحاولة.';
     if (f === 'CODE') return 'Dieser Code ist nicht bekannt. Bitte prüfen Sie ihn oder fragen Sie Ihre Lehrkraft. · هذا الرمز غير معروف. تحقّق منه أو اسأل المحاضر.';
     if (f === 'GESPERRT') return 'Dieser Code ist gesperrt. Bitte fragen Sie Ihre Lehrkraft. · هذا الرمز موقوف. تواصل مع المحاضر.';
     if (f === 'NIVEAU') return 'Dieser Kurs ist für Ihren Code nicht freigeschaltet. · هذا المستوى غير مفعَّل لرمزك. تواصل مع المحاضر.';
