@@ -10,16 +10,27 @@
   HA.words = function (s) { s = String(s || '').trim(); return s ? s.split(/\s+/).length : 0; };
 
   // ---------- Server (Google Apps Script). Antwort: { ok, … } oder { ok:false, fehler, message } ----------
+  // XHR statt fetch: fetch scheitert am CORS-Check auf dem 302-Redirect von script.google.com;
+  // XHR folgt dem Redirect transparent und prüft CORS nur auf der Endantwort (Access-Control-Allow-Origin: *).
   HA.api = function (action, daten, ms) {
     if (!CFG.apiUrl) return Promise.resolve({ ok: false, fehler: 'OFFLINE', message: 'apiUrl fehlt' });
     var body = {}; for (var k in daten) if (Object.prototype.hasOwnProperty.call(daten, k)) body[k] = daten[k];
     body.action = action;
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 60000);
-    return fetch(CFG.apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { clearTimeout(timer); return j || { ok: false, fehler: 'LEER' }; })
-      .catch(function (err) { clearTimeout(timer); return { ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: err ? (err.name + ': ' + err.message) : 'unbekannt' }; });
+    return new Promise(function (resolve) {
+      var xhr = new XMLHttpRequest();
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; xhr.abort(); resolve({ ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: 'Timeout' }); } }, ms || 60000);
+      xhr.open('POST', CFG.apiUrl, true);
+      xhr.setRequestHeader('Content-Type', 'text/plain');
+      xhr.onload = function () {
+        if (done) return; done = true; clearTimeout(timer);
+        try { resolve(JSON.parse(xhr.responseText) || { ok: false, fehler: 'LEER' }); }
+        catch (e) { resolve({ ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: 'JSON: ' + e.message }); }
+      };
+      xhr.onerror = function () { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: 'XHR onerror' }); };
+      xhr.onabort = function () { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: 'XHR abort' }); };
+      xhr.send(JSON.stringify(body));
+    });
   };
 
   // zufällige Gerätekennung (nur damit die Lehrkraft sieht, ob mehrere Namen vom selben Gerät kommen)
