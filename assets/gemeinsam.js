@@ -19,7 +19,7 @@
     return fetch(CFG.apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (j) { clearTimeout(timer); return j || { ok: false, fehler: 'LEER' }; })
-      .catch(function () { clearTimeout(timer); return { ok: false, fehler: 'NETZ', message: 'Keine Verbindung' }; });
+      .catch(function (err) { clearTimeout(timer); return { ok: false, fehler: 'NETZ', message: 'Keine Verbindung', debug: err ? (err.name + ': ' + err.message) : 'unbekannt' }; });
   };
 
   // zufällige Gerätekennung (nur damit die Lehrkraft sieht, ob mehrere Namen vom selben Gerät kommen)
@@ -196,7 +196,7 @@
   // Meldung bei Serverfehlern (Arabisch Fusha + Deutsch)
   HA.fehlerText = function (j) {
     var f = j && j.fehler;
-    if (f === 'NETZ') return 'Keine Verbindung zum Server. Bitte prüfen Sie das Internet und versuchen Sie es erneut. · تعذّر الاتصال بالخادم. تحقّق من الإنترنت ثم أعد المحاولة.';
+    if (f === 'NETZ') return 'Keine Verbindung zum Server. · تعذّر الاتصال بالخادم.' + (j && j.debug ? ' [' + j.debug + ']' : '');
     if (f === 'CODE') return 'Dieser Code ist nicht bekannt. Bitte prüfen Sie ihn oder fragen Sie Ihre Lehrkraft. · هذا الرمز غير معروف. تحقّق منه أو اسأل المحاضر.';
     if (f === 'GESPERRT') return 'Dieser Code ist gesperrt. Bitte fragen Sie Ihre Lehrkraft. · هذا الرمز موقوف. تواصل مع المحاضر.';
     if (f === 'NIVEAU') return 'Dieser Kurs ist für Ihren Code nicht freigeschaltet. · هذا المستوى غير مفعَّل لرمزك. تواصل مع المحاضر.';
