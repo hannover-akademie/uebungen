@@ -49,12 +49,9 @@
   test.appendChild(el('span', 'sm-test-ic', '🧭')); test.appendChild(el('span', null, 'اختبار تحديد المستوى'));
   aktionen.appendChild(test);
 
-  // ---------- App (PWA): Knopf „التطبيق” ----------
-  // Service Worker wurde abgemeldet (verursachte CORS-Fehler bei Google Apps Script POST-Anfragen).
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function (regs) {
-      regs.forEach(function (r) { r.unregister(); });
-    });
+  // ---------- App (PWA): Service Worker + Knopf „التطبيق“ ----------
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
   var alsApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
