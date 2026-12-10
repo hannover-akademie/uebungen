@@ -792,6 +792,8 @@
     var akz = {};
     A.texte.forEach(function (tx) { tx.lines.forEach(function (l) { if (l.a) akz[l.a] = 1; }); });
     var namen = { at: 'نمساوية', ch: 'سويسرية' }, da = [], fehlt = [];
+    var mitDatei = A.texte.every(function (tx, ti) { return HA.audioDatei && HA.audioDatei(P.id + '-m' + (T.modell || 1) + '-' + (T.basis || T.id) + '-' + (ti + 1)); });
+    if (mitDatei) akz = {};   // aufgenommene Dateien: Akzente sind schon in der Aufnahme
     Object.keys(akz).forEach(function (a) { (HA.hatAkzent && HA.hatAkzent(a) ? da : fehlt).push(namen[a] || a); });
     if (da.length) c.appendChild(ar('p', 'pr-klein', '🗣️ في هذا التمرين ستسمع أيضًا لهجة ' + da.join(' و') + '، كما يحدث في الامتحان.'));
     if (fehlt.length) c.appendChild(ar('p', 'pr-klein', '🗣️ بعض المتحدثين في الأصل بلهجة ' + fehlt.join(' و') + '، لكن جهازك لا يملك هذا الصوت، فستسمع صوتًا ألمانيًّا عاديًّا. (متصفح Edge على الكمبيوتر فيه هذه الأصوات.)'));
@@ -813,7 +815,8 @@
     A.texte.forEach(function (tx, ti) {
       var box = el('div', 'pr-hoertext');
       box.appendChild(de('h3', null, tx.titel));
-      var pl = HA.player({ lines: tx.lines, max: tx.max || 2, rate: 0.95, used: function () { return gehoert[ti] || 0; }, setUsed: function (n) { gehoert[ti] = n; } });
+      tx._src = HA.audioDatei && HA.audioDatei(P.id + '-m' + (T.modell || 1) + '-' + (T.basis || T.id) + '-' + (ti + 1));
+      var pl = HA.player({ lines: tx.lines, src: tx._src, max: tx.max || 2, rate: 0.95, used: function () { return gehoert[ti] || 0; }, setUsed: function (n) { gehoert[ti] = n; } });
       box.appendChild(pl); box._pl = pl; box._tx = tx;
       if (A.beispiel && ti === 0) {
         var bw = abcWahl(A.personen); bw.children[A.beispiel.l].classList.add('an'); bw.classList.add('fertig');
@@ -839,7 +842,7 @@
     c.appendChild(b);
     pruefLeiste(c, alle, T, function () {
       A.texte.forEach(function (tx) {
-        var neu = HA.player({ lines: tx.lines, frei: true, transkriptKnopf: true, rate: 0.95, used: function () { return 0; }, setUsed: function () {} });
+        var neu = HA.player({ lines: tx.lines, src: tx._src, frei: true, transkriptKnopf: true, rate: 0.95, used: function () { return 0; }, setUsed: function () {} });
         tx._box.replaceChild(neu, tx._box._pl); tx._box._pl = neu;
       });
     });

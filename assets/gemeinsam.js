@@ -93,7 +93,10 @@
   }
   HA.hatAkzent = function (a) { return !!akzentStimme(a, 'w'); };
   var lauf = 0;   // jede Wiedergabe hat eine Nummer; eine neue beendet die alte
-  HA.stopAudio = function () { lauf++; try { if (synth) synth.cancel(); } catch (e) {} };
+  var aktuell = null;   // laufende Audiodatei (aufgenommener Hörtext)
+  HA.stopAudio = function () { lauf++; try { if (synth) synth.cancel(); } catch (e) {} try { if (aktuell) { aktuell.pause(); aktuell = null; } } catch (e) {} };
+  // Aufgenommene Hörtexte: pruefung/audio/liste.js setzt window.HA_AUDIO = { name: version }
+  HA.audioDatei = function (name) { var L = window.HA_AUDIO; return L && L[name] ? 'pruefung/audio/' + name + '.m4a?v=' + L[name] : null; };
   function sentences(t) { return String(t).match(/[^.!?…:]+[.!?…:]*\s*/g) || [t]; }
   var SPRECHER = { w: 'Frau', w2: 'Frau 2', m: 'Mann', m2: 'Mann 2' };
   HA.transkript = function (lines) {
@@ -126,7 +129,30 @@
       show.onclick = function () { showText(); show.remove(); o.setUsed(MAX); if (o.ohneTon) o.ohneTon(); label(false); };
       note.appendChild(document.createElement('br')); note.appendChild(show);
     }
+    // o.src: aufgenommene Audiodatei (natürliche Stimmen). Fehlt sie oder lädt sie nicht → Sprachausgabe des Browsers.
+    var dateiKaputt = false;
+    function spieleDatei() {
+      HA.stopAudio();
+      var run = lauf, au = new Audio(o.src), gestartet = false;
+      aktuell = au;
+      if (!o.frei) o.setUsed(o.used() + 1);
+      label(true);
+      function ende() { if (run === lauf) { aktuell = null; label(false); } }
+      au.onplaying = function () { gestartet = true; };
+      au.onended = ende;
+      au.onerror = function () {
+        if (run !== lauf) return;
+        if (!gestartet) { dateiKaputt = true; if (!o.frei) o.setUsed(o.used() - 1); aktuell = null; label(false); sprich(); }
+        else ende();
+      };
+      var p = au.play();
+      if (p && p.catch) p.catch(function (e) { if (run === lauf && !gestartet && e && e.name !== 'AbortError') au.onerror(); });
+    }
     btn.onclick = function () {
+      if (o.src && !dateiKaputt) { spieleDatei(); return; }
+      sprich();
+    };
+    function sprich() {
       if (!synth) { noVoice(); return; }
       var vo = pickVoices();
       if (!vo) {
