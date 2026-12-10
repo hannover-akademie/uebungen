@@ -130,8 +130,9 @@
   var BAND = P.band || 'Prüfungstraining B1';
   // Bezeichnung eines Teils: „Teil 2“, „Aufgabe 1“ oder eigene (T.label)
   function teilName(T) { return T.label || ((T.modul === 'Schreiben' ? 'Aufgabe ' : 'Teil ') + T.nr); }
-  function praedikat(p) {
-    if (P.praedikat) return P.praedikat(p);
+  // k = Modul der ganzen Prüfung (lesen, hoeren, schreiben, sprechen); DTZ bewertet je Modul anders (A2 / B1)
+  function praedikat(p, k) {
+    if (P.praedikat) return P.praedikat(p, k);
     return p >= 90 ? ['sehr gut', 'ممتاز'] : p >= 80 ? ['gut', 'جيد جدًّا'] : p >= 70 ? ['befriedigend', 'جيد'] : p >= 60 ? ['ausreichend', 'مقبول (ناجح)'] : ['nicht bestanden', 'لم تنجح بعد'];
   }
 
@@ -265,8 +266,53 @@
   // =====================================================================
   // Schreiben
   // =====================================================================
+  // DTZ Schreiben: zwei Aufgaben (A / B) auf dem Blatt, die Lernenden wählen eine davon
+  function schreibenWahl(T) {
+    var A = T.aufgabe, S = MODUS, titel = MODUS && MODUS.titel, box = el('div', 'pr-schreibwahl');
+    var c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
+    var b = blatt(T, 'Arbeitszeit: ' + (A.minuten || 30) + ' Minuten');
+    if (A.anweisung) anweisungen(b, A);
+    A.wahl.forEach(function (o) {
+      var k = el('div', 'pr-blatt-kasten'); k.lang = 'de'; k.dir = 'ltr';
+      k.appendChild(el('b', null, 'Aufgabe ' + o.buchstabe));
+      o.situation.split('\n').forEach(function (p) { k.appendChild(el('p', null, p)); });
+      if (o.auftrag) k.appendChild(el('p', null, o.auftrag));
+      var ul = el('ul'); o.punkte.forEach(function (p) { ul.appendChild(el('li', null, p)); }); k.appendChild(ul);
+      if (o.hinweis) o.hinweis.split('\n').forEach(function (p) { k.appendChild(el('p', 'pr-blatt-hinweis', p)); });
+      b.appendChild(k);
+    });
+    c.appendChild(b);
+    if (!S) A.wahl.forEach(function (o) { c.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + o.buchstabe + ': ' + o.situation_ar)); });
+    c.appendChild(ar('p', 'pr-klein', A.wahl_ar || 'في الامتحان تختار مهمة واحدة فقط من المهمتين (A أو B) وتكتب عنها. اقرأ المهمتين بسرعة، ثم اختر التي تعرف كلماتها أكثر.'));
+    var leiste = el('div', 'pr-leiste'), slot = el('div'), knoepfe = [], gesperrt = false;
+    A.wahl.forEach(function (o, i) {
+      var kb = knopf('✍️ Ich schreibe Aufgabe ' + o.buchstabe + ' · أكتب المهمة ' + o.buchstabe, 'ghost', function () { waehle(i); });
+      knoepfe.push(kb); leiste.appendChild(kb);
+    });
+    c.appendChild(leiste);
+    box.appendChild(c); box.appendChild(slot);
+    if (S) { S.wahlen = S.wahlen || []; S.wahlen.push(function () { gesperrt = true; knoepfe.forEach(function (x) { x.disabled = true; }); }); }
+    function waehle(i) {
+      if (gesperrt) return;
+      var o = A.wahl[i], X = {}, a = {}, k;
+      for (k in T) X[k] = T[k];
+      for (k in A) if (k !== 'wahl') a[k] = A[k];
+      for (k in o) if (k !== 'muster') a[k] = o[k];
+      X.aufgabe = a; X.muster = o.muster; X.wahlTitel = o.buchstabe;
+      knoepfe.forEach(function (x, j) { x.classList.toggle('ghost', j !== i); });
+      if (S) S.texte = S.texte.filter(function (x) { return x.basisT !== T; });
+      slot.innerHTML = '';
+      var alt = MODUS, u; MODUS = S; if (S) S.titel = titel;
+      try { u = uebungSchreiben(X); } finally { MODUS = alt; }
+      if (S) S.texte[S.texte.length - 1].basisT = T;
+      slot.appendChild(u);
+      if (!S) slot.appendChild(musterSchreiben(X));
+      u.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return box;
+  }
   function uebungSchreiben(T) {
-    var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
+    var A = T.aufgabe, c = T.wahlTitel ? karte('Aufgabe ' + T.wahlTitel, '✍️ نصّك: المهمة ' + T.wahlTitel) : karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
     var min = A.minuten || 20, ziel = A.woerter || 80, unten = Math.round(ziel * 0.75), oben = Math.round(ziel * 1.6);
     var b = blatt(T, 'Arbeitszeit: ' + min + ' Minuten');
     A.situation.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-sit', p)); });
@@ -277,7 +323,7 @@
       A.punkte.forEach(function (p) { ul.appendChild(el('li', null, p)); });
       b.appendChild(ul);
     }
-    A.hinweis.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-hinweis', p)); });
+    if (A.hinweis) A.hinweis.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-hinweis', p)); });
     c.appendChild(b);
     if (!MODUS) c.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + A.situation_ar));
     c.appendChild(timer(min));
@@ -625,7 +671,8 @@
       var p = el('p');
       absatz.split(/(\{\{\d+\}\})/).forEach(function (t) {
         var m = /^\{\{(\d+)\}\}$/.exec(t);
-        if (m) { var s = el('span', 'pr-luecke', m[1]); luecken[m[1]] = s; p.appendChild(s); }
+        if (m && m[1] === '0' && A.beispiel) p.appendChild(el('span', 'pr-luecke voll', '0 ' + A.beispiel.o[A.beispiel.l]));
+        else if (m) { var s = el('span', 'pr-luecke', m[1]); luecken[m[1]] = s; p.appendChild(s); }
         else if (t) p.appendChild(document.createTextNode(t));
       });
       txt.appendChild(p);
@@ -639,6 +686,7 @@
       b.appendChild(wl);
     }
     var alle = [], liste = el('div', 'pr-items'), belegt = belegtFuer(alle);
+    if (A.beispiel && !bank) liste.appendChild(beispielAbc({ nr: 0, t: '', o: A.beispiel.o, l: A.beispiel.l }));
     function zeigen(z) {
       var v = z._w.wert(), s = luecken[z._it.nr]; if (!s) return;
       s.textContent = v == null ? z._it.nr : z._it.nr + ' ' + (bank ? A.woerter[BUCHST.indexOf(v)] : z._it.o[v]);
@@ -660,7 +708,9 @@
   function lesenWegweiser(T) {
     var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
     var b = blatt(T, 'Arbeitszeit: ' + (T.minuten || 10) + ' Minuten'); anweisungen(b, A);
+    if (A.kontext) b.appendChild(de('p', 'pr-blatt-sit', A.kontext));
     var alle = [], liste = el('div', 'pr-items');
+    if (A.beispiel) liste.appendChild(beispielAbc(A.beispiel));
     A.items.forEach(function (it) { var z = zeile(it.nr, it.t, abcWahl(it.o), 'pr-item-abc'); z._it = it; liste.appendChild(z); alle.push(z); });
     b.appendChild(liste);
     var tf = el('div', 'pr-wegweiser'); tf.lang = 'de'; tf.dir = 'ltr';
@@ -769,9 +819,18 @@
         var bw = abcWahl(A.personen); bw.children[A.beispiel.l].classList.add('an'); bw.classList.add('fertig');
         box.appendChild(zeile('Beispiel ' + A.beispiel.nr, A.beispiel.t, bw, 'pr-item-abc pr-bsp'));
       }
+      // DTZ: Beispieltext mit schon gelöster Aufgabe (a/b/c, Richtig/Falsch oder Zuordnung)
+      if (tx.beispiel) [].concat(tx.beispiel).forEach(function (bx) {
+        var bw;
+        if (bx.typ === 'rf') { bw = rfWahl(); bw.children[bx.l === 'R' ? 0 : 1].classList.add('an'); bw.classList.add('fertig'); }
+        else if (bx.typ === 'zuord') { bw = chipWahl(zWerte, 'pr-wahl pr-buchst'); bw.setze(bx.l); }
+        else { bw = abcWahl(bx.o); bw.children[bx.l].classList.add('an'); bw.classList.add('fertig'); }
+        box.appendChild(zeile('Beispiel ' + (bx.nr != null ? bx.nr : 0), bx.t, bw, (bx.typ === 'zuord' ? 'pr-item-buchst' : bx.typ === 'rf' ? '' : 'pr-item-abc') + ' pr-bsp'));
+      });
       tx.items.forEach(function (it) {
         var zu = it.typ === 'zuord';
         var w = it.typ === 'abc' ? abcWahl(it.o) : it.typ === 'wer' ? abcWahl(A.personen) : zu ? chipWahl(zWerte, 'pr-wahl pr-buchst', function () { zBelegt(); }) : rfWahl();
+        if (zu && A.beispiel_buchstabe) Array.prototype.forEach.call(w.children, function (x) { if (x.getAttribute('data-v') === A.beispiel_buchstabe) { x.disabled = true; x.classList.add('bsp'); } });
         var z = zeile(it.nr, it.t, w, zu ? 'pr-item-buchst' : it.typ === 'rf' || !it.typ ? '' : 'pr-item-abc'); z._it = it; box.appendChild(z); alle.push(z);
       });
       b.appendChild(box);
@@ -1156,7 +1215,7 @@
     return l;
   }
   function uebungFuer(T) {
-    if (T.modul === 'Schreiben') return uebungSchreiben(T);
+    if (T.modul === 'Schreiben') return T.aufgabe.wahl ? schreibenWahl(T) : uebungSchreiben(T);
     if (/^(Lesen|Leseverstehen|Sprachbausteine)$/.test(T.modul)) return uebungLesen(T);
     if (/^(Hören|Hörverstehen)$/.test(T.modul)) return uebungHoeren(T);
     if (T.typ === 'praesentation') return uebungPraesentation(T);
@@ -1178,7 +1237,7 @@
     app.appendChild(abschnittRedemittel(T));
     if (MODELLE.length > 1) app.appendChild(modellLeiste(T));
     var u = uebungFuer(T); app.appendChild(u);
-    if (T.modul === 'Schreiben') app.appendChild(musterSchreiben(T));
+    if (T.modul === 'Schreiben') { if (!T.aufgabe.wahl) app.appendChild(musterSchreiben(T)); }
     else if (u._muster) app.appendChild(u._muster);
     else if (T.modul === 'Sprechen' && !T.typ) app.appendChild(musterSprechen(T));
     var nav = el('div', 'pr-leiste pr-unten');
@@ -1274,15 +1333,20 @@
       else vollObjektiv(S, k, n, ergebnis);
     }
   }
-  function ergebnisKarte(punkte, zeilen, titelAr) {
-    var pr = praedikat(punkte), c = karte('Ergebnis', titelAr || 'نتيجتك', 'pr-erg-karte ' + (punkte >= 60 ? 'gut' : 'schwach'));
+  function ergebnisKarte(punkte, zeilen, titelAr, k, n) {
+    var pr = praedikat(punkte, k), gut = P.bestanden ? P.bestanden(punkte, k) : punkte >= 60;
+    var c = karte('Ergebnis', titelAr || 'نتيجتك', 'pr-erg-karte ' + (gut ? 'gut' : 'schwach'));
     c.appendChild(h('div', 'pr-erg-gross', [de('b', null, punkte + ' / 100'), h('span', null, [de('strong', null, pr[0]), ar('small', null, pr[1])])]));
     if (zeilen && zeilen.length) {
       var tb = el('table', 'pr-tab');
       zeilen.forEach(function (z) { tb.appendChild(h('tr', null, [de('td', 'pr-fett', z[0]), ar('td', null, z[1]), de('td', 'pr-zahl', z[2])])); });
       var w = el('div', 'pr-tabwrap'); w.appendChild(tb); c.appendChild(w);
     }
-    c.appendChild(ar('p', null, punkte >= 60 ? 'ممتاز! هذه النتيجة تكفي للنجاح في هذه الوحدة. راجع الأسئلة الخاطئة في الأسفل، ثم جرّب نموذجًا آخر.' : 'تحتاج إلى 60 نقطة للنجاح. اقرأ الشرح تحت الأسئلة الخاطئة، وتدرّب على الأجزاء الأضعف جزءًا جزءًا، ثم أعد المحاولة.'));
+    var txt = P.ergebnisText ? P.ergebnisText(punkte, k) : null;
+    c.appendChild(ar('p', null, txt || (gut ? 'ممتاز! هذه النتيجة تكفي للنجاح في هذه الوحدة. راجع الأسئلة الخاطئة في الأسفل، ثم جرّب نموذجًا آخر.' : 'تحتاج إلى 60 نقطة للنجاح. اقرأ الشرح تحت الأسئلة الخاطئة، وتدرّب على الأجزاء الأضعف جزءًا جزءًا، ثم أعد المحاولة.')));
+    // DTZ: Hören und Lesen zählen zusammen (… / 45)
+    var zus = P.vollZusatz && n ? P.vollZusatz(k, n, punkte, stand) : null;
+    if (zus) c.appendChild(ar('p', 'pr-hinweis', zus));
     return c;
   }
   function vollObjektiv(S, k, n, ziel) {
@@ -1297,12 +1361,17 @@
     var punkte = pmax ? Math.round(pr / pmax * 100) : 0;
     zeilen.push(['Summe', 'المجموع', r + ' / ' + ges + (mitP ? ' · ' + String(pr).replace('.', ',') + ' / ' + pmax + ' P.' : '')]);
     merken('voll-' + k + '-' + n, punkte);
-    ziel.appendChild(ergebnisKarte(punkte, zeilen));
+    ziel.appendChild(ergebnisKarte(punkte, zeilen, null, k, n));
     ziel.scrollIntoView({ behavior: 'smooth' });
   }
   function vollSchreiben(S, n, ziel) {
     S.texte.forEach(function (x) { x.ta.readOnly = true; });
+    (S.wahlen || []).forEach(function (f) { f(); });
     function musterZeigen() { S.texte.forEach(function (x) { var m = musterSchreiben(x.T); m.hidden = false; m.removeAttribute('id'); x.karte.appendChild(m); }); }
+    if (!S.texte.length) {   // DTZ: keine Aufgabe gewählt
+      ziel.appendChild(ar('p', 'pr-warn', 'لم تختر مهمة ولم تكتب نصًّا، لذلك درجة الكتابة صفر.'));
+      merken('voll-schreiben-' + n, 0); ziel.appendChild(ergebnisKarte(0, null, null, 'schreiben', n)); return;
+    }
     if (!angemeldet()) {
       ziel.appendChild(anmeldeHinweis());
       ziel.appendChild(ar('p', 'pr-klein', 'قارن نصوصك الآن بالنصوص النموذجية تحت كل مهمة.'));
@@ -1318,10 +1387,10 @@
         info.parentNode && info.parentNode.removeChild(info);
         summe = Math.round(summe * 10) / 10;
         if (maxGes !== 100) zeilen.push(['Summe', 'المجموع', String(summe).replace('.', ',') + ' / ' + maxGes + ' P.']);
-        if (vollstaendig) { merken('voll-schreiben-' + n, aufHundert(summe)); ziel.appendChild(ergebnisKarte(aufHundert(summe), zeilen)); }
+        if (vollstaendig) { merken('voll-schreiben-' + n, aufHundert(summe)); ziel.appendChild(ergebnisKarte(aufHundert(summe), zeilen, null, 'schreiben', n)); }
         else {
           ziel.appendChild(ar('p', 'pr-warn', 'لم يُصحَّح كل النصوص، لذلك لم تُحسب درجة كاملة. النتائج الموجودة تحت كل مهمة.'));
-          var tb = ergebnisKarte(aufHundert(summe), zeilen, 'نتيجة جزئية'); ziel.appendChild(tb);
+          var tb = ergebnisKarte(aufHundert(summe), zeilen, 'نتيجة جزئية', 'schreiben'); ziel.appendChild(tb);
         }
         musterZeigen(); return;
       }
@@ -1347,7 +1416,8 @@
     c.appendChild(ar('p', null, 'استمع إلى تسجيلاتك، ثم اختر لكل معيار الدرجة التي تناسبك بصدق: A = ممتاز تقريبًا، B = جيد مع أخطاء قليلة، C = مقبول، D = ضعيف، E = لم تفعل ذلك.'));
     var FAK = { A: 1, B: 0.75, C: 0.5, D: 0.25, E: 0 }, reihen = [];
     var gruppen = S.teile.map(function (T) { return { titel: teilName(T) + ' · ' + T.name, krit: T.bewertung }; });
-    if (P.aussprache !== 0) gruppen.push({ titel: 'Aussprache', krit: [['Aussprache', 'النطق', 'هل كلامك واضح ومفهوم؟ هل التنغيم والنبر طبيعيان؟ (يُقيَّم مرة واحدة للأجزاء الثلاثة)', P.aussprache || 16]] });
+    if (P.sprachKriterien) gruppen.push({ titel: P.sprachKriterien_titel || 'Sprache (alle Teile)', krit: P.sprachKriterien });
+    else if (P.aussprache !== 0) gruppen.push({ titel: 'Aussprache', krit: [['Aussprache', 'النطق', 'هل كلامك واضح ومفهوم؟ هل التنغيم والنبر طبيعيان؟ (يُقيَّم مرة واحدة للأجزاء الثلاثة)', P.aussprache || 16]] });
     var summe = de('b', null, '0 / 100'), knopfSp = knopf('💾 Ergebnis speichern · احفظ النتيجة', 'gold', speichern); knopfSp.disabled = true;
     gruppen.forEach(function (g) {
       c.appendChild(de('h3', 'pr-rm-t', g.titel));
@@ -1369,7 +1439,7 @@
     }
     function speichern() {
       merken('voll-sprechen-' + n, punkte); knopfSp.disabled = true;
-      erg.innerHTML = ''; erg.appendChild(ergebnisKarte(punkte, null, 'نتيجتك التقريبية'));
+      erg.innerHTML = ''; erg.appendChild(ergebnisKarte(punkte, null, 'نتيجتك التقريبية', 'sprechen', n));
     }
     return c;
   }
