@@ -1,6 +1,7 @@
 /* Hannover Sprachakademie – Einstufungstest
-   Ablauf: Start → Stufe A1 … C1 (Lesen, Hören, Sprachbausteine; weiter nur bei ≥ 60 %) → Schreiben → Ergebnis
-   Bewertung NUR auf dem Server (Apps Script): start → stufe (je Stufe) → abgabe (Texte) → korrektur (je Text).
+   Ablauf: Start (Startstufe nach Vorkenntnissen) → Stufen A1 … C1 (je 30 Aufgaben, feste Zeit; Lesen, Hören,
+   Sprachbausteine, ab A2 C-Test; bestanden ≥ 60 % → höher, sonst tiefer/Ende) → Sprechprobe (Aufnahme) → Schreiben → Ergebnis
+   Bewertung NUR auf dem Server (Apps Script): start → stufe (je Stufe) → sprechen → abgabe (Texte) → korrektur (je Text).
    Die Daten (data/einstufung.js) enthalten keine Lösungen. Hören: HA.player (gemeinsam.js), höchstens 2× pro Text. */
 (function () {
   'use strict';
@@ -8,10 +9,12 @@
   var E = window.EINSTUFUNG;
   var el = HA.el, words = HA.words;
   var app = document.getElementById('app');
-  var KEY = 'ha_einstufung_v2';
+  var KEY = 'ha_einstufung_v3';   // v3: Test Version 2 (30 Aufgaben je Stufe, Startstufe, Sprechprobe)
   var state = load() || neu();
 
-  function neu() { return { phase: 'start', name: '', tel: '', sid: '', stufe: 0, answers: {}, scores: [], bestanden: 0, plays: {}, texts: {}, hinweise: {}, korr: {}, result: null }; }
+  function neu() { return { phase: 'start', name: '', tel: '', sid: '', stufe: 0, startStufe: 0, answers: {}, scores: [], bestanden: 0, plays: {}, texts: {}, hinweise: {}, korr: {}, frist: {}, result: null }; }
+  var uhr = null;   // Countdown der aktuellen Stufe
+  function uhrStopp() { if (uhr) { clearInterval(uhr); uhr = null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.phase) return s; } catch (e) {} return null; }
   function top() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -49,15 +52,15 @@
     c.appendChild(el('p', 'ar', 'اختبار تحديد المستوى في اللغة الألمانية (من A1 إلى C1)'));
     var info = el('div', 'lesetext einst-info');
     info.textContent = 'So funktioniert der Test:\n' +
-      '1. Der Test beginnt leicht (A1) und wird Stufe für Stufe schwerer – bis C1.\n' +
-      '2. Jede Stufe hat drei Teile: Lesen, Hören und Wortschatz/Grammatik.\n' +
-      '3. Wenn eine Stufe zu schwer ist, endet dieser Teil automatisch. Das ist ganz normal!\n' +
-      '4. Danach schreiben Sie einen oder mehrere kurze Texte.\n' +
+      '1. Sie beginnen auf der Stufe, die zu Ihren Vorkenntnissen passt. Jede Stufe ist schwerer als die davor – bis C1.\n' +
+      '2. Jede Stufe hat 30 Aufgaben: Lesen, Hören, Sprachbausteine und einen Lückentext (C-Test). Für jede Stufe gibt es eine feste Zeit.\n' +
+      '3. Ist eine Stufe zu schwer, prüft der Test die Stufe darunter oder endet. Das ist ganz normal!\n' +
+      '4. Danach sprechen Sie kurz (Aufnahme mit dem Mikrofon) und schreiben einen oder mehrere kurze Texte.\n' +
       '5. Am Ende sehen Sie Ihr Niveau und den passenden Kurs.\n' +
-      'Dauer: ca. 20–60 Minuten. Bitte benutzen Sie keine Hilfsmittel (Wörterbuch, Übersetzer).';
+      'Dauer: je nach Niveau etwa 1 bis 3 Stunden. Bitte benutzen Sie keine Hilfsmittel (Wörterbuch, Übersetzer).';
     c.appendChild(info);
-    c.appendChild(el('p', 'ar', 'يبدأ الاختبار سهلًا (A1) ثم يزداد صعوبة مرحلةً بعد مرحلة حتى C1. في كل مرحلة: قراءة واستماع ومفردات وقواعد. إذا كانت المرحلة صعبة عليك ينتهي هذا الجزء تلقائيًا، وهذا أمر طبيعي. بعد ذلك تكتب نصًّا قصيرًا أو أكثر، ثم تظهر لك نتيجتك والدورة المناسبة لك. المدة: من 20 إلى 60 دقيقة تقريبًا. أجب وحدك من دون قاموس أو مترجم، لتكون النتيجة دقيقة.'));
-    c.appendChild(el('p', 'ar', '🎧 في جزء الاستماع يُقرأ النص بصوت ألماني من جهازك، فشغّل الصوت أو استخدم السمّاعات.'));
+    c.appendChild(el('p', 'ar', 'تبدأ من المرحلة المناسبة لما درسته من قبل، وكل مرحلة أصعب من التي قبلها حتى C1. في كل مرحلة 30 سؤالًا: قراءة واستماع وتراكيب لغوية ونص بكلمات ناقصة، ولكل مرحلة وقت محدّد. إذا كانت المرحلة صعبة عليك يختبرك النظام في المرحلة التي قبلها أو ينتهي هذا الجزء، وهذا أمر طبيعي. بعد ذلك تتحدّث قليلًا (تسجيل بالميكروفون) وتكتب نصًّا قصيرًا أو أكثر، ثم تظهر لك نتيجتك والدورة المناسبة لك. المدة: من ساعة إلى ثلاث ساعات تقريبًا حسب مستواك. أجب وحدك من دون قاموس أو مترجم، لتكون النتيجة دقيقة.'));
+    c.appendChild(el('p', 'ar', '🎧 في جزء الاستماع ستسمع تسجيلات صوتية، فشغّل الصوت أو استخدم السمّاعات. 🎤 وفي جزء التحدّث تحتاج إلى ميكروفون (الهاتف يكفي).'));
     c.appendChild(el('p', null, 'Ihr vollständiger Name:'));
     var inp = el('input'); inp.type = 'text'; inp.placeholder = 'Vorname Nachname'; inp.autocomplete = 'name'; inp.maxLength = 80; inp.value = state.name || '';
     c.appendChild(inp);
@@ -65,6 +68,20 @@
     var tel = el('input'); tel.type = 'text'; tel.placeholder = 'z. B. 0176 12345678'; tel.autocomplete = 'tel'; tel.inputMode = 'tel'; tel.maxLength = 25; tel.value = state.tel || '';
     c.appendChild(tel);
     c.appendChild(el('p', 'ar', 'رقم الهاتف اختياري، ويساعد المحاضر على التواصل معك بشأن الدورة.'));
+    var startWahl = state.startStufe || 0;
+    if (E.start && E.start.length) {
+      c.appendChild(el('p', null, 'Ihre Vorkenntnisse:'));
+      c.appendChild(el('p', 'ar', 'ما الذي درسته من قبل؟ اختر بصدق، فالاختبار يبدأ من هنا.'));
+      var vw = el('div', 'opts einst-start');
+      E.start.forEach(function (o) {
+        var lab = el('label', 'opt'); var r = el('input'); r.type = 'radio'; r.name = 'startstufe'; r.value = o.stufe;
+        if (o.stufe === startWahl) r.checked = true;
+        r.onchange = function () { startWahl = o.stufe; };
+        var sp = el('span'); sp.appendChild(document.createTextNode(o.t)); sp.appendChild(el('small', 'ar', ' ' + o.ar));
+        lab.appendChild(r); lab.appendChild(sp); vw.appendChild(lab);
+      });
+      c.appendChild(vw);
+    }
     var err = el('p', 'err', meldung || ''); c.appendChild(err);
     var row = el('div', 'row'); var b = el('button', 'btn gold', 'Test starten'); row.appendChild(b); c.appendChild(row);
     b.onclick = function () {
@@ -76,6 +93,7 @@
         b.disabled = false;
         if (!j.ok) { err.textContent = HA.fehlerText(j); return; }
         state = neu(); state.name = n; state.tel = t; state.sid = j.sid;
+        state.startStufe = state.stufe = startWahl;
         state.phase = 'test'; save(); renderStufe();
       });
     };
@@ -83,15 +101,53 @@
   }
 
   // ------------------------------------------------------------ Stufe
+  // C-Test: Text mit Eingabefeldern an den Stellen [[n]]
+  function cTest(t) {
+    var box = el('div', 'lesetext ctest'); box.lang = 'de';
+    var anfang = '';   // Wortanfang vor der Lücke: mit dem Feld zusammen, damit er nicht allein am Zeilenende steht
+    String(t.text).split(/\[\[(\d+)\]\]/).forEach(function (teil, i) {
+      if (i % 2 === 0) { var m = teil.match(/^([\s\S]*?)(\S*)$/); box.appendChild(document.createTextNode(m[1])); anfang = m[2]; return; }
+      var it = t.items[Number(teil)], id = it.id;
+      var inp = el('input', 'ct-gap'); inp.type = 'text'; inp.value = state.answers[id] || ''; inp.maxLength = 20;
+      inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.spellcheck = false;
+      inp.setAttribute('aria-label', 'Lücke ' + (Number(teil) + 1));
+      inp.oninput = function () { var v = inp.value.trim(); if (v) state.answers[id] = v; else delete state.answers[id]; save(); };
+      var wort = el('span', 'ct-wort'); wort.appendChild(document.createTextNode(anfang)); wort.appendChild(inp); box.appendChild(wort);
+      anfang = '';
+    });
+    if (anfang) box.appendChild(document.createTextNode(anfang));   // letztes Wort des Textes
+    return box;
+  }
+  function uhrStart(si) {
+    uhrStopp();
+    var st = E.stufen[si], box = document.getElementById('einst-uhr');
+    if (!st.minuten || !box) return;
+    if (!state.frist[si]) { state.frist[si] = Date.now() + st.minuten * 60000; save(); }
+    function tick() {
+      var rest = Math.max(0, Math.round((state.frist[si] - Date.now()) / 1000));
+      box.textContent = '⏱ ' + Math.floor(rest / 60) + ':' + ('0' + rest % 60).slice(-2);
+      box.classList.toggle('knapp', rest <= 120);
+      if (rest <= 0) { uhrStopp(); alertZeit(si); }
+    }
+    tick(); uhr = setInterval(tick, 1000);
+  }
+  function alertZeit(si) {
+    var m = el('div', 'ar einst-zeit', '⏱ Die Zeit für diese Stufe ist vorbei. Ihre Antworten werden jetzt ausgewertet. · انتهى وقت هذه المرحلة، وتُرسَل إجاباتك الآن.');
+    app.insertBefore(m, app.firstChild);
+    setTimeout(function () { weiter(si, false); }, 1500);
+  }
+
   function renderStufe() {
-    HA.stopAudio();
+    HA.stopAudio(); uhrStopp();
     var si = state.stufe, st = E.stufen[si];
-    progress('Stufe ' + (si + 1) + ' / ' + E.stufen.length, Math.round(si / E.stufen.length * 100));
+    progress('Stufe ' + st.niveau, Math.round(si / E.stufen.length * 100));
     app.innerHTML = '';
     var head = el('section', 'card');
-    head.appendChild(el('h2', null, 'Stufe ' + (si + 1) + ' von ' + E.stufen.length));
-    head.appendChild(el('p', null, 'Name: ' + state.name));
-    head.appendChild(el('p', 'ar', 'المرحلة ' + (si + 1) + ' من ' + E.stufen.length + ' — أجب عن جميع الأسئلة، ثم اضغط على «Weiter».'));
+    head.appendChild(el('h2', null, 'Stufe ' + st.niveau));
+    head.appendChild(el('p', null, 'Name: ' + state.name + (st.minuten ? ' · Zeit: ' + st.minuten + ' Minuten' : '')));
+    head.appendChild(el('p', 'ar', 'المرحلة ' + st.niveau + ' — أجب عن جميع الأسئلة' + (st.minuten ? ' خلال ' + st.minuten + ' دقيقة' : '') + '، ثم اضغط على «Weiter». إذا انتهى الوقت تُرسَل إجاباتك تلقائيًا.'));
+    var uhrBox = el('div', 'einst-uhr'); uhrBox.id = 'einst-uhr'; uhrBox.setAttribute('aria-live', 'off');
+    app.appendChild(uhrBox);
     app.appendChild(head);
 
     st.teile.forEach(function (t, ti) {
@@ -99,11 +155,12 @@
       var h = el('h2'); h.appendChild(el('span', 'badge', t.bereich)); h.appendChild(document.createTextNode(' ' + t.titel)); c.appendChild(h);
       c.appendChild(el('p', 'anw', t.anweisung));
       c.appendChild(el('p', 'ar anw-ar', t.anweisungAr));
+      if (t.typ === 'ctest') { c.appendChild(cTest(t)); app.appendChild(c); return; }
       if (t.text) c.appendChild(el('div', 'lesetext', t.text));
       if (t.lines) {
         var pid = si + '.' + ti;
         c.appendChild(HA.player({
-          lines: t.lines, max: 2, rate: t.rate || 1,
+          lines: t.lines, max: 2, rate: t.rate || 1, src: t.audio && HA.audioDatei ? HA.audioDatei(t.audio) : null,
           used: function () { return state.plays[pid] || 0; },
           setUsed: function (n) { state.plays[pid] = n; save(); },
           ohneTon: function () { state.ohneTon = true; save(); }
@@ -127,26 +184,93 @@
     });
 
     var bar = el('div', 'submit-bar');
-    var b = el('button', 'btn gold', si < E.stufen.length - 1 ? 'Weiter →' : 'Weiter zum Schreiben →');
+    var b = el('button', 'btn gold', 'Weiter →');
     b.onclick = function () { weiter(si, true); };
     bar.appendChild(b);
     app.appendChild(bar);
     top();
+    uhrStart(si);
   }
 
   function weiter(si, fragen) {
     var st = E.stufen[si], offen = 0, antw = {};
     st.teile.forEach(function (t) { t.items.forEach(function (it) { if (!state.answers[it.id]) offen++; else antw[it.id] = state.answers[it.id]; }); });
     if (fragen && offen && !confirm(offen + ' Aufgabe(n) sind noch offen. Trotzdem weiter?\n\nما زال ' + offen + ' سؤالًا دون إجابة. هل تريد المتابعة؟')) return;
-    HA.stopAudio();
+    HA.stopAudio(); uhrStopp();
     warten('Auswertung …', 'جارٍ تقييم هذه المرحلة…');
     HA.api('stufe', { sid: state.sid, stufe: si, antworten: antw }, 45000).then(function (j) {
       if (!j.ok) { fehlerKarte(j, function () { weiter(si, false); }, renderStufe); return; }
       state.scores[si] = { niveau: st.niveau, p: j.p, max: j.max };
       state.bestanden = j.bestanden;
-      if (j.weiter) { state.stufe = si + 1; save(); renderStufe(); return; }
-      state.phase = 'schreiben'; save(); renderSchreiben();
+      if (j.weiter && j.naechste != null) { state.stufe = j.naechste; save(); renderStufe(); return; }
+      state.phase = E.sprechen ? 'sprechen' : 'schreiben'; save();
+      if (E.sprechen) renderSprechen(); else renderSchreiben();
     });
+  }
+
+  // ------------------------------------------------------------ Sprechprobe (Aufnahme → Lehrkraft)
+  function sprechFragen() { var b = state.bestanden || 0; return E.sprechen.fragen.filter(function (f) { return b >= f.ab; }); }
+  function renderSprechen() {
+    HA.stopAudio(); uhrStopp();
+    progress('Sprechen', 85);
+    app.innerHTML = '';
+    var MAX = E.sprechen.sekunden || 180;
+    var c = el('section', 'card teil');
+    var h = el('h2'); h.appendChild(el('span', 'badge', 'Sprechen')); h.appendChild(document.createTextNode(' Eine kurze Sprechprobe')); c.appendChild(h);
+    c.appendChild(el('p', 'anw', 'Beantworten Sie die Fragen mündlich. Drücken Sie auf „Aufnahme starten“ und sprechen Sie frei (höchstens ' + Math.round(MAX / 60) + ' Minuten). Ihre Lehrkraft hört sich die Aufnahme an.'));
+    c.appendChild(el('p', 'ar anw-ar', 'أجب عن الأسئلة شفهيًّا. اضغط على «Aufnahme starten» وتحدّث بحرية (' + Math.round(MAX / 60) + ' دقائق على الأكثر). سيستمع المحاضر إلى تسجيلك. تحدّث بنفسك من دون قراءة نص مكتوب.'));
+    var ul = el('ol', 'lesetext sprech-fragen'); ul.lang = 'de';
+    sprechFragen().forEach(function (f) { var li = el('li'); li.appendChild(el('div', null, f.t)); li.appendChild(el('div', 'ar', f.ar)); ul.appendChild(li); });
+    c.appendChild(ul);
+    var info = el('p', 'sprech-info'), row = el('div', 'row'), vorschau = el('div');
+    var los = el('button', 'btn gold', '● Aufnahme starten'), stopp = el('button', 'btn', '■ Stopp'), senden = el('button', 'btn gold', 'Aufnahme senden und weiter →'), ohne = el('button', 'small-btn', 'Ohne Aufnahme weiter · المتابعة دون تسجيل');
+    stopp.hidden = true; senden.hidden = true;
+    row.appendChild(los); row.appendChild(stopp); row.appendChild(senden);
+    c.appendChild(row); c.appendChild(info); c.appendChild(vorschau); c.appendChild(ohne);
+    app.appendChild(c);
+    var rec = null, chunks = [], blob = null, sek = 0, tim = null, strom = null;
+    function typ() { var t = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']; for (var i = 0; i < t.length; i++) { if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t[i])) return t[i]; } return ''; }
+    function aus() { if (tim) { clearInterval(tim); tim = null; } if (strom) { strom.getTracks().forEach(function (x) { x.stop(); }); strom = null; } }
+    los.onclick = function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { info.textContent = 'Ihr Browser kann leider nicht aufnehmen. · متصفحك لا يدعم التسجيل. جرّب Chrome أو افتح الصفحة من الهاتف، أو تابع دون تسجيل.'; return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+        strom = s; chunks = []; blob = null; vorschau.innerHTML = ''; senden.hidden = true;
+        var mt = typ(); rec = mt ? new MediaRecorder(s, { mimeType: mt, audioBitsPerSecond: 32000 }) : new MediaRecorder(s);
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          aus();
+          blob = new Blob(chunks, { type: (rec.mimeType || mt || 'audio/webm') });
+          var a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(blob); vorschau.appendChild(a);
+          los.textContent = '● Neu aufnehmen'; los.hidden = false; stopp.hidden = true;
+          if (sek < 10) { info.textContent = 'Die Aufnahme ist zu kurz (mindestens 10 Sekunden). · التسجيل قصير جدًّا (10 ثوانٍ على الأقل).'; return; }
+          info.textContent = 'Hören Sie die Aufnahme an. Sie können sie senden oder neu aufnehmen. · استمع إلى تسجيلك، ثم أرسله أو سجّل من جديد.';
+          senden.hidden = false;
+        };
+        sek = 0; rec.start(1000); los.hidden = true; stopp.hidden = false;
+        info.textContent = '🔴 Aufnahme läuft … 0:00 / ' + Math.floor(MAX / 60) + ':' + ('0' + MAX % 60).slice(-2);
+        tim = setInterval(function () { sek++; info.textContent = '🔴 Aufnahme läuft … ' + Math.floor(sek / 60) + ':' + ('0' + sek % 60).slice(-2) + ' / ' + Math.floor(MAX / 60) + ':' + ('0' + MAX % 60).slice(-2); if (sek >= MAX && rec.state === 'recording') rec.stop(); }, 1000);
+      }, function () { info.textContent = 'Kein Zugriff auf das Mikrofon. Bitte erlauben Sie den Zugriff im Browser. · لم يُسمح بالوصول إلى الميكروفون. اسمح به من إعدادات المتصفح ثم حاول مرة أخرى.'; });
+    };
+    stopp.onclick = function () { if (rec && rec.state === 'recording') rec.stop(); };
+    senden.onclick = function () {
+      if (!blob) return;
+      senden.disabled = true; los.disabled = true; info.textContent = 'Die Aufnahme wird gesendet … · جارٍ إرسال التسجيل…';
+      var fr = new FileReader();
+      fr.onload = function () {
+        var b64 = String(fr.result).split(',')[1] || '';
+        HA.api('sprechen', { sid: state.sid, mime: blob.type, sek: sek, b64: b64 }, 120000).then(function (j) {
+          if (!j.ok) { senden.disabled = false; los.disabled = false; info.textContent = HA.fehlerText(j) + ' · لم يُرسَل التسجيل. حاول مرة أخرى.'; return; }
+          state.sprechen = 'ok'; state.phase = 'schreiben'; save(); renderSchreiben();
+        });
+      };
+      fr.readAsDataURL(blob);
+    };
+    ohne.onclick = function () {
+      if (!confirm('Ohne Sprechprobe weiter? Dann kann die Lehrkraft Ihr Sprechen nicht einschätzen.\n\nهل تريد المتابعة دون تسجيل؟ لن يتمكّن المحاضر حينها من تقييم مستواك في التحدّث.')) return;
+      if (rec && rec.state === 'recording') { rec.onstop = null; rec.stop(); }
+      aus(); state.sprechen = 'ohne'; state.phase = 'schreiben'; save(); renderSchreiben();
+    };
+    top();
   }
 
   // ------------------------------------------------------------ Schreiben
@@ -233,17 +357,19 @@
       var row = el('div', 'stufe-row');
       row.appendChild(el('span', 'st-n', st.niveau));
       var barw = el('div', 'st-bar'); var fill = el('span');
-      fill.style.width = (s ? Math.round(s.p / s.max * 100) : 0) + '%';
-      if (s) fill.className = s.ok ? 'ok' : 'bad';
+      var test = s && !s.angenommen;
+      fill.style.width = (test ? Math.round(s.p / s.max * 100) : s && s.angenommen ? 100 : 0) + '%';
+      if (s) fill.className = s.angenommen || s.ok ? 'ok' : 'bad';
       barw.appendChild(fill); row.appendChild(barw);
-      row.appendChild(el('span', 'st-p', s ? s.p + ' / ' + s.max : '–'));
+      row.appendChild(el('span', 'st-p', test ? s.p + ' / ' + s.max : s && s.angenommen ? '✓' : '–'));
       tab.appendChild(row);
     });
     c.appendChild(tab);
     var parts = el('p', 'teile-sum');
     parts.textContent = ['Lesen', 'Hören', 'Sprache'].map(function (k2) { var x = r.sum[k2] || [0, 0]; return (k2 === 'Sprache' ? 'Wortschatz & Grammatik' : k2) + ': ' + x[0] + '/' + x[1]; }).join('  ·  ');
     c.appendChild(parts);
-    c.appendChild(el('p', 'ar', 'المستوى محسوب من أجزاء القراءة والاستماع والمفردات والقواعد. أما الكتابة فتجد تقييمها وتصحيحها في الأسفل، ويراجعها المحاضر أيضًا. الدورة المقترحة توصية أولية، يناقشها المحاضر معك عند التسجيل.'));
+    c.appendChild(el('p', 'ar', 'المستوى محسوب من أجزاء القراءة والاستماع والتراكيب اللغوية والنص ذي الكلمات الناقصة. المراحل التي قبل مرحلة البداية (✓) تُحتسب ناجحة. أما الكتابة فتجد تقييمها وتصحيحها في الأسفل، ويراجعها المحاضر أيضًا. الدورة المقترحة توصية أولية، يناقشها المحاضر معك عند التسجيل.'));
+    c.appendChild(el('p', 'ar', r.audio ? '🎤 وصل تسجيلك الصوتي إلى المحاضر، وسيستمع إليه ليقيّم مستواك في التحدّث.' : '🎤 لم تُرسل تسجيلًا صوتيًّا، لذلك سيقيّم المحاضر مستواك في التحدّث في أول لقاء.'));
 
     var reg = el('div', 'anmelden');
     reg.appendChild(el('h3', null, 'Jetzt für den Kurs anmelden'));
@@ -297,7 +423,8 @@
 
   // ------------------------------------------------------------ Start
   if (!E) { app.textContent = 'Fehler: Testdaten fehlen.'; return; }
-  if (state.phase === 'test') renderStufe();
+  if (state.phase === 'test' && E.stufen[state.stufe]) renderStufe();
+  else if (state.phase === 'sprechen' && E.sprechen) renderSprechen();
   else if (state.phase === 'schreiben') renderSchreiben();
   else if (state.phase === 'auswertung') senden();
   else if (state.phase === 'fertig' && state.result) renderErgebnis();

@@ -208,6 +208,19 @@ textarea { width: 100%; min-height: 150px; resize: vertical; }
 
 /* Einstufungstest */
 .einst-info { text-align: left; }
+.einst-start label { display: block; }
+.einst-uhr { position: sticky; top: 70px; z-index: 5; width: max-content; margin: 0 0 8px auto; padding: 6px 14px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; }
+.einst-uhr:empty { display: none; }
+.einst-uhr.knapp { background: var(--bad); }
+.einst-zeit { margin: 10px 0; padding: 10px 14px; border-radius: 10px; background: #fdecea; color: var(--bad); font-weight: 700; }
+.ctest { line-height: 2.3; }
+.ct-wort { white-space: nowrap; }
+.ctest input.ct-gap[type=text] { display: inline; width: 5.5em; min-width: 0; height: auto; padding: 0 4px; margin: 0 1px; font: inherit; line-height: 1.5; vertical-align: baseline; border: 0; border-bottom: 2px solid var(--gold); background: #fff; border-radius: 4px 4px 0 0; box-shadow: none; }
+.ctest input.ct-gap[type=text]:focus { outline: 2px solid var(--gold); border-color: var(--navy-2); }
+.sprech-fragen { padding-left: 1.4em; text-align: left; }
+.sprech-fragen li { margin: 6px 0; }
+.sprech-info { font-weight: 700; }
+.sprech-info.rec { color: var(--bad); }
 .player { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 14px; padding: 12px; background: #eef3fa; border-radius: 12px; }
 .player .btn { padding: 10px 18px; }
 .player-info { font-size: 14px; color: var(--muted); }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" href="assets/logo.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -11,12 +11,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Hannover Akademie">
   <title>Einstufungstest Deutsch A1–C1 kostenlos online | Hannover Sprachakademie</title>
-  <meta name="description" content="Welches Deutsch-Niveau habe ich? Kostenloser Einstufungstest von A1 bis C1: Lesen, Hören, Grammatik und Schreiben. اختبار تحديد المستوى في الألمانية مجانًا.">
+  <meta name="description" content="Welches Deutsch-Niveau habe ich? Kostenloser Einstufungstest von A1 bis C1: Lesen, Hören, Grammatik, Sprechen und Schreiben. اختبار تحديد المستوى في الألمانية مجانًا.">
   <link rel="canonical" href="https://lernen.hannover-akademie.com/einstufung.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Hannover Sprachakademie">
   <meta property="og:title" content="Einstufungstest Deutsch A1–C1 kostenlos online | Hannover Sprachakademie">
-  <meta property="og:description" content="Welches Deutsch-Niveau habe ich? Kostenloser Einstufungstest von A1 bis C1: Lesen, Hören, Grammatik und Schreiben. اختبار تحديد المستوى في الألمانية مجانًا.">
+  <meta property="og:description" content="Welches Deutsch-Niveau habe ich? Kostenloser Einstufungstest von A1 bis C1: Lesen, Hören, Grammatik, Sprechen und Schreiben. اختبار تحديد المستوى في الألمانية مجانًا.">
   <meta property="og:url" content="https://lernen.hannover-akademie.com/einstufung.html">
   <meta property="og:image" content="https://lernen.hannover-akademie.com/assets/og-bild.jpg">
   <meta property="og:image:width" content="1200">
@@ -28,13 +28,13 @@
   <meta name="theme-color" content="#12355b">
   <link rel="apple-touch-icon" href="assets/logo.png">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","name":"Einstufungstest Deutsch A1–C1","url":"https://lernen.hannover-akademie.com/einstufung.html","description":"Kostenloser Online-Einstufungstest Deutsch von A1 bis C1 mit Lesen, Hören, Grammatik und Schreiben.","inLanguage":["de","ar"],"isPartOf":{"@type":"WebSite","name":"Hannover Sprachakademie – Übungen","url":"https://lernen.hannover-akademie.com/"},"publisher":{"@type":"EducationalOrganization","name":"Hannover Sprachakademie","url":"https://lernen.hannover-akademie.com/"}}
+  {"@context":"https://schema.org","@type":"WebPage","name":"Einstufungstest Deutsch A1–C1","url":"https://lernen.hannover-akademie.com/einstufung.html","description":"Kostenloser Online-Einstufungstest Deutsch von A1 bis C1 mit Lesen, Hören, Grammatik, Sprechen und Schreiben.","inLanguage":["de","ar"],"isPartOf":{"@type":"WebSite","name":"Hannover Sprachakademie – Übungen","url":"https://lernen.hannover-akademie.com/"},"publisher":{"@type":"EducationalOrganization","name":"Hannover Sprachakademie","url":"https://lernen.hannover-akademie.com/"}}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
   <script src="assets/konto.js"></script>
   <script src="assets/sprache.js?v=20261207j"></script>
-  <link rel="stylesheet" href="assets/style.css?v=20261207j">
+  <link rel="stylesheet" href="assets/style.css?v=20261210f">
   <link rel="stylesheet" href="assets/menue.css">
 </head>
 <body>
@@ -46,8 +46,9 @@
   <main class="wrap" id="app"><p class="loading">Wird geladen …</p></main>
   <footer class="foot">© Hannover Sprachakademie</footer>
   <script src="config.js"></script>
-  <script src="data/einstufung.js"></script>
-  <script src="assets/gemeinsam.js"></script>
-  <script src="assets/einstufung.js"></script>
+  <script src="data/einstufung.js?v=20261210f"></script>
+  <script src="pruefung/audio/liste.js?v=20261210f"></script>
+  <script src="assets/gemeinsam.js?v=20261210c"></script>
+  <script src="assets/einstufung.js?v=20261210f"></script>
 </body>
 </html>
