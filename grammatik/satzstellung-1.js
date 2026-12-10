@@ -158,7 +158,7 @@ window.GR_DATA['satzstellung-1'] = {
       { s: 'Welcher Satz ist richtig?', o: ['Ich werde dir eine E-Mail schreiben.', 'Ich werde schreiben dir eine E-Mail.', 'Ich schreiben werde dir eine E-Mail.'], a: 0, w: 'Futur: المصدر في الآخر.' },
       { s: 'Welcher Satz ist richtig?', o: ['Wir haben am Samstag die Wohnung aufgeräumt.', 'Wir haben aufgeräumt am Samstag die Wohnung.', 'Wir haben am Samstag aufgeräumt die Wohnung.'], a: 0, w: 'التصريف الثالث في الآخر.' }
     ] },
-    { id: 'u5', typ: 'sortieren', titel: 'Wo steht das Verb?', ar: 'صنّف حسب موقع الفعل المصرّف', niveau: 'A1–A2',
+    { id: 'u5', typ: 'sortieren', titel: 'Position 2 oder am Ende?', ar: 'صنّف حسب موقع الفعل المصرّف', niveau: 'A1–A2',
       gruppen: ['Position 1', 'Position 2', 'Ende'], items: [
       { s: '*Kommst* du mit?', a: 0, w: 'سؤال نعم / لا.' },
       { s: 'Wann *kommst* du?', a: 1, w: 'W-Frage.' },

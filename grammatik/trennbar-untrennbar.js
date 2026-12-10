@@ -67,7 +67,7 @@ window.GR_DATA['trennbar-untrennbar'] = {
       zeilen: [['ab, an, auf, aus', 'be-', 'durch-'], ['bei, ein, fest, fort', 'emp-', 'über-'], ['her, hin, los, mit', 'ent-', 'um-'], ['nach, vor, weg, zu', 'er-', 'unter-'], ['zurück, zusammen', 'ge-, miss-', 'wieder-'], ['fern, statt, teil, kennen', 'ver-, zer-', 'voll- (C1)']] },
     { titel: 'Wechselpräfixe', ar: 'نفس البادئة بمعنيين',
       kopf: ['trennbar', 'untrennbar'],
-      zeilen: [['Er **setzt** mich über den Fluss **über**. (يعبر بي النهر)', 'Er **übersetzt** den Text. (يترجم)'], ['Ich **ziehe** mich **um**. (أغيّر ملابسي)', 'Die Polizei **umzingelt** das Haus. (تحاصر)'], ['Ich **hole** das Buch **wieder**. (أستعيد)', 'Ich **wiederhole** die Regel. (أكرّر)'], ['Er **geht** im Meer **unter**. (يغرق)', 'Wir **unterhalten** uns. (نتحادث)'], ['Er **bricht** den Ast **durch**. (يكسر نصفين)', 'Ich **durchsuche** die Tasche. (أفتّش)']] }
+      zeilen: [['Er setzt mich über den Fluss über. (يعبر بي النهر)', 'Er übersetzt den Text. (يترجم)'], ['Ich ziehe mich um. (أغيّر ملابسي)', 'Die Polizei umzingelt das Haus. (تحاصر)'], ['Ich hole das Buch wieder. (أستعيد)', 'Ich wiederhole die Regel. (أكرّر)'], ['Er geht im Meer unter. (يغرق)', 'Wir unterhalten uns. (نتحادث)'], ['Er bricht den Ast durch. (يكسر نصفين)', 'Ich durchsuche die Tasche. (أفتّش)']] }
   ],
 
   // [Verb, Arabisch, Typ · Partizip II, Beispiel, Beispiel AR]

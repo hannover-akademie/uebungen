@@ -1075,11 +1075,11 @@
       return '<svg viewBox="0 0 640 245" role="img" aria-label="Drei Pyramiden: groß, größer, am größten">' + s + '</svg>';
     },
     // ----- Satzbau-Leiste (gemeinsam für pos0, pos1, nebensatz) -----
-    'pos0': function () { return SATZ([[150, 'Ich lerne Deutsch,', 'n', 'Satz 1'], [84, 'denn', 'k', 'Position 0'], [62, 'ich', 'n', 'Position 1'], [92, 'möchte', 'v', 'Position 2'], [196, 'in Deutschland arbeiten.', 'n', 'Ende']],
+    'pos0': function () { return SATZ([[180, 'Ich lerne Deutsch,', 'n', 'Satz 1'], [84, 'denn', 'k', 'Position 0'], [62, 'ich', 'n', 'Position 1'], [92, 'möchte', 'v', 'Position 2'], [196, 'in Deutschland arbeiten.', 'n', 'Ende']],
       [['A', 'aber'], ['D', 'denn'], ['U', 'und'], ['S', 'sondern'], ['O', 'oder']], 'ADUSO: Position 0 – danach ganz normal: Subjekt, Verb …', 'Konnektoren auf Position 0: aber, denn, und, sondern, oder'); },
     'pos1': function () { return SATZ([[150, 'Ich bin müde,', 'n', 'Satz 1'], [96, 'deshalb', 'k', 'Position 1'], [74, 'gehe', 'v', 'Position 2'], [56, 'ich', 'n', 'Position 3'], [200, 'früh ins Bett.', 'n', 'Ende']],
       [['', 'deshalb'], ['', 'trotzdem'], ['', 'dann'], ['', 'außerdem'], ['', 'sonst']], 'Konnektor auf Position 1 – das Verb kommt sofort danach', 'Konnektoren auf Position 1: deshalb, trotzdem, dann, außerdem, sonst'); },
-    'nebensatz': function () { return SATZ([[150, 'Ich lerne Deutsch,', 'n', 'Hauptsatz'], [72, 'weil', 'k', 'Konnektor'], [250, 'ich in Deutschland arbeiten', 'n', 'Mittelfeld'], [100, 'möchte.', 'v', 'Verb am Ende']],
+    'nebensatz': function () { return SATZ([[180, 'Ich lerne Deutsch,', 'n', 'Hauptsatz'], [72, 'weil', 'k', 'Konnektor'], [250, 'ich in Deutschland arbeiten', 'n', 'Mittelfeld'], [100, 'möchte.', 'v', 'Verb am Ende']],
       [['', 'weil'], ['', 'dass'], ['', 'wenn'], ['', 'ob'], ['', 'obwohl']], 'Nebensatz: das konjugierte Verb steht am Ende', 'Nebensatz mit weil, dass, wenn, ob, obwohl: Verb am Ende'); },
     // ----- Positions- und Direktionaladverbien -----
     'pos-adv': function () {
@@ -1217,7 +1217,66 @@
            T(480, 172, 'Auf wen wartest du?', { s: 15, c: C.navy, w: 700 }) + T(480, 198, 'Auf Ali. – Ich warte auf ihn.', { s: 14, c: C.navy }) +
            T(480, 224, 'Präposition + Pronomen', { s: 12, c: C.m, w: 700 });
       return '<svg viewBox="0 0 640 245" role="img" aria-label="Sache: darauf, worauf. Person: auf wen, auf ihn">' + s + '</svg>';
-    }
+    },
+    // ----- B1 ab Einheit 55: Satzbau-Leisten -----
+    'konj2': function () { return SATZ([[90, 'Ich', 'n', 'Subjekt'], [96, 'würde', 'v', 'Position 2'], [150, 'gern nach Luxor', 'n', 'Mittelfeld'], [100, 'fahren.', 'v', 'Infinitiv']],
+      [['', 'hätte'], ['', 'wäre'], ['', 'könnte'], ['', 'müsste'], ['', 'käme']], 'würde + Infinitiv · oder die eigene Form', 'Ich würde gern nach Luxor fahren'); },
+    'konj2-wunsch': function () { return SATZ([[70, 'Wenn', 'k', 'Konnektor'], [140, 'ich mehr Zeit', 'n', 'Mittelfeld'], [86, 'hätte,', 'v', 'Ende'], [86, 'würde', 'v', 'Position 1'], [120, 'ich reisen.', 'n', 'Hauptsatz']],
+      [['', 'Wunsch'], ['', 'Bitte'], ['', 'Rat'], ['', 'Irreal']], 'Nicht wirklich: nur gedacht', 'Wenn ich mehr Zeit hätte, würde ich reisen'); },
+    'passiv': function () { return SATZ([[130, 'Das Haus', 'n', 'Subjekt'], [80, 'wird', 'v', 'werden'], [140, 'von Ali', 'n', 'von + Dativ'], [120, 'gebaut.', 'v', 'Partizip II']],
+      [['', 'wird'], ['', 'wurde'], ['', 'ist … worden'], ['', 'muss … werden']], 'Wichtig ist die Handlung, nicht die Person', 'Das Haus wird von Ali gebaut'); },
+    'futur': function () { return SATZ([[90, 'Ich', 'n', 'Subjekt'], [90, 'werde', 'v', 'Position 2'], [170, 'nächstes Jahr', 'n', 'Zeit'], [130, 'heiraten.', 'v', 'Infinitiv']],
+      [['', 'Plan'], ['', 'Versprechen'], ['', 'Vermutung'], ['', 'Prognose']], 'werden + Infinitiv', 'Ich werde nächstes Jahr heiraten'); },
+    'werden': function () { return SATZ([[80, 'Es', 'n', 'Subjekt'], [80, 'wird', 'v', 'Position 2'], [110, 'bald', 'n', 'Mittelfeld'], [120, 'dunkel.', 'k', 'Ergänzung']],
+      [['', 'Arzt · dunkel'], ['', 'kommen'], ['', 'gebaut'], ['', 'würde']], 'werden + Nomen/Adjektiv · + Infinitiv · + Partizip II', 'Es wird bald dunkel'); },
+    'lassen': function () { return SATZ([[90, 'Ich', 'n', 'Subjekt'], [90, 'lasse', 'v', 'Position 2'], [170, 'mein Auto', 'n', 'Akkusativ'], [130, 'reparieren.', 'v', 'Infinitiv']],
+      [['', 'machen lassen'], ['', 'erlauben'], ['', 'nicht stören'], ['', 'vergessen']], 'Ich mache es nicht selbst – ein anderer macht es', 'Ich lasse mein Auto reparieren'); },
+    'pos-verben': function () { return SATZ([[110, 'Ich lege', 'v', 'Bewegung'], [100, 'das Buch', 'n', 'Akkusativ'], [160, 'auf den Tisch.', 'n', 'wohin? + Akk.'], [200, '→ Es liegt dort.', 'k', 'Position: wo?']],
+      [['', 'legen – liegen'], ['', 'stellen – stehen'], ['', 'setzen – sitzen'], ['', 'hängen – hängen']], 'wohin? + Akkusativ · wo? + Dativ', 'Ich lege das Buch auf den Tisch. Es liegt auf dem Tisch'); },
+    'genitiv': function () { return SATZ([[110, 'das Auto', 'n', 'Nomen'], [90, 'des', 'k', 'Artikel'], [110, 'Vaters', 'v', '-s / -es'], [60, '=', 'n', ''], [130, 'Vaters Auto', 'k', 'Name + s']],
+      [['m', 'des Mannes'], ['n', 'des Kindes'], ['f', 'der Frau'], ['Pl', 'der Kinder']], 'Wessen? – Genitiv', 'das Auto des Vaters'); },
+    'n-dekl': function () { return SATZ([[90, 'der', 'n', 'Nominativ'], [130, 'Student', 'n', 'ohne -en'], [60, '→', 'k', ''], [90, 'den', 'n', 'Akk./Dat./Gen.'], [150, 'Studenten', 'v', '+ -(e)n']],
+      [['', '-e: Junge'], ['', '-ent: Student'], ['', '-ist: Polizist'], ['', 'Herr, Nachbar']], 'Nur maskulin – außer im Nominativ immer -(e)n', 'der Student, den Studenten'); },
+    'adj-nomen': function () { return SATZ([[110, 'der', 'n', 'Artikel'], [150, 'Deutsche', 'v', 'Adjektiv als Nomen'], [60, '·', 'k', ''], [110, 'ein', 'n', 'Artikel'], [150, 'Deutscher', 'v', 'Endung wie Adjektiv']],
+      [['', 'der Kranke'], ['', 'die Alte'], ['', 'ein Fremder'], ['', 'die Erwachsenen']], 'Großschreibung + Adjektivendung', 'der Deutsche, ein Deutscher'); },
+    'etwas-neues': function () { return SATZ([[100, 'etwas', 'k', 'Wort davor'], [130, 'Neues', 'v', '-es'], [60, '·', 'k', ''], [100, 'das', 'k', 'Artikel'], [130, 'Gute', 'v', '-e']],
+      [['', 'etwas'], ['', 'nichts'], ['', 'viel'], ['', 'wenig'], ['', 'alles']], 'Groß geschrieben – neutral', 'etwas Neues, das Gute'); },
+    'indirekt': function () { return SATZ([[210, 'Können Sie mir sagen,', 'n', 'Einleitung'], [70, 'wann', 'k', 'W-Wort / ob'], [190, 'der Zug nach Berlin', 'n', 'Mittelfeld'], [100, 'fährt?', 'v', 'Verb am Ende']],
+      [['', 'wann'], ['', 'wo'], ['', 'wie'], ['', 'warum'], ['', 'ob']], 'Höflich fragen: Verb am Ende', 'Können Sie mir sagen, wann der Zug nach Berlin fährt'); },
+    'zu-inf': function () { return SATZ([[110, 'Ich habe', 'n', 'Hauptsatz'], [120, 'keine Lust,', 'k', 'Auslöser'], [150, 'heute Abend', 'n', 'Mittelfeld'], [70, 'zu', 'k', 'zu'], [100, 'kochen.', 'v', 'Infinitiv']],
+      [['', 'Lust haben'], ['', 'versuchen'], ['', 'vergessen'], ['', 'Es ist wichtig']], 'zu direkt vor dem Infinitiv · einkaufen → einzukaufen', 'Ich habe keine Lust, heute Abend zu kochen'); },
+    'ohne-zu': function () { return SATZ([[90, 'Ich', 'n', 'Subjekt'], [90, 'gehe', 'v', 'Position 2'], [130, 'heute', 'n', 'Mittelfeld'], [130, 'schwimmen.', 'v', 'Infinitiv ohne zu']],
+      [['', 'Modalverben'], ['', 'werden'], ['', 'lassen'], ['', 'gehen'], ['', 'sehen / hören']], 'Nach diesen Verben: kein zu', 'Ich gehe heute schwimmen'); },
+    'relativ': function () { return SATZ([[175, 'Das ist der Mann,', 'n', 'Hauptsatz'], [70, 'der', 'k', 'Relativpronomen'], [170, 'neben mir', 'n', 'Mittelfeld'], [100, 'wohnt.', 'v', 'Verb am Ende']],
+      [['m', 'der / den / dem'], ['f', 'die / der'], ['n', 'das / dem'], ['Pl', 'die / denen']], 'Genus vom Nomen · Kasus vom Relativsatz', 'Das ist der Mann, der neben mir wohnt'); },
+    'relativ-2': function () { return SATZ([[180, 'Das ist die Stadt,', 'n', 'Hauptsatz'], [90, 'in der', 'k', 'Präposition + Pronomen'], [130, 'ich', 'n', 'Mittelfeld'], [100, 'wohne.', 'v', 'Verb am Ende']],
+      [['', 'mit dem'], ['', 'in der'], ['', 'dessen'], ['', 'wo'], ['', 'was']], 'Die Präposition steht vor dem Relativpronomen', 'Das ist die Stadt, in der ich wohne'); },
+    'wenn-als': function () { return SATZ([[60, 'Als', 'k', 'einmal'], [130, 'ich in Kairo', 'n', 'Mittelfeld'], [86, 'war,', 'v', 'Ende'], [86, 'habe', 'v', 'Position 1'], [170, 'ich dich besucht.', 'n', 'Hauptsatz']],
+      [['', 'als = einmal'], ['', 'wenn = immer'], ['', 'wenn = Zukunft'], ['', 'wenn = Bedingung']], 'Einmal in der Vergangenheit: als', 'Als ich in Kairo war, habe ich dich besucht'); },
+    'temporal': function () { var s = PFEIL + '<line x1="30" y1="120" x2="610" y2="120" stroke="' + C.navy + '" stroke-width="4" marker-end="url(#pf)"/>';
+      [[110, 'bevor', 'Danach kommt B.', C.gold], [250, 'während', 'gleichzeitig', C.m], [390, 'nachdem', 'A ist schon fertig.', C.f], [530, 'seit / bis', 'Anfang / Ende', '#16a34a']].forEach(function (p) {
+        s += '<circle cx="' + p[0] + '" cy="120" r="13" fill="' + p[3] + '"/>' + T(p[0], 92, p[1], { s: 17, c: p[3], w: 800 }) + T(p[0], 156, p[2], { s: 13, c: C.navy, w: 700 });
+      });
+      s += T(320, 40, 'Wann? – Temporale Nebensätze', { s: 16, c: C.navy, w: 800 }) + T(320, 214, 'Das Verb steht am Ende des Nebensatzes.', { s: 14, c: C.f, w: 800 });
+      return '<svg viewBox="0 0 640 245" role="img" aria-label="Zeitstrahl: bevor, während, nachdem, seit, bis">' + s + '</svg>'; },
+    'final': function () { return SATZ([[180, 'Ich lerne Deutsch,', 'n', 'Hauptsatz'], [70, 'um', 'k', 'um'], [180, 'in Deutschland', 'n', 'Mittelfeld'], [140, 'zu arbeiten.', 'v', 'zu + Infinitiv']],
+      [['', 'um … zu'], ['', 'damit'], ['', 'Wozu?'], ['', 'zum + Nomen']], 'Gleiches Subjekt: um … zu · anderes Subjekt: damit', 'Ich lerne Deutsch, um in Deutschland zu arbeiten'); },
+    'doppel': function () { return SATZ([[140, 'Ich spreche', 'n', 'Hauptsatz'], [120, 'nicht nur', 'k', 'Teil 1'], [100, 'Arabisch,', 'n', ''], [125, 'sondern auch', 'k', 'Teil 2'], [100, 'Deutsch.', 'n', '']],
+      [['', 'sowohl … als auch'], ['', 'weder … noch'], ['', 'entweder … oder'], ['', 'zwar … aber']], 'Zwei Teile gehören zusammen', 'Ich spreche nicht nur Arabisch, sondern auch Deutsch'); },
+    'je-desto': function () { return SATZ([[60, 'Je', 'k', 'Je'], [80, 'mehr', 'n', 'Komparativ'], [90, 'ich übe,', 'v', 'Verb am Ende'], [86, 'desto', 'k', 'desto'], [80, 'besser', 'n', 'Komparativ'], [125, 'spreche ich.', 'v', 'Verb danach']],
+      [['', 'je … desto'], ['', 'je … umso'], ['', 'als ob'], ['', 'so … wie']], 'Je + Nebensatz, desto + Verb + Subjekt', 'Je mehr ich übe, desto besser spreche ich'); },
+    'praep-gen': function () { return SATZ([[100, 'Wegen', 'k', 'Präposition'], [90, 'des', 'k', 'Genitiv'], [130, 'Regens', 'v', '-s'], [210, 'bleiben wir zu Hause.', 'n', 'Hauptsatz']],
+      [['', 'wegen'], ['', 'trotz'], ['', 'während'], ['', 'statt'], ['', 'innerhalb']], 'Diese Präpositionen verlangen den Genitiv', 'Wegen des Regens bleiben wir zu Hause'); },
+    'temp-praep-2': function () { var s = PFEIL + '<line x1="30" y1="120" x2="610" y2="120" stroke="' + C.navy + '" stroke-width="4" marker-end="url(#pf)"/>';
+      [[90, 'vor', 'vor dem Essen', C.gold], [210, 'seit', 'seit 2020', C.m], [330, 'innerhalb', 'innerhalb einer Woche', C.f], [450, 'bis', 'bis Freitag', '#16a34a'], [560, 'ab', 'ab Montag', C.navy]].forEach(function (p) {
+        s += '<circle cx="' + p[0] + '" cy="120" r="12" fill="' + p[3] + '"/>' + T(p[0], 92, p[1], { s: 17, c: p[3], w: 800 }) + T(p[0], 154, p[2], { s: 13, c: C.navy, w: 700 });
+      });
+      s += T(320, 40, 'Zeitpunkt und Zeitraum', { s: 16, c: C.navy, w: 800 }) + T(320, 214, 'Wann? Seit wann? Bis wann? Wie lange?', { s: 14, c: C.f, w: 800 });
+      return '<svg viewBox="0 0 640 245" role="img" aria-label="Zeitstrahl: vor, seit, innerhalb, bis, ab">' + s + '</svg>'; },
+    'adj-dekl': function () { return SATZ([[90, 'der', 'k', 'bestimmt'], [100, 'neue', 'v', '-e / -en'], [90, 'ein', 'k', 'unbestimmt'], [100, 'neuer', 'v', 'Signal'], [110, 'frischer', 'v', 'ohne Artikel']],
+      [['', 'Typ 1: der'], ['', 'Typ 2: ein'], ['', 'Typ 3: ohne']], 'Das Signal (r, e, s, m, n) steht nur einmal', 'der neue, ein neuer, frischer'); },
+    'partizip-1': function () { return SATZ([[70, 'das', 'k', 'Artikel'], [90, 'weinen', 'n', 'Infinitiv'], [70, '+ d', 'v', 'Partizip I'], [60, '+ e', 'k', 'Endung'], [80, 'Kind', 'n', 'Nomen'], [210, '= das Kind, das weint', 'n', 'Bedeutung']],
+      [['', 'lachend'], ['', 'schlafend'], ['', 'kochend'], ['', 'folgend']], 'Infinitiv + d = gerade jetzt, aktiv', 'das weinende Kind'); }
   };
   // Satzbau-Leiste: b = [[Breite, Text, Typ n|k|v, Label]], chips = [[Buchstabe, Wort]]
   function SATZ(b, chips, fuss, aria) {
@@ -1395,7 +1454,7 @@
           if (such && (v[0] + ' ' + v[1] + ' ' + rein(v[3])).toLowerCase().indexOf(such) < 0) return;
           n++;
           liste.appendChild(add(el('div', 'gr-verb'),
-            add(el('div', 'gr-verb-kopf'), el('span', 'gr-stufe s-' + st, st.toUpperCase()), el('strong', null, v[0]), el('span', 'gr-perf', v[2]), ar('span', 'gr-verb-ar', v[1])),
+            add(el('div', 'gr-verb-kopf'), el('span', 'gr-stufe s-' + st, st.toUpperCase()), txt(v[0], 'strong'), el('span', 'gr-perf', v[2]), ar('span', 'gr-verb-ar', v[1])),
             add(el('div', 'gr-verb-bsp'), hoerKnopf(v[3]), add(el('div'), txt(v[3], 'div', 'gr-de'), ar('div', 'gr-ue', v[4])))));
         });
       });
@@ -1613,7 +1672,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261207c';
+  sc.src = 'grammatik/' + M + '.js?v=20261211a';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);

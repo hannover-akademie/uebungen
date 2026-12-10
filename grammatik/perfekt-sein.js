@@ -174,7 +174,7 @@ window.GR_DATA['perfekt-sein'] = {
       { s: 'Der Bus ist pünktlich ___. (ankommen)', a: ['angekommen'], w: 'ankommen ← angekommen.' },
       { s: 'Wir sind zwei Wochen in Alexandria ___. (bleiben)', a: ['geblieben'], w: 'bleiben ← geblieben.' }
     ] },
-    { id: 'u4', typ: 'sortieren', titel: 'haben oder sein?', ar: 'صنّف الفعل المظلّل: Perfekt مع haben أم sein؟', niveau: 'A2',
+    { id: 'u4', typ: 'sortieren', titel: 'Sortiere die Verben', ar: 'صنّف الفعل المظلّل: Perfekt مع haben أم sein؟', niveau: 'A2',
       gruppen: ['haben', 'sein'], items: [
       { s: '*arbeiten*', a: 0, w: 'لا حركة ولا تغيّر.' },
       { s: '*fahren* (nach Berlin)', a: 1, w: 'حركة A → B.' },

@@ -164,7 +164,7 @@ window.GR_DATA['negation'] = {
       { s: 'Hast du noch Geld? – Nein, ich habe ___ Geld mehr.', o: ['kein', 'nicht', 'nichts'], a: 0, w: 'kein … mehr.' },
       { s: 'Hat jemand angerufen? – Nein, ___.', o: ['niemand', 'nie', 'nirgends'], a: 0, w: 'jemand ← niemand.' }
     ] },
-    { id: 'u5', typ: 'sortieren', titel: 'kein oder nicht?', ar: 'صنّف: هل نستخدم kein أم nicht؟', niveau: 'A1',
+    { id: 'u5', typ: 'sortieren', titel: 'Sortiere die Negation', ar: 'صنّف: هل نستخدم kein أم nicht؟', niveau: 'A1',
       gruppen: ['kein', 'nicht'], items: [
       { s: 'Ich habe ___ *Zeit*.', a: 0, w: 'بدون أداة ← keine.' },
       { s: 'Ich bin ___ *krank*.', a: 1, w: 'صفة ← nicht.' },

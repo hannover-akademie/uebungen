@@ -161,7 +161,7 @@ window.GR_DATA['plusquamperfekt'] = {
       { s: 'Was ___ passiert?', a: ['war'], w: 'passieren ← war.' },
       { s: 'Ihr ___ die Prüfung bestanden.', a: ['hattet'], w: 'bestehen ← hattet.' }
     ] },
-    { id: 'u3', typ: 'sortieren', titel: 'hatte oder war?', ar: 'صنّف الأفعال', niveau: 'B1',
+    { id: 'u3', typ: 'sortieren', titel: 'Ordne die Verben: haben oder sein?', ar: 'صنّف الأفعال', niveau: 'B1',
       gruppen: ['hatte', 'war'], items: [
       { s: '*essen*', a: 0, w: 'hatte gegessen.' },
       { s: '*fahren*', a: 1, w: 'war gefahren.' },

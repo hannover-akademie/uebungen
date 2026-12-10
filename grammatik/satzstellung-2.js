@@ -133,7 +133,7 @@ window.GR_DATA['satzstellung-2'] = {
       { s: 'Welcher Satz ist richtig?', o: ['Sie schenkt sie ihrer Schwester.', 'Sie schenkt ihrer Schwester sie.', 'Sie sie schenkt ihrer Schwester.'], a: 0, w: 'الضمير أولًا.' },
       { s: 'Welcher Satz ist richtig?', o: ['Kannst du sie mir geben?', 'Kannst du mir sie geben?', 'Kannst du geben sie mir?'], a: 0, w: 'ضميران: Akkusativ أولًا.' }
     ] },
-    { id: 'u2', typ: 'satzbau', titel: 'TeKaMoLo', ar: 'رتّب الكلمات حسب TeKaMoLo', niveau: 'A2', items: [
+    { id: 'u2', typ: 'satzbau', titel: 'Zeit, Grund, Art, Ort', ar: 'رتّب الكلمات حسب TeKaMoLo', niveau: 'A2', items: [
       { w: ['Ich', 'fahre', 'morgen', 'mit', 'dem', 'Bus', 'zur', 'Arbeit'], p: '.', alt: [['Morgen', 'fahre', 'ich', 'mit', 'dem', 'Bus', 'zur', 'Arbeit']], ar: 'غدًا أذهب بالباص إلى العمل.', g: 'Te → Mo → Lo.' },
       { w: ['Wir', 'essen', 'am', 'Sonntag', 'oft', 'bei', 'meinen', 'Eltern'], p: '.', alt: [['Am', 'Sonntag', 'essen', 'wir', 'oft', 'bei', 'meinen', 'Eltern']], ar: 'يوم الأحد نأكل غالبًا عند والديّ.', g: 'Te → Lo.' },
       { w: ['Sie', 'geht', 'jeden', 'Morgen', 'zu', 'Fuß', 'in', 'die', 'Schule'], p: '.', alt: [['Jeden', 'Morgen', 'geht', 'sie', 'zu', 'Fuß', 'in', 'die', 'Schule']], ar: 'هي تذهب كل صباح سيرًا إلى المدرسة.', g: 'Te → Mo → Lo.' },

@@ -33,6 +33,12 @@
     U.teile.forEach(function (t, i) { if (pos < 0 && /Schreiben/.test((t.teil || '') + ' ' + t.titel)) pos = i; });
     if (pos < 0) pos = U.teile.length;
     Array.prototype.splice.apply(U.teile, [pos, 0].concat(H[kap]));
+    // Namen der echten Aufnahmen: <kurs>-<kap>-h<Teil>[-<Text>] → pruefung/audio/<name>.m4a (sonst Sprachausgabe)
+    H[kap].forEach(function (t, hi) {
+      var base = kursId + '-' + kap + '-h' + (hi + 1);
+      if (t.audio) t._an = base;
+      (t.items || []).forEach(function (it, ii) { if (it.audio) it._an = base + '-' + (ii + 1); });
+    });
     U._hoeren = true;
   }
   function fail() { app.innerHTML = ''; var c = el('div', 'card'); c.appendChild(el('h2', null, 'Diese Übung gibt es noch nicht.')); c.appendChild(el('p', 'ar', 'هذا التمرين غير متاح بعد.')); var a = el('a', 'btn', 'Zur Startseite'); a.href = 'uebungen.html'; c.appendChild(a); app.appendChild(c); }
@@ -284,7 +290,7 @@
   // ---------- Hören ----------
   function player(pid, t, src, titel) {
     return HA.player({
-      lines: src.audio, max: src.plays || t.plays || 2, rate: src.rate || t.rate || U.rate || 1, titel: titel,
+      lines: src.audio, src: src._an && HA.audioDatei ? HA.audioDatei(src._an) : null, max: src.plays || t.plays || 2, rate: src.rate || t.rate || U.rate || 1, titel: titel,
       frei: state.submitted, transkriptKnopf: true,
       used: function () { return state.plays[pid] || 0; },
       setUsed: function (n) { state.plays[pid] = n; save(); },

@@ -152,7 +152,7 @@ window.GR_DATA['genusregeln'] = {
       ['[f:die] Konferenz', 'المؤتمر', '-enz → die', 'Die **Konferenz** findet in Berlin statt.', 'يُقام المؤتمر في برلين.'],
       ['[m:der] Name', 'الاسم', 'Ausnahme: -e, aber der', 'Wie ist Ihr **Name**?', 'ما اسمك؟ (رسمي)'],
       ['[n:das] Interesse', 'الاهتمام', 'Ausnahme: -e, aber das', 'Ich habe großes **Interesse** an Politik.', 'عندي اهتمام كبير بالسياسة.'],
-      ['[m:der] See / [f:die] See', 'البحيرة / البحر', 'zwei Artikel', 'Wir baden im **See**. Das Schiff fährt auf die **See**.', 'نستحمّ في البحيرة. تبحر السفينة إلى البحر.']
+      ['[m:der] See', 'البحيرة', 'zwei Artikel: die See = البحر', 'Wir baden im **See**.', 'نستحمّ في البحيرة.']
     ]
   },
 
