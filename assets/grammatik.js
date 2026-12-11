@@ -1673,7 +1673,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261211s';
+  sc.src = 'grammatik/' + M + '.js?v=20261211t';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);
