@@ -350,6 +350,13 @@
     var a = el('div', 'lvl'); a.appendChild(el('small', null, 'Ihr Niveau · مستواك')); a.appendChild(el('strong', null, r.niveau)); a.appendChild(el('span', 'ar', LV_AR[r.niveau] || ''));
     var k = el('div', 'lvl gold'); k.appendChild(el('small', null, 'Empfohlener Kurs · الدورة المناسبة')); k.appendChild(el('strong', null, r.kurs)); k.appendChild(el('span', 'ar', kursAr(r.code)));
     lv.appendChild(a); lv.appendChild(k); c.appendChild(lv);
+    if (r.niveau === 'unter A1') {
+      var start = el('div', 'anmelden');
+      start.appendChild(el('h3', null, '🌱 Erste Schritte · ابدأ من الصفر'));
+      start.appendChild(el('p', 'ar', 'ننصحك أن تبدأ بمحاضراتنا التمهيدية المجّانية: الحروف والنطق والأرقام والتحيّة وأوّل جمل، بالصوت والصور، خطوة بخطوة. لا تحتاج إلى أيّ معرفة سابقة.'));
+      var sl = el('a', 'btn', 'ابدأ المحاضرات التمهيدية'); sl.href = 'erste-schritte.html'; start.appendChild(sl);
+      c.appendChild(start);
+    }
 
     var tab = el('div', 'stufen');
     E.stufen.forEach(function (st, i) {

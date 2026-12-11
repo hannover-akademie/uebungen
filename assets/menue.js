@@ -5,6 +5,7 @@
   'use strict';
   var PUNKTE = [
     { t: 'الرئيسية', href: 'index.html', seiten: ['', 'index.html'] },
+    { t: 'ابدأ من الصفر', href: 'erste-schritte.html' },
     { t: 'من نحن', href: 'ueber-uns.html' },
     { t: 'الدورات', href: 'kurse.html' },
     { t: 'مواعيد الدورات', href: 'termine.html' },
