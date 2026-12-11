@@ -39,7 +39,11 @@
   if (synth) { stimmeSuchen(); synth.addEventListener ? synth.addEventListener('voiceschanged', stimmeSuchen) : (synth.onvoiceschanged = stimmeSuchen); }
   var warnung = el('p', 'es-warnung', 'لا يوجد على جهازك صوت ألماني. افتح الصفحة في متصفح Chrome على الهاتف لتسمع النطق الصحيح.');
   function keineStimme() { return !synth || (synth.getVoices().length > 0 && !stimme); }
-  function still() { lauf++; try { if (synth) synth.cancel(); } catch (e) {} if (player) { try { player.pause(); } catch (e) {} player = null; } }
+  var mikroAn = null;   // laufende Spracherkennung (Schritt „sprechen“)
+  function still() {
+    lauf++; try { if (synth) synth.cancel(); } catch (e) {} if (player) { try { player.pause(); } catch (e) {} player = null; }
+    if (mikroAn) { try { mikroAn.abort(); } catch (e) {} mikroAn = null; }
+  }
   function geraet(text, fertig) {
     if (keineStimme()) { if (!warnung.parentNode) ziel.insertBefore(warnung, ziel.firstChild); fertig(true); return; }
     var u = new SpeechSynthesisUtterance(text); u.lang = stimme ? stimme.lang : 'de-DE'; if (stimme) u.voice = stimme; u.rate = 0.8;
@@ -298,9 +302,85 @@
     satz();
   };
 
+  // Nachsprechen: Satz hören → ins Mikrofon sprechen → Wort für Wort bewerten (Spracherkennung des Browsers)
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function faltWort(w) { return String(w).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, ''); }
+  function bewerten(gesagt, ziel) {   // je Zielwort: wurde es gesagt? (genau, damit falsche Endungen auffallen)
+    var g = String(gesagt).split(/\s+/).map(faltWort).filter(Boolean), frei = g.map(function () { return true; });
+    return ziel.split(' ').map(function (w) {
+      var f = faltWort(w), j = -1;
+      for (var i = 0; i < g.length; i++) if (frei[i] && g[i] === f) { j = i; break; }
+      if (j >= 0) frei[j] = false; return j >= 0;
+    });
+  }
+  TYP.sprechen = function (k, x) {
+    k.appendChild(el('p', null, x.text));
+    if (!SR) k.appendChild(el('p', 'es-tipp', 'التقييم الصوتي يعمل في متصفح Chrome أو Edge أو Safari. هنا: اسمع الجملة، ثم قلها بصوت عالٍ، ثم اسمعها مرّة أخرى وقارن.'));
+    var feld = el('div', 'es-sprechen'), nr = 0, best = x.saetze.map(function () { return 0; }), erkenner = null; k.appendChild(feld);
+    function stop() { if (erkenner) { try { erkenner.abort(); } catch (e) {} erkenner = null; } }
+    function satz(abspielen) {
+      stop(); var s = x.saetze[nr], versucht = false;
+      feld.innerHTML = '';
+      feld.appendChild(el('p', 'es-schritt', 'الجملة ' + (nr + 1) + ' من ' + x.saetze.length));
+      var zeile = de('p', 'es-sprechsatz'); feld.appendChild(zeile);
+      var woerter = s[0].split(' ').map(function (w) { var sp = el('span', null, w); zeile.appendChild(sp); zeile.appendChild(document.createTextNode(' ')); return sp; });
+      feld.appendChild(el('p', 'es-sprech-ar', s[1]));
+      var knoepfe = el('div', 'es-mitte es-knoepfe'); feld.appendChild(knoepfe);
+      var hoer = btn('es-btn leise', '🔊 اسمع الجملة', function () { stop(); sprich(s[0], hoer); }); knoepfe.appendChild(hoer);
+      var urteil = el('div', 'es-urteil'); urteil.setAttribute('aria-live', 'polite');
+      var weiterB = btn('es-btn', nr + 1 < x.saetze.length ? 'الجملة التالية' : 'النتيجة', function () { nr++; if (nr < x.saetze.length) satz(true); else ergebnis(); });
+      function weiterZeigen() { if (!versucht) { versucht = true; feld.appendChild(weiterB); } }
+      if (SR) {
+        var mikro = btn('es-mikro', null, function () {
+          if (erkenner) { stop(); return; }
+          still(); urteil.textContent = ''; urteil.className = 'es-urteil';
+          woerter.forEach(function (w) { w.className = ''; });
+          var r = erkenner = mikroAn = new SR(), ergebnisDa = false;
+          r.lang = 'de-DE'; r.interimResults = false; r.maxAlternatives = 3;
+          mikro.classList.add('hoert'); mtext.textContent = 'أستمع إليك … تكلّم الآن';
+          r.onresult = function (e) {
+            ergebnisDa = true; var alt = e.results[0], beste = null, besteN = -1, besteT = '';
+            for (var i = 0; i < alt.length; i++) { var b = bewerten(alt[i].transcript, s[0]), n = b.filter(Boolean).length; if (n > besteN) { besteN = n; beste = b; besteT = alt[i].transcript; } }
+            var p = Math.round(besteN / beste.length * 100); best[nr] = Math.max(best[nr], p);
+            woerter.forEach(function (w, i) { w.className = beste[i] ? 'gut' : 'fehlt'; });
+            urteil.innerHTML = '';
+            urteil.className = 'es-urteil ' + (p === 100 ? 'ok' : p >= 60 ? 'fast' : 'nein');
+            urteil.appendChild(el('div', 'es-sterne', p === 100 ? '⭐⭐⭐' : p >= 60 ? '⭐⭐' : '⭐'));
+            urteil.appendChild(el('p', null, p === 100 ? 'ممتاز! نطقك واضح وصحيح.' : p >= 60 ? 'جيّد! انتبه للكلمات الحمراء: اسمع الجملة مرّة أخرى، ثم كرّرها.' : 'حاول مرّة أخرى: اسمع الجملة أوّلًا، ثم قلها ببطء وبوضوح.'));
+            var g = el('p', 'es-gesagt', 'سمعتُ منك: '); g.appendChild(de('b', null, besteT)); urteil.appendChild(g);
+            weiterZeigen();
+          };
+          r.onerror = function (e) {
+            var f = e && e.error;
+            urteil.className = 'es-urteil nein';
+            urteil.textContent = f === 'no-speech' ? 'لم أسمع صوتك. اقترب من الميكروفون وتكلّم بوضوح.' :
+              f === 'not-allowed' || f === 'service-not-allowed' ? 'اسمح للموقع باستخدام الميكروفون (من علامة القفل بجانب عنوان الصفحة)، ثم حاول مرّة أخرى.' :
+              f === 'network' ? 'التقييم الصوتي يحتاج إلى اتصال بالإنترنت.' : f === 'aborted' ? '' : 'لم ينجح التسجيل. حاول مرّة أخرى.';
+            if (f !== 'aborted') weiterZeigen();
+          };
+          r.onend = function () { if (erkenner === r) erkenner = null; if (mikroAn === r) mikroAn = null; mikro.classList.remove('hoert'); mtext.textContent = ergebnisDa ? 'قلها مرّة أخرى' : 'اضغط وقل الجملة'; };
+          try { r.start(); } catch (e) { erkenner = null; mikro.classList.remove('hoert'); }
+        });
+        mikro.appendChild(el('span', 'ikon', '🎤')); var mtext = el('span', null, 'اضغط وقل الجملة'); mikro.appendChild(mtext);
+        mikro.setAttribute('aria-label', 'تكلّم: قل الجملة بالألمانية');
+        feld.appendChild(mikro);
+      } else weiterZeigen();
+      feld.insertBefore(urteil, versucht ? weiterB : null);
+      if (abspielen) sprich(s[0], hoer);
+    }
+    function ergebnis() {
+      stop(); still(); feld.innerHTML = '';
+      var gut = best.filter(function (p) { return p === 100; }).length;
+      feld.appendChild(el('h2', null, gut + ' من ' + x.saetze.length));
+      feld.appendChild(el('p', null, SR ? (gut === x.saetze.length ? 'رائع! نطقت كل الجمل بشكل صحيح.' : 'جمل نطقتها بشكل كامل. التكرار هو السرّ: جرّب مرّة أخرى، وستتحسّن بسرعة.') : 'أحسنت! كرّر الجمل كل يوم بصوت عالٍ.'));
+      feld.appendChild(btn('es-btn leise', 'من البداية', function () { nr = 0; satz(false); }));
+    }
+    satz(false);
+  };
+
   TYP.ende = function (k, x) {
     S.fertig = true; merken();
-    k.appendChild(el('p', null, 'أنهيت المحاضرة ' + ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة'][L.nr - 1] + ' «' + L.titel + '». الآن تستطيع أن:'));
+    k.appendChild(el('p', null, 'أنهيت المحاضرة ' + ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'][L.nr - 1] + ' «' + L.titel + '». الآن تستطيع أن:'));
     var u = el('ul', 'es-liste'); x.kann.forEach(function (t) { u.appendChild(el('li', null, t)); }); k.appendChild(u);
     tipp(k, x.tipp);
     var m = el('p', 'es-mitte es-knoepfe'), naechste = ES.lektionen.filter(function (y) { return y.nr === L.nr + 1; })[0];

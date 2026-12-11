@@ -170,3 +170,20 @@ a.es-lektion:hover { border-color: var(--es-gold); background: #fffaf1; }
 .es-verb .endung { font-weight: 800; }
 .es-verb .endung.frage { color: #b0b8c6; }
 @media (max-width: 520px) { .es-verb td.ar { font-size: 13px; } .es-form { font-size: 18px; padding: 4px 8px; } .es-verb td.pron { font-size: 16px; } }
+
+/* Nachsprechen mit Bewertung */
+.es-sprechen { text-align: center; }
+.es-sprechsatz { font-size: 30px; font-weight: 800; color: var(--es-navy); margin: 10px 0 2px; line-height: 1.4; font-family: "Nunito", "Segoe UI", Arial, sans-serif; }
+.es-sprechsatz span { border-radius: 8px; padding: 0 4px; transition: background .2s; }
+.es-sprechsatz span.gut { background: #e7f7ee; color: #146c3a; }
+.es-sprechsatz span.fehlt { background: #fdecec; color: #a12b2b; text-decoration: underline wavy #d64545; text-underline-offset: 6px; }
+.es-sprech-ar { color: var(--es-muted); font-size: 18px; margin: 0 0 12px; }
+.es-mikro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 150px; height: 150px; margin: 14px auto 4px; border-radius: 50%; border: 0; background: var(--es-ok); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 6px 18px rgba(31,157,85,.35); }
+.es-mikro .ikon { font-size: 48px; line-height: 1; }
+.es-mikro.hoert { background: var(--es-bad); animation: es-puls 1.1s ease-in-out infinite; }
+@keyframes es-puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(214,69,69,.5); } 50% { box-shadow: 0 0 0 16px rgba(214,69,69,0); } }
+.es-sprechen .es-urteil.ok { color: #146c3a; } .es-sprechen .es-urteil.fast { color: #8a5a00; } .es-sprechen .es-urteil.nein { color: #a12b2b; }
+.es-sterne { font-size: 30px; letter-spacing: 4px; }
+.es-urteil p { margin: 4px 0; }
+.es-gesagt { color: var(--es-muted); font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .es-mikro.hoert { animation: none; } }
