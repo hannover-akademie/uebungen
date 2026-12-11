@@ -138,7 +138,7 @@
     text = String(text || '').replace(/\s+/g, ' ').trim();
     if (!text || laeuft) return;
     if (!CFG.hannaUrl) return;
-    laeuft = true; feld.value = ''; groesse(); vorschl.textContent = '';
+    tonBereit(); laeuft = true; feld.value = ''; groesse(); vorschl.textContent = '';
     stopSprechen();
     var meine = blaseIch(text), warte = tippen();
     status('Hanna schreibt …', 'denkt');
@@ -167,43 +167,67 @@
     }).then(function () { laeuft = false; });
   }
 
-  // ---------- Vorlesen (Stimme des Browsers) ----------
-  var stimme = null;
-  function stimmeWaehlen() {
-    var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    var de = vs.filter(function (v) { return /^de/i.test(v.lang); });
-    stimme = de.filter(function (v) { return /Katja|Hedda|Amala|Seraphina|Vicki|Anna|Petra|Google Deutsch|female/i.test(v.name); })[0] || de[0] || null;
+  // ---------- Vorlesen: natürliche Stimme (Gemini-TTS über den Server, Web Audio) ----------
+  var ctx = null, quelle = null, tonCache = {};
+  function tonBereit() {   // muss bei einem Klick/Tastendruck laufen (Autoplay-Regeln)
+    try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
   }
-  if (window.speechSynthesis) { stimmeWaehlen(); speechSynthesis.onvoiceschanged = stimmeWaehlen; }
+  function pcmPuffer(b64, rate) {
+    var bin = atob(b64), n = bin.length >> 1, buf = ctx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) { var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); ch[i] = (v >= 32768 ? v - 65536 : v) / 32768; }
+    return buf;
+  }
+  function abspielen(buf) {
+    stopSprechen();
+    quelle = ctx.createBufferSource(); quelle.buffer = buf; quelle.connect(ctx.destination);
+    quelle.onended = function () { status('Online · bereit'); };
+    status('Hanna spricht …', 'spricht'); quelle.start();
+  }
   function sprechen(t) {
-    if (!window.speechSynthesis || !t) return;
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(String(t).replace(/[→←⇒]/g, ', ').replace(/[„“"]/g, ''));
-    u.lang = 'de-DE'; if (stimme) u.voice = stimme; u.rate = niveau === 'A1' ? 0.85 : niveau === 'A2' ? 0.92 : 1;
-    u.onstart = function () { status('Hanna spricht …', 'spricht'); };
-    u.onend = u.onerror = function () { status('Online · bereit'); };
-    speechSynthesis.speak(u);
+    t = String(t || '').trim(); if (!t) return;
+    tonBereit(); if (!ctx) return;
+    if (tonCache[t]) { abspielen(tonCache[t]); return; }
+    status('Hanna spricht gleich …', 'denkt');
+    token().then(function (tok) {
+      return fetch(CFG.hannaUrl, { method: 'POST', body: JSON.stringify({ action: 'stimme', idToken: tok, niveau: niveau, text: t.replace(/[→←⇒]/g, ', ') }) });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.audio) { status('Online · bereit'); return; }
+      tonCache[t] = pcmPuffer(j.audio, j.rate || 24000); abspielen(tonCache[t]);
+    }).catch(function () { status('Online · bereit'); });
   }
-  function stopSprechen() { if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function stopSprechen() { try { if (quelle) { quelle.onended = null; quelle.stop(); } } catch (e) {} quelle = null; }
 
-  // ---------- Sprechen (Mikrofon) ----------
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hoert = false;
+  // ---------- Sprechen (Mikrofon): hört weiter bis 2,5 s Stille oder erneuter Klick ----------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hoert = false, stille = null, gesagt = '', beenden = false;
   if (!SR) { mic.disabled = true; mic.title = 'Spracheingabe in diesem Browser nicht möglich – bitte Chrome oder Edge · استخدم Chrome أو Edge للتحدث'; }
+  function micStopp() { beenden = true; clearTimeout(stille); try { rec && rec.stop(); } catch (e) {} }
+  function micStart() {
+    rec = new SR(); rec.lang = modus === 'hilfe' ? 'ar-EG' : 'de-DE'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    var basis = gesagt;
+    rec.onresult = function (ev) {
+      var fertig = '', zwischen = '';
+      for (var i = 0; i < ev.results.length; i++) { if (ev.results[i].isFinal) fertig += ev.results[i][0].transcript + ' '; else zwischen += ev.results[i][0].transcript; }
+      gesagt = (basis + ' ' + fertig).replace(/\s+/g, ' ').trim();
+      feld.value = (gesagt + ' ' + zwischen).trim(); groesse();
+      clearTimeout(stille); stille = setTimeout(micStopp, 2500);
+    };
+    rec.onerror = function (e) {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { beenden = true; var w = blaseHanna({ ar: 'اسمح للمتصفح باستخدام الميكروفون (من علامة القفل بجوار عنوان الموقع) ثم حاول مرة أخرى.' }); w.classList.add('hn-warn'); }
+    };
+    rec.onend = function () {
+      if (!beenden) { try { micStart(); return; } catch (e) {} }   // Browser hat von selbst aufgehört → weiter zuhören
+      hoert = false; mic.classList.remove('an'); status('Online · bereit');
+      var t = feld.value.trim(); if (t) senden(t);
+    };
+    rec.start();
+  }
   mic.onclick = function () {
     if (!SR) return;
-    if (hoert && rec) { rec.stop(); return; }
-    stopSprechen();
-    rec = new SR(); rec.lang = modus === 'hilfe' ? 'ar-EG' : 'de-DE'; rec.interimResults = true; rec.maxAlternatives = 1;
-    var fertig = '';
-    rec.onresult = function (ev) {
-      var zwischen = ''; fertig = '';
-      for (var i = 0; i < ev.results.length; i++) { if (ev.results[i].isFinal) fertig += ev.results[i][0].transcript; else zwischen += ev.results[i][0].transcript; }
-      feld.value = (fertig + ' ' + zwischen).trim(); groesse();
-    };
-    rec.onstart = function () { hoert = true; mic.classList.add('an'); status('Ich höre zu … · أستمع إليك', 'hoert'); };
-    rec.onerror = function (e) { if (e.error === 'not-allowed') { var w = blaseHanna({ ar: 'اسمح للمتصفح باستخدام الميكروفون (من علامة القفل بجوار عنوان الموقع) ثم حاول مرة أخرى.' }); w.classList.add('hn-warn'); } };
-    rec.onend = function () { hoert = false; mic.classList.remove('an'); status('Online · bereit'); if (fertig.trim()) senden(feld.value); };
-    try { rec.start(); } catch (e) {}
+    tonBereit();
+    if (hoert) { micStopp(); return; }
+    stopSprechen(); gesagt = ''; beenden = false; feld.value = '';
+    hoert = true; mic.classList.add('an'); status('Ich höre zu … (zum Senden 🎤 drücken) · أستمع إليك', 'hoert');
+    try { micStart(); } catch (e) { hoert = false; mic.classList.remove('an'); }
   };
 
   // ---------- Bedienung ----------

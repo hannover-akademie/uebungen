@@ -97,7 +97,7 @@
   // Hanna (KI-Assistentin) als Chat-Blase – nicht während Prüfungen, Übungen und Einstufung
   var seite = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (!/^(einstufung|uebung|pruefung|pruefung-b1-dtz|pruefung-b1-telc|konto|hanna|datenschutz|offline)\.html$/.test(seite)) {
-    var hv = '?v=20261211b', hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'assets/hanna-widget.css' + hv; document.head.appendChild(hl);
+    var hv = '?v=20261211c', hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'assets/hanna-widget.css' + hv; document.head.appendChild(hl);
     var hs = document.createElement('script'); hs.src = 'assets/hanna-widget.js' + hv; hs.defer = true; document.body.appendChild(hs);
   }
 })();
