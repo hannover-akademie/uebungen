@@ -111,7 +111,7 @@
       var roh = m[2] || m[3] || m[4], ziel = linkZiel(roh);
       if (!ziel) continue;
       if (m.index > pos) p.appendChild(document.createTextNode(text.slice(pos, m.index)));
-      var a = el('a', 'hw-seite', '🔗 ' + (m[1] ? m[1].trim() : linkName(ziel, de))); a.href = ziel;
+      var a = el('a', 'hw-seite', '🔗 ' + (m[1] && !/[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]/.test(m[1]) ? m[1].trim() : linkName(ziel, de))); a.href = ziel;
       if (/^https:/.test(ziel)) { a.target = '_blank'; a.rel = 'noopener'; }
       p.appendChild(a); pos = m.index + m[0].length;
     }
