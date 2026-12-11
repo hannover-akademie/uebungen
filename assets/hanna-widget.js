@@ -24,11 +24,11 @@
   // ---------- Aufbau ----------
   var blase = el('button', 'hw-blase'); blase.type = 'button'; blase.setAttribute('data-ar-lassen', '');
   blase.setAttribute('aria-label', 'Frag Hanna · اسأل هانا');
-  blase.innerHTML = '<span class="hw-orb"><b>H</b></span><span class="hw-blase-t"><strong>Frag Hanna</strong><small>' + (nurDe ? 'KI-Assistentin' : 'اسأل هانا · مساعدة ذكية') + '</small></span>';
+  blase.innerHTML = '<span class="hw-orb"><img src="assets/logo.png" alt=""></span><span class="hw-blase-t"><strong>Frag Hanna</strong><small>' + (nurDe ? 'KI-Assistentin' : 'اسأل هانا · مساعدة ذكية') + '</small></span>';
 
   var panel = el('section', 'hw-panel'); panel.setAttribute('data-ar-lassen', ''); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Hanna'); panel.hidden = true;
   var kopf = el('header', 'hw-kopf');
-  kopf.innerHTML = '<span class="hw-orb klein"><b>H</b></span><div class="hw-kopf-t"><strong>Hanna</strong><small><i></i>Online · KI-Assistentin</small></div>';
+  kopf.innerHTML = '<span class="hw-orb klein"><img src="assets/logo.png" alt=""></span><div class="hw-kopf-t"><strong>Hanna</strong><small><i></i>Online · KI-Assistentin</small></div>';
   var voll = el('a', 'hw-icon', '⤢'); voll.href = 'hanna.html'; voll.title = 'Vollbild · ملء الشاشة';
   var zu = el('button', 'hw-icon', '✕'); zu.type = 'button'; zu.title = 'Schließen · إغلاق';
   kopf.appendChild(voll); kopf.appendChild(zu);

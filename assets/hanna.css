@@ -11,6 +11,9 @@
 .hn-orb-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(165, 243, 252, .55); }
 .hn-orb-ring.r1 { border-color: rgba(165, 243, 252, .7) transparent rgba(165, 243, 252, .7) transparent; animation: hn-dreh 5s linear infinite; }
 .hn-orb-ring.r2 { inset: -8px; border-color: transparent rgba(255, 206, 0, .7) transparent rgba(255, 206, 0, .7); animation: hn-dreh 8s linear infinite reverse; }
+.hn-orb img { position: relative; height: 62px; width: auto; max-width: none; display: block; }
+@media (max-width: 640px) { .hn-orb img { height: 46px; } }
+.hn-orb:has(img) .hn-orb-kern { background: #fff; box-shadow: 0 0 0 3px #ffc53d, 0 0 24px rgba(56, 189, 248, .55); }
 .hn-orb b { position: relative; font: 800 34px/1 Nunito, sans-serif; color: #fff; text-shadow: 0 0 12px rgba(12, 74, 110, .9); }
 .hn-orb.denkt .hn-orb-kern { animation: hn-atmen .9s ease-in-out infinite; }
 .hn-orb.spricht .hn-orb-kern { animation: hn-puls .45s ease-in-out infinite alternate; }

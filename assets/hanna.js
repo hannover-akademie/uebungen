@@ -221,8 +221,19 @@
       return fetch(CFG.hannaUrl, { method: 'POST', body: JSON.stringify({ action: 'stimme', idToken: tok, niveau: niveau, text: s.replace(/[→←⇒]/g, ', ') }) });
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok || !j.audio) return null;
+      if (/tonprobe/.test(location.search)) tonProbe(j.audio, j.rate || 24000);
       return (tonCache[s] = pcmPuffer(j.audio, j.rate || 24000));
     }).catch(function () { return null; });
+  }
+  var probeNr = 0;
+  function tonProbe(b64, rate) {   // nur mit ?tonprobe: Originalton als WAV speichern (zur Fehlersuche)
+    var bin = atob(b64), n = bin.length, b = new Uint8Array(44 + n), v = new DataView(b.buffer), i;
+    function str(o, s) { for (var k = 0; k < s.length; k++) b[o + k] = s.charCodeAt(k); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n, true);
+    for (i = 0; i < n; i++) b[44 + i] = bin.charCodeAt(i);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); a.download = 'hanna-ton-' + (++probeNr) + '.wav';
+    document.body.appendChild(a); a.click(); a.remove();
   }
   function sprechen(t) {
     t = String(t || '').trim(); if (!t) return;
