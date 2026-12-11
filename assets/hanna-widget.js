@@ -48,7 +48,8 @@
   var mic = el('button', 'hw-mic', '🎤'); mic.type = 'button'; mic.title = 'Sprechen · تحدّث';
   var feld = el('textarea'); feld.rows = 1; feld.maxLength = 800; feld.dir = 'auto';
   var send = el('button', 'hw-send', '➤'); send.type = 'submit'; send.title = 'Senden · إرسال';
-  form.appendChild(mic); form.appendChild(feld); form.appendChild(send);
+  var spr = el('button', 'hw-spr'); spr.type = 'button'; spr.title = 'Sprache des Mikrofons · لغة الميكروفون (ألماني / عربي)';
+  form.appendChild(mic); form.appendChild(spr); form.appendChild(feld); form.appendChild(send);
   panel.appendChild(form);
   var fuss = el('p', 'hw-fuss', nurDe ? 'Hanna ist eine KI und kann sich irren. Keine persönlichen Daten eingeben.' : 'هانا ذكاء اصطناعي وقد تخطئ. لا تكتب بيانات شخصية.');
   panel.appendChild(fuss);
@@ -117,6 +118,10 @@
     if (pos < text.length) p.appendChild(document.createTextNode(text.slice(pos)));
     return p;
   }
+  function arabischeAntwort(t) {   // überwiegend arabische Buchstaben (Links/URLs nicht mitgezählt)
+    t = fuerStimme(t); var ar = (t.match(/[؀-ۿ]/g) || []).length, la = (t.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
+    return ar > 0 && ar >= la;
+  }
   function fuerStimme(t) {   // Links nicht vorlesen: [Name](URL) → Name, URLs weg
     return String(t || '').replace(/\[([^\]\n]{1,90})\]\(\s*[^\s)]+\s*\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
   }
@@ -156,7 +161,7 @@
   function aufbauen() {
     chat.textContent = '';
     tH.classList.toggle('an', modus === 'hilfe'); tG.classList.toggle('an', modus === 'gespraech');
-    niv.hidden = modus !== 'gespraech';
+    niv.hidden = modus !== 'gespraech'; sprZeigen();
     feld.placeholder = modus === 'hilfe' ? (nurDe ? 'Ihre Frage …' : 'اكتب سؤالك …') : 'Schreib auf Deutsch …';
     hanna(start());
     verlauf = lesen('ha_hanna_w_' + modus, sessionStorage) || [];
@@ -206,7 +211,7 @@
         return;
       }
       if (modus === 'gespraech') korrektur(meine, j.korrektur);
-      var istAr = /[؀-ۿ]/.test(j.antwort || '');
+      var istAr = arabischeAntwort(j.antwort);
       hanna(istAr ? { ar: j.antwort, tipp: j.tipp_ar } : { de: j.antwort, ar: j.uebersetzung_ar, tipp: j.tipp_ar });
       verlauf.push({ r: 'u', t: text }); verlauf.push({ r: 'h', t: j.antwort || '', ar: j.uebersetzung_ar || '' }); merken();
       if (!istAr && modus === 'gespraech' && stimmeErlaubt) sprechen(j.antwort);
@@ -354,7 +359,11 @@
 
   // Mikrofon: hört weiter bis 2,5 s Stille oder erneuter Klick
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hoert = false, stille = null, gesagt = '', beenden = false;
-  if (!SR) mic.hidden = true;
+  if (!SR) { mic.hidden = true; spr.hidden = true; }
+  // Sprache des Mikrofons: Deutsch oder Arabisch (z. B. „عايز واجب الفصل 3“), je Modus gemerkt
+  function micSprache() { var s = lesen('ha_hanna_mic_' + modus); return s === 'ar' || s === 'de' ? s : (modus === 'hilfe' && !nurDe ? 'ar' : 'de'); }
+  function sprZeigen() { var ar = micSprache() === 'ar'; spr.textContent = ar ? 'ع' : 'DE'; spr.classList.toggle('ar', ar); }
+  spr.onclick = function () { if (hoert) micAus(); schreiben('ha_hanna_mic_' + modus, micSprache() === 'ar' ? 'de' : 'ar'); sprZeigen(); };
   function micStopp() { beenden = true; clearTimeout(stille); try { rec && rec.stop(); } catch (e) {} }
   function micAus() {   // beim Senden: sofort aus, nichts mehr ins Feld schreiben, nicht noch einmal senden
     if (!hoert) return;
@@ -363,7 +372,7 @@
     if (rec) { rec.onresult = null; rec.onend = null; try { rec.abort(); } catch (e) {} }
   }
   function micStart() {
-    rec = new SR(); rec.lang = modus === 'hilfe' && !nurDe ? 'ar-EG' : 'de-DE'; rec.interimResults = true; rec.continuous = true;
+    rec = new SR(); rec.lang = micSprache() === 'ar' ? 'ar-EG' : 'de-DE'; rec.interimResults = true; rec.continuous = true;
     var basis = gesagt;
     rec.onresult = function (ev) {
       var f = '', z = '';

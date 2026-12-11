@@ -102,3 +102,6 @@
 }
 @media print { .hw-blase, .hw-panel { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .hw-blase, .hw-panel, .hw-msg { animation: none; } }
+.hw-spr { flex: none; height: 40px; min-width: 34px; padding: 0 6px; border-radius: 10px; border: 1px solid #c9d7ea; background: #fff; color: #12355b; font: 800 13px Cairo, Nunito, sans-serif; cursor: pointer; }
+.hw-spr.ar { background: #fff6dc; border-color: #f0c64a; font-size: 16px; }
+.hw-spr[hidden] { display: none; }

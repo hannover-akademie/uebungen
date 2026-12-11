@@ -104,3 +104,5 @@
 @media (prefers-reduced-motion: reduce) { .hn-orb *, .hn-orb, .hn-mic.an { animation: none !important; } }
 .hn-seite { display: inline-block; margin: 2px 3px; padding: 1px 10px; border-radius: 999px; background: #eef3fa; border: 1px solid #c9d7ea; color: #12355b !important; font-weight: 800; font-size: .92em; text-decoration: none; white-space: nowrap; }
 .hn-seite:hover { background: #12355b; color: #fff !important; }
+.hn-spr { flex: none; align-self: flex-end; height: 48px; min-width: 40px; padding: 0 8px; border-radius: 12px; border: 1px solid #c9d7ea; background: #fff; color: #12355b; font: 800 14px Cairo, Nunito, sans-serif; cursor: pointer; }
+.hn-spr.ar { background: #fff6dc; border-color: #f0c64a; font-size: 18px; }

@@ -95,6 +95,10 @@
     if (pos < text.length) p.appendChild(document.createTextNode(text.slice(pos)));
     return p;
   }
+  function arabischeAntwort(t) {   // überwiegend arabische Buchstaben (Links/URLs nicht mitgezählt)
+    t = fuerStimme(t); var ar = (t.match(/[؀-ۿ]/g) || []).length, la = (t.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
+    return ar > 0 && ar >= la;
+  }
   function fuerStimme(t) {   // Links nicht vorlesen: [Name](URL) → Name, URLs weg
     return String(t || '').replace(/\[([^\]\n]{1,90})\]\(\s*[^\s)]+\s*\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
   }
@@ -158,7 +162,7 @@
   }
 
   function aufbauen() {
-    chat.textContent = '';
+    chat.textContent = ''; sprZeigen();
     [].forEach.call(document.querySelectorAll('[data-modus]'), function (b) { var an = b.getAttribute('data-modus') === modus; b.classList.toggle('an', an); b.setAttribute('aria-selected', an); });
     [].forEach.call(document.querySelectorAll('[data-niveau]'), function (b) { b.classList.toggle('an', b.getAttribute('data-niveau') === niveau); });
     document.querySelector('.hn-niveaus').style.visibility = modus === 'hilfe' ? 'hidden' : '';
@@ -210,7 +214,7 @@
         status('Online · bereit'); return;
       }
       if (modus !== 'hilfe') korrekturZeigen(meine, j.korrektur);
-      var istAr = modus === 'hilfe' && /[؀-ۿ]/.test(j.antwort || '');
+      var istAr = arabischeAntwort(j.antwort);   // auch im Gespräch: Website-Frage auf Arabisch → Antwort auf Arabisch mit Link
       blaseHanna(istAr ? { ar: j.antwort, tipp: j.tipp_ar } : { de: j.antwort, ar: j.uebersetzung_ar, tipp: j.tipp_ar });
       verlauf.push({ r: 'u', t: text }); verlauf.push({ r: 'h', t: j.antwort || '', ar: j.uebersetzung_ar || '' });
       merken();
@@ -378,7 +382,13 @@
 
   // ---------- Sprechen (Mikrofon): hört weiter bis 2,5 s Stille oder erneuter Klick ----------
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hoert = false, stille = null, gesagt = '', beenden = false;
-  if (!SR) { mic.disabled = true; mic.title = 'Spracheingabe in diesem Browser nicht möglich – bitte Chrome oder Edge · استخدم Chrome أو Edge للتحدث'; }
+  // Sprache des Mikrofons: Deutsch oder Arabisch (z. B. „عايز واجب الفصل 3“), je Modus gemerkt
+  var spr = $('micsprache');
+  function micSprache() { var s = null; try { s = localStorage.getItem('ha_hanna_mic_' + modus); } catch (e) {} return s === 'ar' || s === 'de' ? s : (modus === 'hilfe' ? 'ar' : 'de'); }
+  function sprZeigen() { if (!spr) return; var ar = micSprache() === 'ar'; spr.textContent = ar ? 'ع' : 'DE'; spr.classList.toggle('ar', ar); }
+  if (spr) spr.onclick = function () { if (hoert) micAus(); try { localStorage.setItem('ha_hanna_mic_' + modus, micSprache() === 'ar' ? 'de' : 'ar'); } catch (e) {} sprZeigen(); };
+  sprZeigen();
+  if (!SR) { if (spr) spr.hidden = true; mic.disabled = true; mic.title = 'Spracheingabe in diesem Browser nicht möglich – bitte Chrome oder Edge · استخدم Chrome أو Edge للتحدث'; }
   function micStopp() { beenden = true; clearTimeout(stille); try { rec && rec.stop(); } catch (e) {} }
   function micAus() {   // beim Senden: sofort aus, nichts mehr ins Feld schreiben, nicht noch einmal senden
     if (!hoert) return;
@@ -387,7 +397,7 @@
     if (rec) { rec.onresult = null; rec.onend = null; try { rec.abort(); } catch (e) {} }
   }
   function micStart() {
-    rec = new SR(); rec.lang = modus === 'hilfe' ? 'ar-EG' : 'de-DE'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec = new SR(); rec.lang = micSprache() === 'ar' ? 'ar-EG' : 'de-DE'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
     var basis = gesagt;
     rec.onresult = function (ev) {
       var fertig = '', zwischen = '';
