@@ -114,6 +114,45 @@
     return box;
   }
 
+  // ---------- Echte Aufnahme (blog/audio/<lv>-<nn>.mp3), falls vorhanden ----------
+  function zeit(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function aufnahme(datei, dauer, textBox, ersatz) {
+    var box = el('section', 'ak-hoeren'); box.dir = 'rtl';
+    var kopf = el('div', 'ak-h-kopf'); kopf.appendChild(el('b', null, '🎧 استمع إلى النص واقرأ معه')); box.appendChild(kopf);
+    var ton = new Audio(); ton.preload = 'metadata'; ton.src = datei;
+    var leiste = el('div', 'ak-h-leiste');
+    var play = el('button', 's-btn gold ak-h-play', '▶ استمع · Anhören'); play.type = 'button';
+    var stop = el('button', 'ak-h-k', '⏹'); stop.type = 'button'; stop.title = 'إيقاف'; stop.disabled = true;
+    var tempo = el('div', 'ak-h-tempo');
+    [['🐢 بطيء', 0.85], ['عادي', 1]].forEach(function (t) {
+      var b = el('button', 'ak-h-k' + (t[1] === 1 ? ' an' : ''), t[0]); b.type = 'button';
+      b.onclick = function () { ton.playbackRate = t[1]; [].forEach.call(tempo.children, function (x) { x.classList.remove('an'); }); b.classList.add('an'); };
+      tempo.appendChild(b);
+    });
+    var verst = el('button', 'ak-h-k', '🙈 أخفِ النص'); verst.type = 'button';
+    verst.onclick = function () { var v = textBox.classList.toggle('verdeckt'); verst.textContent = v ? '👁 أظهر النص' : '🙈 أخفِ النص'; };
+    leiste.appendChild(play); leiste.appendChild(stop); leiste.appendChild(tempo); leiste.appendChild(verst);
+    box.appendChild(leiste);
+    var lauf = el('div', 'ak-h-lauf'); lauf.dir = 'ltr';
+    var pos = el('input', 'ak-h-pos'); pos.type = 'range'; pos.min = 0; pos.max = Math.round(dauer * 10); pos.value = 0; pos.step = 1; pos.setAttribute('aria-label', 'Position');
+    var anz = el('span', 'ak-h-zeit', '0:00 / ' + zeit(dauer));
+    lauf.appendChild(pos); lauf.appendChild(anz); box.appendChild(lauf);
+    box.appendChild(el('p', 'ak-h-info', 'تسجيل صوتي حقيقي للنص. تدريب استماع: أخفِ النص واستمع أوّلًا، ثم اقرأ.'));
+    var ziehen = false;
+    function zustand() { play.textContent = !ton.paused ? '⏸ إيقاف مؤقّت' : (ton.currentTime > 0 && !ton.ended ? '▶ تابِع' : '▶ استمع · Anhören'); stop.disabled = ton.paused && !(ton.currentTime > 0); }
+    function zeige() { var d = isFinite(ton.duration) ? ton.duration : dauer; if (!ziehen) pos.value = Math.round(ton.currentTime * 10); pos.max = Math.round(d * 10); anz.textContent = zeit(ton.currentTime) + ' / ' + zeit(d); }
+    play.onclick = function () { if (ton.paused) { var p = ton.play(); if (p && p.catch) p.catch(function () {}); } else ton.pause(); };
+    stop.onclick = function () { ton.pause(); ton.currentTime = 0; zustand(); zeige(); };
+    pos.oninput = function () { ziehen = true; anz.textContent = zeit(pos.value / 10) + ' / ' + zeit(isFinite(ton.duration) ? ton.duration : dauer); };
+    pos.onchange = function () { ziehen = false; ton.currentTime = pos.value / 10; };
+    ton.onplay = ton.onpause = zustand;
+    ton.onended = function () { ton.currentTime = 0; zustand(); zeige(); };
+    ton.ontimeupdate = zeige; ton.onloadedmetadata = zeige;
+    ton.onerror = function () { if (box.parentNode) box.parentNode.replaceChild(ersatz(), box); };   // Datei fehlt → Sprachausgabe des Browsers
+    window.addEventListener('pagehide', function () { ton.pause(); });
+    return box;
+  }
+
   var s = document.createElement('script');
   s.src = 'blog/' + lv + '.js';
   s.onload = start;
@@ -173,7 +212,8 @@
       if (spans.length) spans[spans.length - 1].absatzEnde = true;
       text.appendChild(p);
     });
-    ziel.appendChild(vorleser(spans, text));
+    var tonDauer = (window.HA_BLOG_TON || {})[lv + '-' + a.n];
+    ziel.appendChild(tonDauer ? aufnahme('blog/audio/' + lv + '-' + ('0' + a.n).slice(-2) + '.mp3', tonDauer, text, function () { return vorleser(spans, text); }) : vorleser(spans, text));
     ziel.appendChild(text);
 
     // B2/C1: Landeskunde „Deutschland entdecken“

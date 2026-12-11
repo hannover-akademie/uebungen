@@ -197,7 +197,7 @@ window.HA_SPRACHE_DE = {
   '🐢 بطيء': '🐢 Langsam',
   'عادي': 'Normal',
   '🙈 أخفِ النص': '🙈 Text ausblenden',
-  '👁 أظهر النص': '👁 Text einblenden',
+  'تسجيل صوتي حقيقي للنص. تدريب استماع: أخفِ النص واستمع أوّلًا، ثم اقرأ.': 'Echte Aufnahme des Textes. Hörtraining: Blenden Sie den Text aus, hören Sie zuerst zu und lesen Sie dann.',  '👁 أظهر النص': '👁 Text einblenden',
   'اضغط «استمع» أو اضغط على أيّ جملة لتسمعها. الجملة التي تُقرأ الآن تظهر بلون مختلف. تدريب استماع: أخفِ النص واستمع أوّلًا، ثم اقرأ.': 'Klicken Sie auf „Anhören“ oder auf einen Satz, um ihn zu hören. Der Satz, der gerade gelesen wird, ist farbig markiert. Hörtraining: Blenden Sie den Text aus, hören Sie zuerst zu und lesen Sie dann.',
   '→ المقال السابق': '← Voriger Artikel',
   'المقال التالي ←': 'Nächster Artikel →',

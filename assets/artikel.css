@@ -121,3 +121,6 @@
 .ak-sp-bsp .de { margin: 0; font: 700 16px/1.6 'Nunito', sans-serif; color: var(--s-navy); text-align: left; }
 .ak-sp-bsp .ar { margin: 2px 0 0; font: 600 14px/1.7 'Cairo', sans-serif; color: var(--s-muted); }
 @media (max-width: 640px) { .ak-kultur, .ak-sp { padding: 14px; } .ak-k-de { font-size: 16px; } }
+.ak-h-lauf { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.ak-h-pos { flex: 1; min-width: 0; accent-color: var(--s-navy); height: 6px; cursor: pointer; }
+.ak-h-zeit { font: 700 13px 'Cairo', sans-serif; color: var(--s-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
