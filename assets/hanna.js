@@ -173,8 +173,40 @@
     try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
   }
   function pcmPuffer(b64, rate) {
-    var bin = atob(b64), n = bin.length >> 1, buf = ctx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
-    for (var i = 0; i < n; i++) { var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); ch[i] = (v >= 32768 ? v - 65536 : v) / 32768; }
+    var bin = atob(b64), n = bin.length >> 1, d = new Float32Array(n), i, k;
+    for (i = 0; i < n; i++) { var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); d[i] = (v >= 32768 ? v - 65536 : v) / 32768; }
+    // Störgeräusch am Ende entfernen: nach der letzten Pause ein kurzer, leiser oder rauschartiger Rest → abschneiden
+    var w = Math.max(1, Math.round(rate * 0.02)), nw = Math.floor(n / w), rms = [], zcr = [], summe = 0, laut = 0;
+    for (k = 0; k < nw; k++) {
+      var s = 0, z = 0;
+      for (i = k * w; i < (k + 1) * w; i++) { s += d[i] * d[i]; if (i > k * w && (d[i] >= 0) !== (d[i - 1] >= 0)) z++; }
+      rms.push(Math.sqrt(s / w)); zcr.push(z / w);
+      if (rms[k] > 0.02) { summe += rms[k]; laut++; }
+    }
+    var mittel = laut ? summe / laut : 0, ende = n;
+    if (nw > 10) {
+      var letzt = nw - 1; while (letzt > 0 && rms[letzt] < 0.01) letzt--;       // Stille am Ende
+      var j = letzt, still = 0;
+      while (j > 0) {                                                            // letzte Pause ≥ 250 ms suchen
+        if (rms[j] < 0.01) { still++; if (still >= 12) break; } else { if (still) { still = 0; } }
+        if ((letzt - j) * 0.02 > 1.0) { j = -1; break; }                         // Rest länger als 1 s → echte Sprache
+        j--;
+      }
+      if (j > 0 && still >= 12) {
+        var a = j + still, rs = 0, rz = 0, c = 0;
+        for (k = a; k <= letzt; k++) { rs += rms[k]; rz += zcr[k]; c++; }
+        if (c && (rs / c < 0.5 * mittel || rz / c > 0.3)) ende = (j + 5) * w;   // Rest = Geräusch
+        else ende = Math.min(n, (letzt + 15) * w);
+      } else ende = Math.min(n, (letzt + 15) * w);
+    }
+    var buf = ctx.createBuffer(1, ende, rate), ch = buf.getChannelData(0);
+    var ein = Math.min(ende, Math.round(rate * 0.01)), aus = Math.min(ende, Math.round(rate * 0.05));
+    for (i = 0; i < ende; i++) {
+      var g = 1;
+      if (i < ein) g = i / ein;
+      if (i >= ende - aus) g = Math.min(g, (ende - i) / aus);
+      ch[i] = d[i] * g;
+    }
     return buf;
   }
   function abspielen(buf) {
