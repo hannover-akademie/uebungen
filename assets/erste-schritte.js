@@ -23,7 +23,7 @@
   var L = null, S = null, KEY = '';
   function laden(nr) {
     L = ES.lektionen.filter(function (x) { return x.nr === nr; })[0] || null; if (!L) return;
-    KEY = 'ha_erste_schritte_' + nr; S = { schritt: 0, weit: 0, gehoert: {}, name: '', fertig: false };
+    KEY = 'ha_erste_schritte_' + nr; S = { schritt: 0, weit: 0, gehoert: {}, name: '', nummer: '', fertig: false };
     try { var alt = JSON.parse(localStorage.getItem(KEY) || 'null'); if (alt && typeof alt.schritt === 'number') for (var k in S) if (alt[k] != null) S[k] = alt[k]; } catch (e) {}
   }
   function merken() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -68,7 +68,14 @@
   }
   window.addEventListener('pagehide', still);
 
-  function hoerKnopf(w, ar) { var b = btn('es-hoer', null, function () { sprich(w, b); }); b.appendChild(el('span', null, '🔊 ')); b.appendChild(de('span', null, w)); b.appendChild(el('small', null, ' ' + ar)); return b; }
+  // deutscher Text; Artikel am Anfang (der/die/das/ein/eine) farbig
+  function deText(tag, cls, w) {
+    var e = de(tag, cls), m = /^(der|die|das|ein|eine) (.+)$/.exec(w);
+    if (m) { var s = el('span', 'art-' + (m[1] === 'eine' ? 'die' : m[1] === 'ein' ? 'ein' : m[1]), m[1]); e.appendChild(s); e.appendChild(document.createTextNode(' ' + m[2])); }
+    else e.textContent = w;
+    return e;
+  }
+  function hoerKnopf(w, ar) { var b = btn('es-hoer', null, function () { sprich(w, b); }); b.appendChild(el('span', null, '🔊 ')); b.appendChild(deText('span', null, w)); b.appendChild(el('small', null, ' ' + ar)); return b; }
   function tipp(k, t) { if (t) k.appendChild(el('p', 'es-tipp', t)); }
 
   // ---------- Schritt-Typen ----------
@@ -78,7 +85,7 @@
     var g = el('div', 'es-gitter');
     x.woerter.forEach(function (w) {
       var b = btn('es-wort' + (x.lesen ? ' lesen' : ''), null, function () { b.classList.add('offen'); sprich(w[0], b); });
-      b.appendChild(el('span', 'bild', w[1])); b.appendChild(de('span', 'de', w[0])); b.appendChild(el('span', 'ar', w[2])); g.appendChild(b);
+      b.appendChild(el('span', 'bild', w[1])); b.appendChild(deText('span', 'de' + (w[0].length > 14 ? ' lang' : ''), w[0])); b.appendChild(el('span', 'ar', w[2])); g.appendChild(b);
     });
     k.appendChild(g); tipp(k, x.tipp);
   };
@@ -114,7 +121,7 @@
     var r = el('div', 'es-regeln');
     x.regeln.forEach(function (z) {
       var d = el('div', 'es-regel'), zc;
-      if (z[3]) { zc = btn('zeichen knopf es-de' + (z[0].length > 3 ? ' lang' : ''), null, function () { sprich(z[3], zc); }); zc.lang = 'de'; zc.appendChild(el('span', null, z[0])); zc.appendChild(el('small', null, '🔊')); zc.setAttribute('aria-label', 'اسمع صوت ' + z[0]); }
+      if (z[3]) { zc = btn('zeichen knopf es-de' + (z[0].length > 3 ? ' lang' : ''), null, function () { sprich(z[3], zc); }); zc.lang = 'de'; zc.appendChild(el('span', null, z[0])); zc.appendChild(el('small', null, '🔊')); zc.setAttribute('aria-label', 'اسمع صوت ' + z[0]); if (/^(der|die|das|ein|eine)$/.test(z[0])) zc.classList.add('art-' + (z[0] === 'eine' ? 'die' : z[0])); }
       else zc = de('div', 'zeichen' + (z[0].length > 3 ? ' lang' : ''), z[0]);
       d.appendChild(zc);
       var t = el('div'); t.appendChild(el('p', null, z[1])); z[2].forEach(function (w) { t.appendChild(hoerKnopf(w[0], w[1])); }); d.appendChild(t); r.appendChild(d);
@@ -138,7 +145,7 @@
     var t = el('table', 'es-tabelle'), tr = el('tr');
     x.kopf.forEach(function (h) { tr.appendChild(el('th', null, h)); }); t.appendChild(el('thead')).appendChild(tr);
     var tb = el('tbody'); t.appendChild(tb);
-    x.zeilen.forEach(function (z) { var r = el('tr'); z.forEach(function (c) { var td = el('td'); td.appendChild(de('span', null, c)); r.appendChild(td); }); tb.appendChild(r); });
+    x.zeilen.forEach(function (z) { var r = el('tr'); z.forEach(function (c) { var td = el('td'); td.appendChild(/[\u0600-\u06ff]/.test(c) ? el('span', 'ar', c) : deText('span', null, c)); r.appendChild(td); }); tb.appendChild(r); });
     k.appendChild(t); tipp(k, x.tipp);
   };
 
@@ -175,18 +182,18 @@
       var wahl = Array.isArray(f[2]) ? f[2] : f[2].split('');
       feld.innerHTML = '';
       feld.appendChild(el('p', null, 'السؤال ' + (nr + 1) + ' من ' + fragen.length + ': ' + x.frage));
-      var laut = btn('es-laut', '🔊', function () { sprich(ton(f), laut); }); laut.setAttribute('aria-label', 'اسمع'); feld.appendChild(laut);
+      if (!x.zeigen) { var laut = btn('es-laut', '🔊', function () { sprich(ton(f), laut); }); laut.setAttribute('aria-label', 'اسمع'); feld.appendChild(laut); }
       if (!x.buchstaben && f[4]) feld.appendChild(de('p', 'es-luecke', f[4]));
-      var w = el('div', 'es-wahl' + (wahl.length < 4 ? ' zwei' : '')), urteil = el('div', 'es-urteil'); urteil.setAttribute('aria-live', 'polite');
+      var lang = wahl.some(function (c) { return c.length > 3; }), w = el('div', 'es-wahl' + (wahl.length === 2 ? ' zwei' : wahl.length === 3 ? ' drei' : '') + (lang ? ' lang' : '')), urteil = el('div', 'es-urteil'); urteil.setAttribute('aria-live', 'polite');
       mischen(wahl).forEach(function (c) {
-        var b = btn('es-de', c, function () {
+        var b = btn(/[\u0600-\u06ff]/.test(c) ? 'ar' : 'es-de', c, function () {
           if (!offen) return;
           if (c === richtig) {
             offen = false; b.classList.add('ok'); if (erster) punkte++;
             urteil.textContent = (erster ? 'صحيح! ' : 'نعم، هذا هو. ') + (!x.buchstaben ? f[3] + ' ' : '');
-            var n = btn('es-btn', nr + 1 < fragen.length ? 'التالي' : 'النتيجة', function () { nr++; if (nr < fragen.length) { frage(); sprich(ton(fragen[nr])); } else ergebnis(); });
-            urteil.appendChild(n); n.focus();
-          } else { erster = false; b.classList.add('falsch'); b.disabled = true; urteil.textContent = 'ليس هذا. ' + f[3] + ' اسمع مرّة أخرى.'; sprich(ton(f)); }
+            var n = btn('es-btn', nr + 1 < fragen.length ? 'التالي' : 'النتيجة', function () { nr++; if (nr < fragen.length) { frage(); if (!x.zeigen) sprich(ton(fragen[nr])); } else ergebnis(); });
+            urteil.appendChild(n); n.focus(); if (x.zeigen) sprich(f[0]);
+          } else { erster = false; b.classList.add('falsch'); b.disabled = true; urteil.textContent = 'ليس هذا. ' + f[3] + (x.zeigen ? '' : ' اسمع مرّة أخرى.'); if (!x.zeigen) sprich(ton(f)); }
         }); w.appendChild(b);
       });
       feld.appendChild(w); feld.appendChild(urteil);
@@ -201,6 +208,73 @@
     frage();
   };
 
+  // Telefonnummer: Ziffern eingeben → jede Ziffer einzeln hören
+  var ZIFFER = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
+  TYP.nummer = function (k) {
+    k.appendChild(el('p', null, 'في ألمانيا تُقال أرقام الهاتف غالبًا رقمًا رقمًا. اكتب رقم هاتفك، واسمعه بالألمانية، ثم قله أنت.'));
+    var l = el('label', null, 'رقم الهاتف:'); l.htmlFor = 'es-nummer'; k.appendChild(l);
+    var inp = el('input', 'es-name'); inp.id = 'es-nummer'; inp.type = 'tel'; inp.maxLength = 15; inp.placeholder = '0100 123 4567'; inp.autocomplete = 'off'; inp.value = S.nummer || ''; k.appendChild(inp);
+    var kacheln = el('div', 'es-kacheln'); k.appendChild(kacheln);
+    var liste = [], els = [];
+    function zeig() {
+      var t = inp.value.replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).replace(/\D/g, '');
+      if (!t) t = '01001234567';
+      kacheln.innerHTML = ''; liste = t.split('').map(Number);
+      els = liste.map(function (d) { var kn = btn('es-kachel', null, function () { sprich(ZIFFER[d], kn); }); kn.appendChild(el('b', null, String(d))); kn.appendChild(de('small', null, ZIFFER[d])); kacheln.appendChild(kn); return kn; });
+    }
+    inp.oninput = function () { still(); S.nummer = inp.value; merken(); zeig(); };
+    var m = el('p', 'es-mitte'); m.appendChild(btn('es-btn', '▶ اسمع رقمك بالألمانية', function () { sprich(liste.map(function (d) { return ZIFFER[d]; }), els); })); k.appendChild(m);
+    k.appendChild(el('p', 'es-tipp', 'معلومة: على الهاتف يقول الألمان أحيانًا zwo بدلًا من zwei، حتى لا تختلط مع drei.'));
+    zeig();
+  };
+
+  // Dialog: [Person, Deutsch, Arabisch]
+  TYP.dialog = function (k, x) {
+    k.appendChild(el('p', null, x.text));
+    var box = el('div', 'es-dialog'), kn = [];
+    x.zeilen.forEach(function (z) {
+      var r = el('div', 'es-zeile ' + (z[0] === 'A' ? 'a' : 'b'));
+      r.appendChild(de('div', 'wer', x.personen[z[0]]));
+      var b = btn('es-blase', null, function () { sprich(z[1], b); });
+      b.appendChild(de('span', 'de', '🔊 ' + z[1])); b.appendChild(el('span', 'ar', z[2])); r.appendChild(b);
+      kn.push(b); box.appendChild(r);
+    });
+    var m = el('p', 'es-mitte'); m.appendChild(btn('es-btn', '▶ اسمع الحوار كلّه', function () { sprich(x.zeilen.map(function (z) { return z[1]; }), kn); }));
+    k.appendChild(m); k.appendChild(box); tipp(k, x.tipp);
+  };
+
+  // Satzbau: Wörter in die richtige Reihenfolge bringen
+  TYP.satzbau = function (k, x) {
+    k.appendChild(el('p', null, x.text));
+    var feld = el('div', 'es-satzbau'), nr = 0; k.appendChild(feld);
+    function satz() {
+      var s = x.saetze[nr], woerter = s[0].split(' '), pos = 0, fertig = false;
+      feld.innerHTML = '';
+      feld.appendChild(el('p', 'es-schritt', 'الجملة ' + (nr + 1) + ' من ' + x.saetze.length + ': ' + s[1]));
+      var zeile = el('div', 'es-satz'); zeile.dir = 'ltr'; feld.appendChild(zeile);
+      var wahl = el('div', 'es-teile'); wahl.dir = 'ltr'; feld.appendChild(wahl);
+      var urteil = el('div', 'es-urteil'); urteil.setAttribute('aria-live', 'polite'); feld.appendChild(urteil);
+      var teile = woerter.map(function (w, i) { return { w: w, i: i }; }), misch = mischen(teile), n = 0;
+      while (woerter.length > 1 && misch.every(function (t, j) { return t.i === j; }) && n++ < 9) misch = mischen(teile);
+      misch.forEach(function (t) {
+        var b = btn('es-de', t.w, function () {
+          if (fertig) return;
+          if (woerter[pos] === t.w) {
+            b.disabled = true; b.classList.add('weg'); zeile.appendChild(de('span', 'es-stein', t.w)); pos++; urteil.textContent = '';
+            if (pos === woerter.length) {
+              fertig = true; zeile.classList.add('ok'); sprich(s[0]);
+              urteil.textContent = 'ممتاز! ';
+              var w = btn('es-btn', nr + 1 < x.saetze.length ? 'الجملة التالية' : 'من البداية', function () { nr = (nr + 1) % x.saetze.length; satz(); });
+              urteil.appendChild(w); w.focus();
+            }
+          } else { b.classList.add('falsch'); setTimeout(function () { b.classList.remove('falsch'); }, 500); urteil.textContent = pos === 1 ? 'تذكّر: الفعل في المكان الثاني.' : 'ليس هذا. جرّب كلمة أخرى.'; }
+        });
+        b.lang = 'de'; wahl.appendChild(b);
+      });
+    }
+    satz();
+  };
+
   TYP.ende = function (k, x) {
     S.fertig = true; merken();
     k.appendChild(el('p', null, 'أنهيت المحاضرة ' + ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة'][L.nr - 1] + ' «' + L.titel + '». الآن تستطيع أن:'));
@@ -209,6 +283,10 @@
     var m = el('p', 'es-mitte es-knoepfe'), naechste = ES.lektionen.filter(function (y) { return y.nr === L.nr + 1; })[0];
     if (naechste) { var a = el('a', 'es-btn weiter', 'المحاضرة التالية: ' + naechste.titel); a.href = '#l' + naechste.nr; m.appendChild(a); }
     else if (ES.bald && ES.bald[0]) k.appendChild(el('p', null, 'المحاضرة القادمة قريبًا: ' + ES.bald[0][0] + '.'));
+    else {
+      var kurs = el('a', 'es-btn weiter', 'ابدأ المستوى A1 معنا'); kurs.href = 'kurse.html'; m.appendChild(kurs);
+      var ueb = el('a', 'es-btn leise', 'تمارين مجّانية'); ueb.href = 'uebungen.html'; m.appendChild(ueb);
+    }
     var z = el('a', 'es-btn leise', 'كل المحاضرات'); z.href = '#'; m.appendChild(z);
     if (CFG.whatsapp) {
       var w = el('a', 'es-btn wa', 'اسأل المحاضر على واتساب'); w.target = '_blank'; w.rel = 'noopener';

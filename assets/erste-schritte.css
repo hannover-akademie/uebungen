@@ -124,3 +124,32 @@ a.es-lektion:hover { border-color: var(--es-gold); background: #fffaf1; }
 .es-regel .zeichen.knopf { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 74px; border: 2px solid var(--es-gold); border-radius: 14px; background: #fff9ee; padding: 4px 2px; line-height: 1.1; }
 .es-regel .zeichen.knopf small { font-size: 16px; margin-top: 4px; }
 .es-regel .zeichen.knopf:hover, .es-regel .zeichen.knopf.spielt { background: var(--es-gold); }
+
+/* Lektion 4–8 */
+.art-der { color: #1f5fbf; font-weight: 800; } .art-die { color: #c0392b; font-weight: 800; } .art-das { color: #1e8a4c; font-weight: 800; } .art-ein { color: #6b4fa0; font-weight: 800; }
+.es-wort .de.lang { font-size: 16px; line-height: 1.4; }
+.es-wahl.drei { grid-template-columns: repeat(3, 1fr); max-width: 480px; margin: 0 auto; }
+.es-wahl.lang { grid-template-columns: repeat(2, 1fr); }
+.es-wahl.lang button { font-size: 20px; min-height: 60px; padding: 6px; }
+.es-wahl button.ar { font-family: inherit; font-size: 19px; font-weight: 700; }
+.es-tabelle td .ar { font-size: 17px; font-weight: 400; color: var(--es-muted); }
+.es-dialog { display: grid; gap: 10px; margin: 6px 0 0; }
+.es-zeile { display: flex; flex-direction: column; max-width: 88%; }
+.es-zeile.a { align-self: flex-start; align-items: flex-start; }
+.es-zeile.b { align-self: flex-end; align-items: flex-end; }
+.es-zeile .wer { font-size: 14px; color: var(--es-muted); font-weight: 700; margin: 0 6px 2px; }
+.es-blase { display: flex; flex-direction: column; gap: 2px; text-align: start; border: 2px solid transparent; border-radius: 16px; padding: 10px 14px; color: inherit; line-height: 1.5; }
+.es-zeile.a .es-blase { background: #eaf1fb; border-start-start-radius: 4px; }
+.es-zeile.b .es-blase { background: #fff3df; border-start-end-radius: 4px; }
+.es-blase:hover, .es-blase.spielt { border-color: var(--es-gold); }
+.es-blase .de { font-size: 19px; font-weight: 700; color: var(--es-navy); text-align: left; }
+.es-blase .ar { font-size: 15px; color: var(--es-muted); }
+.es-satz { min-height: 62px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; border: 2px dashed var(--es-line); border-radius: 14px; padding: 10px; margin: 0 0 14px; }
+.es-satz.ok { border-style: solid; border-color: var(--es-ok); background: #f1fbf5; }
+.es-stein { background: var(--es-navy); color: #fff; border-radius: 10px; padding: 6px 14px; font-size: 21px; font-weight: 700; }
+.es-teile { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.es-teile button { border: 2px solid var(--es-line); background: #fff; border-radius: 10px; padding: 8px 16px; font-size: 21px; font-weight: 700; color: var(--es-navy); min-height: 50px; }
+.es-teile button.weg { visibility: hidden; }
+.es-teile button.falsch { border-color: var(--es-bad); background: #fdecec; }
+.es-satzbau { text-align: center; }
+.es-regel .zeichen.art-der { color: #1f5fbf; } .es-regel .zeichen.art-die { color: #c0392b; } .es-regel .zeichen.art-das { color: #1e8a4c; } .es-regel .zeichen.art-ein { color: #6b4fa0; }
