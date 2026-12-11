@@ -1,18 +1,19 @@
 /* Hannover Sprachakademie – Seite „Übungen“ im Weltraum-Design (nur uebungen.html, body.kosmos)
    Sternenhimmel + Nebel, Glas-Karten mit Neon-Rand, Wahrzeichen Hannovers hinter den farbigen Karten und Kreisen. */
 body.kosmos {
-  --k-tief: #050816; --k-cyan: #38e1ff; --k-violett: #8b5cf6; --k-gold: #ffce00; --k-text: #e8eeff; --k-leise: #a9b6d8;
+  --k-tief: #0a4f8f; --k-tief-2: #0d6bb8; --k-cyan: #38e1ff; --k-violett: #8b5cf6; --k-gold: #ffce00; --k-text: #e8eeff; --k-leise: #d6e8fb;
   color: var(--k-text);
   background:
-    radial-gradient(ellipse 60% 40% at 12% 8%, rgba(139, 92, 246, .28), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 90% 30%, rgba(56, 225, 255, .18), transparent 70%),
-    radial-gradient(ellipse 70% 45% at 40% 95%, rgba(236, 72, 153, .14), transparent 70%),
-    var(--k-tief);
+    radial-gradient(ellipse 60% 40% at 12% 8%, rgba(125, 211, 252, .45), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 90% 30%, rgba(56, 225, 255, .35), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 40% 95%, rgba(167, 139, 250, .30), transparent 70%),
+    linear-gradient(180deg, #0b5ea8 0%, var(--k-tief-2) 45%, var(--k-tief) 100%);
   background-attachment: fixed;
 }
 /* Sterne (zwei Ebenen) und feines Datengitter */
 body.kosmos::before, body.kosmos::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 body.kosmos::before {
+  mix-blend-mode: screen;
   background-image:
     radial-gradient(1.2px 1.2px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, #cfe8ff, transparent),
     radial-gradient(1.4px 1.4px at 160px 60px, #fff, transparent), radial-gradient(1px 1px at 230px 180px, #ffe9a8, transparent),
@@ -35,7 +36,7 @@ body.kosmos > * { position: relative; z-index: 1; }
 body.kosmos > .sm-kopf, body.kosmos > .hauptnav { z-index: 30; }
 
 /* Kopfbild: weicher Übergang in den Weltraum */
-body.kosmos .banner .slides::after { background: linear-gradient(180deg, rgba(5, 8, 22, .15) 0%, rgba(5, 8, 22, .35) 60%, var(--k-tief) 100%); }
+body.kosmos .banner .slides::after { background: linear-gradient(180deg, rgba(5, 30, 70, .1) 0%, rgba(5, 30, 70, .3) 60%, #0b5ea8 100%); }
 
 /* Überschrift */
 body.kosmos .hero h1 {
@@ -47,9 +48,9 @@ body.kosmos .hero p { color: var(--k-leise); }
 
 /* Glas-Karten */
 body.kosmos .card {
-  background: linear-gradient(160deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
-  border: 1px solid rgba(140, 190, 255, .18); border-radius: 22px;
-  box-shadow: 0 0 0 1px rgba(56, 225, 255, .05) inset, 0 20px 50px rgba(0, 0, 0, .45);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .07));
+  border: 1px solid rgba(255, 255, 255, .28); border-radius: 22px;
+  box-shadow: 0 0 0 1px rgba(56, 225, 255, .05) inset, 0 20px 50px rgba(4, 30, 70, .35);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 body.kosmos .card h2 { color: #fff; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; }
@@ -60,7 +61,7 @@ body.kosmos .wt-kopf p { color: var(--k-leise); }
 
 /* Kapitel-Kacheln */
 body.kosmos .kap {
-  background: rgba(10, 18, 42, .72); border: 1px solid rgba(140, 190, 255, .16); color: var(--k-text);
+  background: rgba(6, 45, 95, .55); border: 1px solid rgba(255, 255, 255, .2); color: var(--k-text);
   transition: transform .2s, border-color .2s, box-shadow .2s;
 }
 body.kosmos .kap:hover, body.kosmos .kap:focus-visible {

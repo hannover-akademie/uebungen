@@ -7,6 +7,8 @@ window.HA_CONFIG = {
   // Zertifikat: Name unter der Unterschriftslinie (leer = nur die Funktion)
   zertifikat: { unterschrift: 'Ragab Elnaghi', funktion: 'Akademieleitung und Kursleitung' },
   apiUrl: 'https://script.google.com/macros/s/AKfycbxHLXh0ZC-odt3pExGLlj1qxJBTYPAlWupx0b5GbgJsHgsiD5hbH2jaLdyCrnB8shrH/exec',
+  // Hanna (KI-Gesprächspartnerin): eigene Apps-Script-Web-App (apps-script\hanna\Code.gs). Leer = Hanna zeigt einen Hinweis.
+  hannaUrl: '',
   // Einstufungstest: WhatsApp-Nummer für die Anmeldung (international, ohne + und ohne 00) und optional ein Anmeldeformular
   whatsapp: '201118833314',
   anmeldeUrl: '',
