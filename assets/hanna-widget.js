@@ -152,6 +152,7 @@
   function senden(text) {
     text = String(text || '').replace(/\s+/g, ' ').trim();
     if (!text || laeuft) return;
+    micAus();   // Mikrofon läuft noch → sonst schreibt es denselben Text wieder ins Feld und schickt ihn doppelt
     tonBereit(); laeuft = true; feld.value = ''; groesse(); vor.textContent = ''; stopp();
     var meine = ich(text);
     var w = el('div', 'hw-msg hanna hw-tippt'); w.innerHTML = '<span></span><span></span><span></span>'; chat.appendChild(w); unten();
@@ -322,6 +323,12 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hoert = false, stille = null, gesagt = '', beenden = false;
   if (!SR) mic.hidden = true;
   function micStopp() { beenden = true; clearTimeout(stille); try { rec && rec.stop(); } catch (e) {} }
+  function micAus() {   // beim Senden: sofort aus, nichts mehr ins Feld schreiben, nicht noch einmal senden
+    if (!hoert) return;
+    beenden = true; hoert = false; clearTimeout(stille); gesagt = '';
+    mic.classList.remove('an'); feld.placeholder = modus === 'hilfe' ? (nurDe ? 'Ihre Frage …' : 'اكتب سؤالك …') : 'Schreib auf Deutsch …';
+    if (rec) { rec.onresult = null; rec.onend = null; try { rec.abort(); } catch (e) {} }
+  }
   function micStart() {
     rec = new SR(); rec.lang = modus === 'hilfe' && !nurDe ? 'ar-EG' : 'de-DE'; rec.interimResults = true; rec.continuous = true;
     var basis = gesagt;

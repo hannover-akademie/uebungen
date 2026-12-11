@@ -138,6 +138,7 @@
     text = String(text || '').replace(/\s+/g, ' ').trim();
     if (!text || laeuft) return;
     if (!CFG.hannaUrl) return;
+    micAus();   // Mikrofon läuft noch → sonst schreibt es denselben Text wieder ins Feld und schickt ihn doppelt
     tonBereit(); laeuft = true; feld.value = ''; groesse(); vorschl.textContent = '';
     stopSprechen();
     var meine = blaseIch(text), warte = tippen();
@@ -334,6 +335,12 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hoert = false, stille = null, gesagt = '', beenden = false;
   if (!SR) { mic.disabled = true; mic.title = 'Spracheingabe in diesem Browser nicht möglich – bitte Chrome oder Edge · استخدم Chrome أو Edge للتحدث'; }
   function micStopp() { beenden = true; clearTimeout(stille); try { rec && rec.stop(); } catch (e) {} }
+  function micAus() {   // beim Senden: sofort aus, nichts mehr ins Feld schreiben, nicht noch einmal senden
+    if (!hoert) return;
+    beenden = true; hoert = false; clearTimeout(stille); gesagt = '';
+    mic.classList.remove('an'); status('Online · bereit');
+    if (rec) { rec.onresult = null; rec.onend = null; try { rec.abort(); } catch (e) {} }
+  }
   function micStart() {
     rec = new SR(); rec.lang = modus === 'hilfe' ? 'ar-EG' : 'de-DE'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
     var basis = gesagt;
