@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <title>Hanna – Deutsch sprechen mit KI | Hannover Sprachakademie</title>
+  <link rel="icon" href="assets/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/konto.js"></script>
+  <script src="assets/sprache-de.js?v=20261211q"></script><script src="assets/sprache.js?v=20261211q"></script>
+  <link rel="stylesheet" href="assets/style.css?v=20261207j">
+  <link rel="stylesheet" href="assets/menue.css">
+  <link rel="stylesheet" href="assets/kosmos.css?v=20261211b">
+  <link rel="stylesheet" href="assets/hanna.css?v=20261211a">
+</head>
+<body class="kosmos hanna-seite">
+  <script src="assets/menue.js"></script>
+  <main class="hn-wrap">
+    <section class="hn-kopf">
+      <div class="hn-orb" id="orb" aria-hidden="true"><span class="hn-orb-kern"></span><span class="hn-orb-ring r1"></span><span class="hn-orb-ring r2"></span><b>H</b></div>
+      <div class="hn-wer">
+        <h1>Hanna <small>KI · Hannover Sprachakademie</small></h1>
+        <p class="hn-status" id="status">Online · bereit</p>
+        <p class="ar hn-ar">تحدّث مع هانا بالألمانية كتابةً أو بصوتك. تجيبك على قدر مستواك وتصحّح أخطاءك بالعربية.</p>
+      </div>
+    </section>
+
+    <section class="hn-steuer">
+      <div class="hn-modi" role="tablist" aria-label="Modus">
+        <button type="button" data-modus="gespraech" role="tab">💬 Gespräch<small>محادثة</small></button>
+        <button type="button" data-modus="pruefung" role="tab">🎓 Prüfung Sprechen<small>امتحان شفهي تجريبي</small></button>
+        <button type="button" data-modus="hilfe" role="tab">❓ Fragen zur Website<small>أسئلة عن الموقع</small></button>
+      </div>
+      <div class="hn-zeile">
+        <div class="hn-niveaus" aria-label="Niveau">
+          <button type="button" data-niveau="A1">A1</button><button type="button" data-niveau="A2">A2</button><button type="button" data-niveau="B1">B1</button><button type="button" data-niveau="B2">B2</button><button type="button" data-niveau="C1">C1</button>
+        </div>
+        <label class="hn-schalter"><input type="checkbox" id="vorlesen" checked> 🔊 Vorlesen</label>
+        <label class="hn-schalter"><input type="checkbox" id="uebers" checked> Übersetzung · <span lang="ar">ترجمة</span></label>
+        <button type="button" class="hn-neu" id="neu">↺ Neu</button>
+      </div>
+    </section>
+
+    <section class="hn-chat" id="chat" aria-live="polite" data-ar-lassen></section>
+
+    <div class="hn-vorschlaege" id="vorschlaege" data-ar-lassen></div>
+
+    <form class="hn-eingabe" id="form" autocomplete="off">
+      <button type="button" class="hn-mic" id="mic" title="Sprechen · تحدّث">🎤</button>
+      <textarea id="text" rows="1" maxlength="800" placeholder="Schreib auf Deutsch … · اكتب بالألمانية" dir="auto"></textarea>
+      <button type="submit" class="hn-senden" id="senden" title="Senden · إرسال">➤</button>
+    </form>
+    <p class="hn-hinweis"><span id="rest"></span> <span class="ar">هانا ذكاء اصطناعي وقد تخطئ أحيانًا. لا تكتب بيانات شخصية (رقم الهاتف، العنوان، كلمة المرور). المحادثة لا تُحفظ.</span></p>
+  </main>
+  <script src="config.js?v=20261211h"></script>
+  <script src="assets/hanna.js?v=20261211a"></script>
+</body>
+</html>
