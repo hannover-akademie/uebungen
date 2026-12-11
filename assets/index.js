@@ -25,7 +25,7 @@
         sec.appendChild(grid);
         if (k.final) {
           var f = document.createElement(k.final.fertig ? 'a' : 'div');
-          f.className = 'final-card' + (k.final.fertig ? '' : ' soon');
+          f.className = 'final-card' + (k.final.fertig ? '' : ' soon'); f.setAttribute('data-kurs', k.id);
           if (k.final.fertig) f.href = 'uebung.html?kurs=' + k.id + '&k=final';
           f.innerHTML = '<span class="trophy">🏆</span><span><strong></strong><small></small><em class="ar">امتحان نهائي للمستوى كاملًا: مفردات وقواعد وقراءة وكتابة</em></span><span class="go">' + (k.final.fertig ? 'Starten →' : 'bald') + '</span>';
           f.querySelector('strong').textContent = k.final.titel;

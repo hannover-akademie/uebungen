@@ -1,0 +1,143 @@
+/* Hannover Sprachakademie – Seite „Übungen“ im Weltraum-Design (nur uebungen.html, body.kosmos)
+   Sternenhimmel + Nebel, Glas-Karten mit Neon-Rand, Wahrzeichen Hannovers hinter den farbigen Karten und Kreisen. */
+body.kosmos {
+  --k-tief: #050816; --k-cyan: #38e1ff; --k-violett: #8b5cf6; --k-gold: #ffce00; --k-text: #e8eeff; --k-leise: #a9b6d8;
+  color: var(--k-text);
+  background:
+    radial-gradient(ellipse 60% 40% at 12% 8%, rgba(139, 92, 246, .28), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 90% 30%, rgba(56, 225, 255, .18), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 40% 95%, rgba(236, 72, 153, .14), transparent 70%),
+    var(--k-tief);
+  background-attachment: fixed;
+}
+/* Sterne (zwei Ebenen) und feines Datengitter */
+body.kosmos::before, body.kosmos::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+body.kosmos::before {
+  background-image:
+    radial-gradient(1.2px 1.2px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, #cfe8ff, transparent),
+    radial-gradient(1.4px 1.4px at 160px 60px, #fff, transparent), radial-gradient(1px 1px at 230px 180px, #ffe9a8, transparent),
+    radial-gradient(1.1px 1.1px at 300px 90px, #fff, transparent), radial-gradient(.9px .9px at 360px 220px, #bfe0ff, transparent);
+  background-size: 400px 260px; opacity: .75; animation: k-funkeln 6s ease-in-out infinite alternate;
+}
+body.kosmos::after {
+  background-image:
+    radial-gradient(1.6px 1.6px at 60px 200px, #fff, transparent), radial-gradient(1.3px 1.3px at 420px 70px, #9fe8ff, transparent),
+    radial-gradient(1.2px 1.2px at 600px 300px, #fff, transparent),
+    linear-gradient(rgba(56, 225, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 225, 255, .045) 1px, transparent 1px);
+  background-size: 700px 420px, 700px 420px, 700px 420px, 48px 48px, 48px 48px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%);
+  animation: k-treiben 90s linear infinite;
+}
+@keyframes k-funkeln { from { opacity: .45; } to { opacity: .9; } }
+@keyframes k-treiben { from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; } to { background-position: -700px 420px, -700px 420px, -700px 420px, 0 48px, 48px 0; } }
+body.kosmos > * { position: relative; z-index: 1; }
+body.kosmos > .sm-kopf, body.kosmos > .hauptnav { z-index: 30; }
+
+/* Kopfbild: weicher Übergang in den Weltraum */
+body.kosmos .banner .slides::after { background: linear-gradient(180deg, rgba(5, 8, 22, .15) 0%, rgba(5, 8, 22, .35) 60%, var(--k-tief) 100%); }
+
+/* Überschrift */
+body.kosmos .hero h1 {
+  font-size: 40px; letter-spacing: .3px; color: #fff;
+  background: linear-gradient(90deg, #fff 0%, #9fe8ff 45%, var(--k-gold) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(56, 225, 255, .35));
+}
+body.kosmos .hero p { color: var(--k-leise); }
+
+/* Glas-Karten */
+body.kosmos .card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
+  border: 1px solid rgba(140, 190, 255, .18); border-radius: 22px;
+  box-shadow: 0 0 0 1px rgba(56, 225, 255, .05) inset, 0 20px 50px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+body.kosmos .card h2 { color: #fff; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; }
+body.kosmos .card h2::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--k-cyan); box-shadow: 0 0 10px var(--k-cyan), 0 0 22px var(--k-cyan); flex: none; }
+body.kosmos .wt-kopf h2 { justify-content: center; }
+body.kosmos .wt-kopf h2::before { display: none; }
+body.kosmos .wt-kopf p { color: var(--k-leise); }
+
+/* Kapitel-Kacheln */
+body.kosmos .kap {
+  background: rgba(10, 18, 42, .72); border: 1px solid rgba(140, 190, 255, .16); color: var(--k-text);
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+body.kosmos .kap:hover, body.kosmos .kap:focus-visible {
+  border-color: var(--k-cyan); transform: translateY(-3px); outline: none;
+  box-shadow: 0 0 0 1px var(--k-cyan), 0 0 22px rgba(56, 225, 255, .35), 0 12px 26px rgba(0, 0, 0, .4);
+}
+body.kosmos .kap .nr { background: linear-gradient(135deg, #2563eb, var(--k-violett)); box-shadow: 0 0 14px rgba(139, 92, 246, .55); }
+body.kosmos .kap .t { color: #fff; }
+body.kosmos .kap .s { color: #5cf2b0; }
+body.kosmos .kap.soon .nr { background: #39445e; box-shadow: none; }
+body.kosmos .kap.soon .s { color: var(--k-leise); }
+
+/* Farbige Karten mit Wahrzeichen im Hintergrund */
+body.kosmos .final-card {
+  --glut: 56, 225, 255; --bild: url(bg/hannover-rathaus.jpg); --pos: center 35%;
+  position: relative; overflow: hidden; isolation: isolate; min-height: 96px; padding: 20px 20px;
+  background: linear-gradient(100deg, rgba(5, 10, 28, .94) 0%, rgba(5, 10, 28, .78) 48%, rgba(var(--glut), .22) 100%), var(--bild) var(--pos) / cover no-repeat;
+  border: 1px solid rgba(var(--glut), .55);
+  box-shadow: 0 0 0 1px rgba(var(--glut), .15) inset, 0 0 26px rgba(var(--glut), .28), 0 14px 34px rgba(0, 0, 0, .5);
+  transition: transform .2s, box-shadow .2s;
+}
+body.kosmos .final-card::after {   /* Lichtstreifen, der über die Karte gleitet */
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .13) 50%, transparent 65%);
+  transform: translateX(-100%); animation: k-glanz 6s ease-in-out infinite;
+}
+@keyframes k-glanz { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+body.kosmos .final-card:hover, body.kosmos .final-card:focus-visible { transform: translateY(-3px); outline: none; box-shadow: 0 0 0 1px rgba(var(--glut), .4) inset, 0 0 40px rgba(var(--glut), .5), 0 18px 40px rgba(0, 0, 0, .55); }
+body.kosmos .final-card .trophy { font-size: 40px; filter: drop-shadow(0 0 12px rgba(var(--glut), .8)); }
+body.kosmos .final-card strong { color: #fff; font-size: 21px; text-shadow: 0 0 14px rgba(var(--glut), .7); }
+body.kosmos .final-card small, body.kosmos .final-card em { color: #dbe6ff; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+body.kosmos .final-card .go { background: linear-gradient(135deg, #ffe066, var(--k-gold)); color: #0b1530; box-shadow: 0 0 18px rgba(255, 206, 0, .55); }
+body.kosmos .final-card.einst { --glut: 46, 230, 140; --bild: url(bg/hannover-uni.jpg); --pos: center 40%; }
+body.kosmos .final-card.gramm { --glut: 96, 140, 255; --bild: url(bg/hannover-rathaus.jpg); --pos: center 30%; }
+body.kosmos .final-card[data-kurs="a1"] { --glut: 34, 197, 130; --bild: url(bg/hannover-maschsee.jpg); --pos: center 45%; }
+body.kosmos .final-card[data-kurs="a2"] { --glut: 20, 210, 200; --bild: url(bg/hannover-aegidienkirche.jpg); --pos: center 30%; }
+body.kosmos .final-card[data-kurs="b1"] { --glut: 59, 130, 246; --bild: url(bg/hannover-leineschloss.jpg); --pos: center 40%; }
+body.kosmos .final-card[data-kurs="b2"] { --glut: 139, 92, 246; --bild: url(bg/hannover-uni.jpg); --pos: center 60%; }
+body.kosmos .final-card[data-kurs="c1"] { --glut: 239, 68, 68; --bild: url(bg/hannover-herrenhausen.jpg); --pos: center 35%; }
+body.kosmos .final-card.soon { opacity: .6; }
+
+/* Wortschatz-Kreise: Wahrzeichen + leuchtender Ring */
+body.kosmos .wt-kreise { gap: 28px; margin-top: 26px; }
+body.kosmos .wt-kreis {
+  --bild: url(bg/hannover-rathaus.jpg);
+  background: radial-gradient(circle at 50% 45%, rgba(5, 10, 28, .45), rgba(5, 10, 28, .82) 75%), var(--bild) center / cover no-repeat;
+  border: 2px solid var(--c); isolation: isolate;
+  box-shadow: 0 0 16px var(--c), 0 0 0 6px rgba(5, 8, 22, .9), 0 0 0 7px rgba(255, 255, 255, .08);
+}
+body.kosmos .wt-kreis::before {   /* drehender Neon-Ring */
+  content: ''; position: absolute; inset: -9px; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 60%, var(--c) 85%, #fff 92%, transparent 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: k-dreh 4s linear infinite;
+}
+@keyframes k-dreh { to { transform: rotate(1turn); } }
+body.kosmos .wt-kreis b { text-shadow: 0 0 14px var(--c), 0 2px 6px rgba(0, 0, 0, .8); }
+body.kosmos .wt-kreis small { text-shadow: 0 1px 4px rgba(0, 0, 0, .9); opacity: 1; }
+body.kosmos .wt-kreis[data-kurs="a1"] { --bild: url(bg/hannover-maschsee.jpg); }
+body.kosmos .wt-kreis[data-kurs="a2"] { --bild: url(bg/hannover-aegidienkirche.jpg); }
+body.kosmos .wt-kreis[data-kurs="b1"] { --bild: url(bg/hannover-leineschloss.jpg); }
+body.kosmos .wt-kreis[data-kurs="b2"] { --bild: url(bg/hannover-uni.jpg); }
+body.kosmos .wt-kreis[data-kurs="c1"] { --bild: url(bg/hannover-herrenhausen.jpg); }
+body.kosmos a.wt-kreis:not(.bald):hover, body.kosmos a.wt-kreis:not(.bald):focus-visible { box-shadow: 0 0 30px var(--c), 0 0 0 6px rgba(5, 8, 22, .9), 0 0 0 7px var(--c); }
+
+/* Meinungen-Band und Fuß im Weltraum */
+body.kosmos .s-band-sek { background: transparent; }
+body.kosmos .s-band-sek .s-titel h2 { color: #fff; }
+body.kosmos .foot { color: var(--k-leise); }
+body.kosmos .foot .credits a { color: #9fe8ff; }
+
+@media (max-width: 560px) {
+  body.kosmos .hero h1 { font-size: 30px; }
+  body.kosmos .final-card { padding: 16px 14px; }
+  body.kosmos .wt-kreise { gap: 22px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.kosmos::before, body.kosmos::after, body.kosmos .final-card::after, body.kosmos .wt-kreis::before { animation: none; }
+}
