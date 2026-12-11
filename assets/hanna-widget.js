@@ -74,11 +74,24 @@
   };
 
   // ---------- Anzeige ----------
+  // Seitennamen wie „einstufung.html“ in Antworten → anklickbare Links
+  var SEITEN = { 'index.html': ['Startseite', 'الرئيسية'], 'ueber-uns.html': ['Über uns', 'من نحن'], 'kurse.html': ['Kurse & Preise', 'الدورات والأسعار'], 'termine.html': ['Kurstermine', 'مواعيد الدورات'],
+    'arabisch.html': ['Arabisch & Koran', 'العربية والقرآن'], 'blog.html': ['Blog', 'المدونة'], 'kontakt.html': ['Kontakt', 'تواصل معنا'], 'meinungen.html': ['Meinungen', 'آراء الطلاب'],
+    'uebungen.html': ['Übungen', 'التمارين'], 'einstufung.html': ['Einstufungstest', 'اختبار تحديد المستوى'], 'wortschatz.html': ['Wortschatztrainer', 'تدريب المفردات'],
+    'grammatik.html': ['Grammatiktrainer', 'تدريب القواعد'], 'pruefungen.html': ['Prüfungen', 'الامتحانات'], 'lernstand.html': ['Lernstand', 'لوحتي'] };
+  function mitLinks(p, text) {
+    var teile = String(text).split(/\(?\b([a-z-]+\.html)\b\)?/);
+    teile.forEach(function (s, i) {
+      if (i % 2 && SEITEN[s]) { var a = el('a', 'hw-seite', '🔗 ' + SEITEN[s][nurDe || p.dir === 'ltr' ? 0 : 1]); a.href = s; p.appendChild(a); }
+      else if (s) p.appendChild(document.createTextNode(i % 2 ? s : s));
+    });
+    return p;
+  }
   function unten() { chat.scrollTop = chat.scrollHeight; }
   function hanna(a, warn) {
     var b = el('div', 'hw-msg hanna' + (warn ? ' warn' : ''));
     if (a.de) {
-      var p = el('p', 'hw-de', a.de); p.lang = 'de'; p.dir = 'ltr'; b.appendChild(p);
+      var p = el('p', 'hw-de'); p.lang = 'de'; p.dir = 'ltr'; mitLinks(p, a.de); b.appendChild(p);
       var l = el('div', 'hw-leiste');
       var h = el('button', null, '🔊'); h.type = 'button'; h.title = 'Anhören'; h.onclick = function () { sprechen(a.de); }; l.appendChild(h);
       if (a.ar && !nurDe) {
@@ -86,7 +99,7 @@
         var ub = el('button', null, 'عربي'); ub.type = 'button'; ub.onclick = function () { u.hidden = !u.hidden; unten(); };
         l.appendChild(ub); b.appendChild(l); b.appendChild(u);
       } else b.appendChild(l);
-    } else if (a.ar) { var q = el('p', 'hw-ar haupt', a.ar); q.dir = 'rtl'; q.lang = 'ar'; b.appendChild(q); }
+    } else if (a.ar) { var q = el('p', 'hw-ar haupt'); q.dir = 'rtl'; q.lang = 'ar'; mitLinks(q, a.ar); b.appendChild(q); }
     if (a.link) { var k = el('a', 'hw-link', a.link[0]); k.href = a.link[1]; b.appendChild(k); }
     if (a.tipp && !nurDe) { var t = el('p', 'hw-tipp', '💡 ' + a.tipp); t.dir = 'rtl'; b.appendChild(t); }
     chat.appendChild(b); unten(); return b;
