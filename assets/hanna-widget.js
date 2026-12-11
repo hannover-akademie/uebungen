@@ -113,6 +113,8 @@
       if (m.index > pos) p.appendChild(document.createTextNode(text.slice(pos, m.index)));
       var a = el('a', 'hw-seite', '🔗 ' + (m[1] && !/[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]/.test(m[1]) ? m[1].trim() : linkName(ziel, de))); a.href = ziel;
       if (/^https:/.test(ziel)) { a.target = '_blank'; a.rel = 'noopener'; }
+      // Handy: Fenster deckt alles ab und würde sich auf der neuen Seite wieder öffnen → vorher schließen, damit man die Seite sieht
+      else a.onclick = function () { if (window.matchMedia && matchMedia('(max-width: 600px)').matches) schliessen(); };
       p.appendChild(a); pos = m.index + m[0].length;
     }
     if (pos < text.length) p.appendChild(document.createTextNode(text.slice(pos)));
