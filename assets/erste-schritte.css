@@ -1,0 +1,91 @@
+/* Hannover Sprachakademie – „Erste Schritte“ (ابدأ من الصفر) */
+.es { --es-navy: #12355b; --es-gold: #e8a33d; --es-line: #dde3ee; --es-muted: #5d6779; --es-ok: #1f9d55; --es-bad: #d64545; }
+.es-main, .es-main * { box-sizing: border-box; }
+.es [hidden] { display: none !important; }
+.es-main { max-width: 860px; margin: 0 auto; padding: 18px 14px 60px; font-family: "Cairo", "Segoe UI", Tahoma, sans-serif; color: #1d2433; font-size: 18px; line-height: 1.9; }
+.es-main button { font-family: inherit; cursor: pointer; }
+.es-de { font-family: "Nunito", "Segoe UI", Arial, sans-serif; direction: ltr; unicode-bidi: isolate; }
+
+/* Fortschritt */
+.es-weg { display: flex; gap: 6px; margin: 0 0 16px; }
+.es-weg button { flex: 1; min-height: 36px; border: 0; padding: 0; background: none; }
+.es-weg button span { display: block; height: 10px; border-radius: 6px; background: #d5deea; }
+.es-weg button.fertig span { background: #9fd8b8; }
+.es-weg button.jetzt span { background: var(--es-gold); }
+.es-weg button:disabled { cursor: default; }
+
+.es-karte { background: #fff; border: 1px solid var(--es-line); border-radius: 18px; padding: 22px 20px; }
+.es-schritt { color: var(--es-muted); font-size: 15px; margin: 0; }
+.es-karte h2 { margin: 0 0 8px; font-size: 26px; color: var(--es-navy); line-height: 1.5; }
+.es-karte h2:focus { outline: none; }
+.es-karte p { margin: 0 0 14px; }
+.es-karte p.es-tipp { background: #fff6e6; border-radius: 12px; padding: 10px 14px; margin: 16px 0; }
+.es-warnung { background: #fdecec; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
+
+/* Wörter und Buchstaben */
+.es-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.es-wort { background: #f4f6fb; border: 2px solid transparent; border-radius: 14px; padding: 12px 8px; text-align: center; color: inherit; font-size: 16px; line-height: 1.6; }
+.es-wort:hover, .es-wort.spielt { border-color: var(--es-gold); background: #fff9ee; }
+.es-wort .bild { display: block; font-size: 38px; line-height: 1.3; }
+.es-wort .de { display: block; font-size: 20px; font-weight: 800; color: var(--es-navy); }
+.es-wort .ar { display: block; color: var(--es-muted); font-size: 15px; }
+
+.es-abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; direction: ltr; }
+.es-abc button { min-height: 58px; border: 2px solid var(--es-line); border-radius: 12px; background: #fff; font-size: 24px; font-weight: 800; color: var(--es-navy); font-family: "Nunito", "Segoe UI", Arial, sans-serif; }
+.es-abc button.gehoert { background: #e7f7ee; border-color: #9fd8b8; }
+.es-abc button.an { background: var(--es-navy); border-color: var(--es-navy); color: #fff; }
+.es-buchstabe { display: flex; align-items: center; justify-content: center; gap: 26px; flex-wrap: wrap; background: #f4f6fb; border-radius: 16px; padding: 18px; margin: 0 0 14px; text-align: center; }
+.es-buchstabe .gross { font-size: 72px; font-weight: 800; color: var(--es-navy); line-height: 1.1; }
+.es-buchstabe .name { font-size: 20px; }
+.es-buchstabe .bild { font-size: 56px; line-height: 1.2; }
+.es-buchstabe .wort { font-size: 24px; font-weight: 800; color: var(--es-navy); }
+.es-buchstabe .wort em { font-style: normal; color: #b36b00; }
+
+/* Regeln */
+.es-regeln { display: grid; gap: 10px; }
+.es-regel { display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; border: 1px solid var(--es-line); border-radius: 14px; padding: 12px; }
+.es-regel .zeichen { font-size: 38px; font-weight: 800; text-align: center; color: var(--es-navy); }
+.es-regel p { margin: 0 0 6px; }
+.es-hoer { border: 2px solid var(--es-line); background: #fff; border-radius: 12px; padding: 7px 14px; margin: 3px; font-size: 18px; font-weight: 700; color: var(--es-navy); min-height: 44px; }
+.es-hoer:hover, .es-hoer.spielt { border-color: var(--es-gold); background: #fff9ee; }
+.es-hoer small { color: var(--es-muted); font-weight: 400; font-size: 15px; }
+.es-paar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Name buchstabieren */
+.es-name { width: 100%; font-size: 26px; text-align: center; direction: ltr; padding: 12px; border: 2px solid var(--es-line); border-radius: 14px; font-family: "Nunito", "Segoe UI", Arial, sans-serif; }
+.es-name:focus { outline: none; border-color: var(--es-gold); }
+.es-kacheln { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; direction: ltr; margin: 16px 0; min-height: 84px; }
+.es-kachel { min-width: 54px; border: 2px solid var(--es-line); border-radius: 12px; background: #fff; padding: 6px 8px; text-align: center; color: inherit; }
+.es-kachel b { display: block; font-size: 28px; color: var(--es-navy); font-family: "Nunito", "Segoe UI", Arial, sans-serif; line-height: 1.3; }
+.es-kachel small { color: var(--es-muted); font-size: 14px; }
+.es-kachel.spielt { background: var(--es-navy); border-color: var(--es-navy); } .es-kachel.spielt b, .es-kachel.spielt small { color: #fff; }
+
+/* Spiel */
+.es-spiel { text-align: center; }
+.es-laut { width: 110px; height: 110px; border-radius: 50%; border: 0; background: var(--es-gold); font-size: 46px; margin: 6px auto 14px; display: block; }
+.es-wahl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: ltr; }
+.es-wahl button { min-height: 76px; font-size: 32px; font-weight: 800; border: 2px solid var(--es-line); border-radius: 14px; background: #fff; color: var(--es-navy); }
+.es-wahl button.ok { background: #e7f7ee; border-color: var(--es-ok); color: #146c3a; }
+.es-wahl button.falsch { background: #fdecec; border-color: var(--es-bad); color: #a12b2b; }
+.es-urteil { min-height: 68px; margin: 12px 0 0; }
+
+/* Knöpfe */
+.es-unten { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.es-btn { display: inline-block; border: 0; border-radius: 12px; padding: 12px 26px; min-height: 50px; font-size: 18px; font-weight: 700; background: var(--es-navy); color: #fff; text-decoration: none; text-align: center; line-height: 1.5; }
+.es-btn.weiter { background: var(--es-gold); color: #2a1a00; }
+.es-btn.leise { background: #e6ecf5; color: var(--es-navy); }
+.es-btn.wa { background: #157a42; color: #fff; padding: 11px 26px; }
+.es-mitte { text-align: center; }
+.es-main button:focus-visible, .es-btn:focus-visible { outline: 3px solid #5b9bd5; outline-offset: 2px; }
+.es-liste { padding-inline-start: 22px; margin: 0 0 16px; }
+
+@media (max-width: 520px) {
+  .es-main { font-size: 17px; }
+  .es-karte { padding: 18px 14px; }
+  .es-karte h2 { font-size: 23px; }
+  .es-gitter { grid-template-columns: repeat(2, 1fr); }
+  .es-abc { grid-template-columns: repeat(5, 1fr); }
+  .es-regel { grid-template-columns: 54px 1fr; gap: 10px; }
+  .es-wahl { gap: 7px; } .es-wahl button { min-height: 66px; font-size: 27px; }
+  .es-unten .es-btn { flex: 1; padding: 12px 10px; }
+}
