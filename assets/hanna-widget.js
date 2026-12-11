@@ -180,6 +180,20 @@
   function pcmPuffer(b64, rate) {
     var bin = atob(b64), n = bin.length >> 1, d = new Float32Array(n), i, k;
     for (i = 0; i < n; i++) { var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); d[i] = (v >= 32768 ? v - 65536 : v) / 32768; }
+    // Knall am Ende: Gemini hängt manchmal nach der Stille ein lautes, übersteuertes Geräusch an → dort abschneiden
+    var w0 = Math.max(1, Math.round(rate * 0.02)), nw0 = Math.floor(n / w0), r0 = [], c0 = [], sp = [];
+    for (k = 0; k < nw0; k++) {
+      var s0 = 0, cl = 0;
+      for (i = k * w0; i < (k + 1) * w0; i++) { s0 += d[i] * d[i]; if (d[i] > 0.97 || d[i] < -0.97) cl++; }
+      r0.push(Math.sqrt(s0 / w0)); c0.push(cl); if (r0[k] > 0.05) sp.push(r0[k]);
+    }
+    sp.sort(function (x, y) { return x - y; });
+    var med = sp.length ? sp[sp.length >> 1] : 0.15, grenze = Math.max(0.45, 2.5 * med), ab = Math.max(2, nw0 - 60), klippVorher = 0;
+    for (k = 0; k < ab; k++) if (c0[k] >= 2) klippVorher++;
+    for (k = ab; k < nw0; k++) {
+      var knall = (klippVorher <= 3 && c0[k] >= 2) || r0[k] > grenze;
+      if (knall && (r0[k - 1] < 0.02 || r0[k - 2] < 0.02)) { n = k * w0; break; }
+    }
     // Störgeräusch am Ende entfernen: nach der letzten Pause ein kurzer, leiser oder rauschartiger Rest → abschneiden
     var w = Math.max(1, Math.round(rate * 0.02)), nw = Math.floor(n / w), rms = [], zcr = [], summe = 0, laut = 0;
     for (k = 0; k < nw; k++) {
