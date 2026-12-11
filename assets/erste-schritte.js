@@ -208,6 +208,29 @@
     frage();
   };
 
+  // Verb konjugieren: Stamm + farbige Endung; selbst = Endung erst nach Klick zeigen
+  // Ton je Zeile: erstes Pronomen + Form, z. B. „du kommst“ (gleiche Regel in tools/erste-schritte-audio.ps1)
+  function verbTon(x, f) { return f[0].split(' / ')[0] + ' ' + x.stamm + f[1]; }
+  TYP.verb = function (k, x) {
+    k.appendChild(el('p', null, x.text));
+    var kopf = btn('es-verbkopf', null, function () { sprich(x.verb, kopf); });
+    var v = de('span', 'inf'); v.appendChild(document.createTextNode(x.stamm)); v.appendChild(el('span', 'en', x.verb.slice(x.stamm.length)));
+    kopf.appendChild(el('span', null, '🔊 ')); kopf.appendChild(v); kopf.appendChild(el('span', 'ar', ' = ' + x.ar)); k.appendChild(kopf);
+    var t = el('table', 'es-verb'), tb = el('tbody'), kn = []; t.appendChild(tb);
+    x.formen.forEach(function (f) {
+      var r = el('tr'), offen = !x.selbst;
+      var c1 = el('td', 'pron'); c1.appendChild(de('span', null, f[0]));
+      var c2 = el('td', 'form'), b = btn('es-form', null, function () { if (!offen) { offen = true; end.textContent = f[1]; end.classList.remove('frage'); } sprich(verbTon(x, f), b); });
+      var w = de('span'); w.appendChild(document.createTextNode(x.stamm)); var end = el('b', 'endung' + (offen ? '' : ' frage'), offen ? f[1] : '?'); w.appendChild(end);
+      b.appendChild(w); b.appendChild(el('small', null, '🔊')); c2.appendChild(b);
+      var c3 = el('td', 'ar', f[2]);
+      r.appendChild(c1); r.appendChild(c2); r.appendChild(c3); tb.appendChild(r); kn.push(b);
+    });
+    k.appendChild(t);
+    if (!x.selbst) { var m = el('p', 'es-mitte'); m.appendChild(btn('es-btn leise', '▶ اسمع التصريف كلّه', function () { sprich(x.formen.map(function (f) { return verbTon(x, f); }), kn); })); k.appendChild(m); }
+    tipp(k, x.tipp);
+  };
+
   // Telefonnummer: Ziffern eingeben → jede Ziffer einzeln hören
   var ZIFFER = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
   TYP.nummer = function (k) {

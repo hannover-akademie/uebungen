@@ -164,7 +164,63 @@ window.ES = {
         tipp: 'واجبك لليوم: قل رقم هاتفك وعمرك بالألمانية بصوت عالٍ ثلاث مرّات.' }
     ] },
 
-    { nr: 5, titel: 'التحيّة والتعارف', de: 'Begrüßen und Vorstellen', bild: '👋', schritte: [
+    { nr: 5, titel: 'الضمائر وتصريف الفعل', de: 'Pronomen und Verben', bild: '🔧', schritte: [
+      { typ: 'woerter', titel: 'الضمائر',
+        text: 'قبل أن نتكلّم، نحتاج إلى الضمائر: أنا، أنت، هو، هي … اضغط على كل ضمير واسمع، ثم كرّر.',
+        woerter: [['ich', '🙋', 'أنا'], ['du', '👉', 'أنت / أنتِ'], ['er', '👨', 'هو'], ['sie', '👩', 'هي'], ['es', '🧒', 'هو / هي (لكلمات das)'],
+          ['wir', '👥', 'نحن'], ['ihr', '👫', 'أنتم'], ['sie', '👨‍👩‍👧', 'هم / هنّ'], ['Sie', '🎩', 'حضرتك (رسمي)']],
+        tipp: 'sie الصغيرة لها معنيان: «هي» و«هم». و Sie الكبيرة تعني «حضرتك». ستفهم المعنى من الفعل ومن الجملة.' },
+      { typ: 'regeln', titel: 'أصل الفعل ونهايته',
+        text: 'الفعل في القاموس ينتهي دائمًا تقريبًا بـ en. إذا حذفنا en يبقى «أصل الفعل». بعد ذلك نضيف إلى الأصل نهاية جديدة حسب الضمير.',
+        regeln: [['komm + en', 'الأصل komm، والنهاية en.', [['kommen', 'يأتي']]],
+          ['wohn + en', 'الأصل wohn، والنهاية en.', [['wohnen', 'يسكن']]],
+          ['heiß + en', 'الأصل heiß، والنهاية en.', [['heißen', 'يُسمّى']]],
+          ['lern + en', 'الأصل lern، والنهاية en.', [['lernen', 'يتعلّم']]]] },
+      { typ: 'tabelle', titel: 'النهايات: احفظ هذا الجدول',
+        text: 'هذه النهايات نفسها مع كل الأفعال العادية تقريبًا. احفظها مرّة واحدة، وستصرّف مئات الأفعال!',
+        kopf: ['الضمير', 'النهاية', 'مثال'],
+        zeilen: [['ich', '-e', 'ich komme'], ['du', '-st', 'du kommst'], ['er / sie / es', '-t', 'er kommt'], ['wir', '-en', 'wir kommen'], ['ihr', '-t', 'ihr kommt'], ['sie / Sie', '-en', 'sie kommen']],
+        tipp: 'سهلة للحفظ: e – st – t – en – t – en.' },
+      { typ: 'verb', titel: 'kommen (يأتي)', verb: 'kommen', stamm: 'komm', ar: 'يأتي',
+        text: 'اضغط على كل سطر لتسمعه، ولاحظ النهاية الملوّنة. ومع aus يعني: أنا من …',
+        formen: [['ich', 'e', 'أنا آتي'], ['du', 'st', 'أنت تأتي'], ['er / sie / es', 't', 'هو يأتي / هي تأتي'], ['wir', 'en', 'نحن نأتي'], ['ihr', 't', 'أنتم تأتون'], ['sie / Sie', 'en', 'هم يأتون / حضرتك تأتي']],
+        tipp: 'Ich komme aus Ägypten. = أنا من مصر.' },
+      { typ: 'verb', titel: 'wohnen (يسكن)', verb: 'wohnen', stamm: 'wohn', ar: 'يسكن',
+        text: 'نفس النهايات تمامًا. اضغط على كل سطر واسمع.',
+        formen: [['ich', 'e', 'أنا أسكن'], ['du', 'st', 'أنت تسكن'], ['er / sie / es', 't', 'هو يسكن / هي تسكن'], ['wir', 'en', 'نحن نسكن'], ['ihr', 't', 'أنتم تسكنون'], ['sie / Sie', 'en', 'هم يسكنون / حضرتك تسكن']],
+        tipp: 'Ich wohne in Kairo. = أسكن في القاهرة.' },
+      { typ: 'verb', titel: 'heißen (يُسمّى)', verb: 'heißen', stamm: 'heiß', ar: 'يُسمّى',
+        text: 'انتبه إلى du: الأصل heiß ينتهي بـ ß، لذلك نضيف t فقط، وليس st.',
+        formen: [['ich', 'e', 'اسمي'], ['du', 't', 'اسمك'], ['er / sie / es', 't', 'اسمه / اسمها'], ['wir', 'en', 'اسمنا'], ['ihr', 't', 'اسمكم'], ['sie / Sie', 'en', 'اسمهم / اسم حضرتك']],
+        tipp: 'Ich heiße Mona. = اسمي منى. و du heißt، وليس du heißst.' },
+      { typ: 'verb', titel: 'دورك: صرّف lernen', verb: 'lernen', stamm: 'lern', ar: 'يتعلّم', selbst: true,
+        text: 'قل التصريف بصوت عالٍ أوّلًا، ثم اضغط على السطر لترى النهاية وتسمع إن كنت على صواب.',
+        formen: [['ich', 'e', 'أنا أتعلّم'], ['du', 'st', 'أنت تتعلّم'], ['er / sie / es', 't', 'هو يتعلّم / هي تتعلّم'], ['wir', 'en', 'نحن نتعلّم'], ['ihr', 't', 'أنتم تتعلّمون'], ['sie / Sie', 'en', 'هم يتعلّمون / حضرتك تتعلّم']],
+        tipp: 'Ich lerne Deutsch. = أتعلّم الألمانية.' },
+      { typ: 'regeln', titel: 'سؤال وجواب',
+        text: 'الآن نستعمل الأفعال في أسئلة حقيقية. لاحظ أنّ نهاية الفعل تتغيّر في السؤال والجواب.',
+        regeln: [['kommen', 'من أين؟', [['Woher kommst du?', 'من أين أنت؟'], ['Ich komme aus Ägypten.', 'أنا من مصر.']]],
+          ['wohnen', 'أين؟', [['Wo wohnst du?', 'أين تسكن؟'], ['Ich wohne in Kairo.', 'أسكن في القاهرة.']]],
+          ['heißen', 'ما الاسم؟', [['Wie heißt du?', 'ما اسمك؟'], ['Ich heiße Mona.', 'اسمي منى.']]],
+          ['er / sie', 'عن شخص آخر', [['Woher kommt Lisa?', 'من أين ليزا؟'], ['Sie kommt aus Deutschland.', 'هي من ألمانيا.']]],
+          ['wir', 'عنّا نحن', [['Wir wohnen in Hannover.', 'نسكن في هانوفر.'], ['Wir lernen Deutsch.', 'نتعلّم الألمانية.']]],
+          ['Sie', 'رسمي', [['Woher kommen Sie?', 'من أين حضرتك؟'], ['Wo wohnen Sie?', 'أين تسكن حضرتك؟']]]] },
+      { typ: 'spiel', titel: 'لعبة: أيّ نهاية؟', frage: 'اقرأ الضمير، واختر الفعل الصحيح. بعد الإجابة ستسمع الجملة.', zeigen: true,
+        runden: [['du kommst', 'kommst', ['komme', 'kommst', 'kommt', 'kommen'], 'du ← st: du kommst.', 'du ___ (kommen)'],
+          ['ich wohne', 'wohne', ['wohne', 'wohnst', 'wohnt', 'wohnen'], 'ich ← e: ich wohne.', 'ich ___ (wohnen)'],
+          ['er heißt', 'heißt', ['heiße', 'heißt', 'heißen'], 'er ← t: er heißt.', 'er ___ (heißen)'],
+          ['wir kommen', 'kommen', ['komme', 'kommst', 'kommt', 'kommen'], 'wir ← en: wir kommen.', 'wir ___ (kommen)'],
+          ['ihr wohnt', 'wohnt', ['wohne', 'wohnst', 'wohnt', 'wohnen'], 'ihr ← t: ihr wohnt.', 'ihr ___ (wohnen)'],
+          ['du heißt', 'heißt', ['heiße', 'heißt', 'heißen'], 'du heißt: بعد ß نضيف t فقط.', 'du ___ (heißen)'],
+          ['Sie wohnen', 'wohnen', ['wohne', 'wohnst', 'wohnt', 'wohnen'], 'Sie ← en: Sie wohnen.', 'Sie ___ (wohnen)'],
+          ['ich lerne', 'lerne', ['lerne', 'lernst', 'lernt', 'lernen'], 'ich ← e: ich lerne.', 'ich ___ (lernen)'],
+          ['du lernst', 'lernst', ['lerne', 'lernst', 'lernt', 'lernen'], 'du ← st: du lernst.', 'du ___ (lernen)'],
+          ['sie kommt', 'kommt', ['komme', 'kommst', 'kommt', 'kommen'], 'sie (هي) ← t: sie kommt.', 'sie (هي) ___ (kommen)']] },
+      { typ: 'ende', kann: ['تعرف الضمائر ich و du و er و sie و es و wir و ihr و Sie', 'تعرف أصل الفعل ونهايته', 'تصرّف kommen و wohnen و heißen و lernen', 'تسأل وتجيب: Woher kommst du? Ich komme aus Ägypten.'],
+        tipp: 'واجبك لليوم: صرّف kommen و wohnen بصوت عالٍ مع كل الضمائر، ثم قل ثلاث جمل عن نفسك.' }
+    ] },
+
+    { nr: 6, titel: 'التحيّة والتعارف', de: 'Begrüßen und Vorstellen', bild: '👋', schritte: [
       { typ: 'woerter', titel: 'التحيّة والوداع',
         text: 'هذه أوّل كلمات ستستعملها كل يوم في ألمانيا. اضغط واسمع، ثم كرّر.',
         woerter: [['Guten Morgen!', '🌅', 'صباح الخير'], ['Guten Tag!', '☀️', 'نهارك سعيد'], ['Guten Abend!', '🌆', 'مساء الخير'], ['Gute Nacht!', '🌙', 'تصبح على خير'],
@@ -208,7 +264,7 @@ window.ES = {
         tipp: 'واجبك لليوم: قدّم نفسك بصوت عالٍ: Guten Tag! Ich heiße … Ich komme aus Ägypten.' }
     ] },
 
-    { nr: 6, titel: 'أدوات المعرفة der و die و das', de: 'Der, die, das', bild: '🎨', schritte: [
+    { nr: 7, titel: 'أدوات المعرفة der و die و das', de: 'Der, die, das', bild: '🎨', schritte: [
       { typ: 'regeln', titel: 'ثلاث كلمات تعني «ال»',
         text: 'في العربية نقول «ال» لكل الأسماء. أمّا الألمانية فلها ثلاث أدوات: der و die و das. اضغط على الأداة لتسمعها، ثم اسمع الأمثلة.',
         regeln: [['der', 'نتعلّمها باللون الأزرق.', [['der Mann', 'الرجل'], ['der Tisch', 'الطاولة'], ['der Stuhl', 'الكرسي']], 'der'],
@@ -236,7 +292,7 @@ window.ES = {
         tipp: 'واجبك لليوم: اكتب خمس أشياء في غرفتك مع أداتها، مثل der Tisch و die Lampe، ولوّن الأداة بالأزرق أو الأحمر أو الأخضر.' }
     ] },
 
-    { nr: 7, titel: 'أدوات النكرة ein و eine', de: 'Ein und eine', bild: '🧺', schritte: [
+    { nr: 8, titel: 'أدوات النكرة ein و eine', de: 'Ein und eine', bild: '🧺', schritte: [
       { typ: 'regeln', titel: 'ein و eine',
         text: 'في العربية نقول «طاولة» من دون «ال» عندما نتكلّم عن شيء غير معروف. في الألمانية نستعمل ein أو eine. اضغط على الأداة لتسمعها.',
         regeln: [['ein', 'مع كلمات der و das.', [['ein Mann', 'رجل'], ['ein Kind', 'طفل'], ['ein Tisch', 'طاولة']], 'ein'],
@@ -268,16 +324,16 @@ window.ES = {
         tipp: 'واجبك لليوم: أشِر إلى خمسة أشياء في بيتك وقل: Das ist ein … / Das ist eine …' }
     ] },
 
-    { nr: 8, titel: 'أوّل جملة', de: 'Erste Sätze', bild: '💬', schritte: [
-      { typ: 'regeln', titel: 'أنا، أنت، هو، هي',
-        text: 'هذه الضمائر مع الفعل sein (يكون). اضغط على الضمير لتسمعه، ثم اسمع الجملة.',
+    { nr: 9, titel: 'أوّل جملة', de: 'Erste Sätze', bild: '💬', schritte: [
+      { typ: 'regeln', titel: 'الفعل sein (يكون): فعل خاص',
+        text: 'تعلّمت في المحاضرة الخامسة النهايات e و st و t و en. لكنّ sein فعل خاص لا يتبع القاعدة، فاحفظه كما هو. اضغط على الضمير لتسمعه، ثم اسمع الجملة.',
         regeln: [['ich', 'أنا', [['Ich bin Ahmed.', 'أنا أحمد.']], 'ich'],
           ['du', 'أنت (غير رسمي)', [['Du bist Lisa.', 'أنتِ ليزا.']], 'du'],
           ['er', 'هو', [['Er ist Lehrer.', 'هو معلّم.']], 'er'],
           ['sie', 'هي', [['Sie ist Ärztin.', 'هي طبيبة.']], 'sie'],
           ['wir', 'نحن', [['Wir sind Freunde.', 'نحن أصدقاء.']], 'wir'],
           ['Sie', 'حضرتك (رسمي)', [['Sind Sie Frau Müller?', 'هل حضرتكِ السيّدة مولر؟']], 'Sie']],
-        tipp: 'في العربية نقول «أنا أحمد» من دون فعل. في الألمانية لا بدّ من الفعل: Ich bin Ahmed.' },
+        tipp: 'احفظ: ich bin، du bist، er ist، wir sind، Sie sind. وفي العربية نقول «أنا أحمد» من دون فعل، أمّا في الألمانية فلا بدّ من الفعل: Ich bin Ahmed.' },
       { typ: 'regeln', titel: 'الفعل في المكان الثاني',
         text: 'أهمّ قاعدة في الجملة الألمانية: الفعل يأتي دائمًا في المكان الثاني. اسمع كل جملة وكرّرها.',
         regeln: [['1 · 2', 'Ich + الفعل + الباقي', [['Ich komme aus Ägypten.', 'أنا من مصر.'], ['Ich wohne in Kairo.', 'أسكن في القاهرة.']]],

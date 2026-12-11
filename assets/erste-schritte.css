@@ -153,3 +153,20 @@ a.es-lektion:hover { border-color: var(--es-gold); background: #fffaf1; }
 .es-teile button.falsch { border-color: var(--es-bad); background: #fdecec; }
 .es-satzbau { text-align: center; }
 .es-regel .zeichen.art-der { color: #1f5fbf; } .es-regel .zeichen.art-die { color: #c0392b; } .es-regel .zeichen.art-das { color: #1e8a4c; } .es-regel .zeichen.art-ein { color: #6b4fa0; }
+
+/* Verb-Tabellen (Lektion 5) */
+.es-verbkopf { display: block; margin: 0 auto 12px; border: 2px solid var(--es-gold); background: #fff9ee; border-radius: 14px; padding: 8px 20px; font-size: 26px; color: var(--es-navy); }
+.es-verbkopf .inf { font-weight: 800; }
+.es-verbkopf .en, .es-verb .endung { color: #d35400; }
+.es-verbkopf .ar { font-size: 18px; color: var(--es-muted); }
+.es-verbkopf.spielt { background: var(--es-gold); }
+.es-verb { width: 100%; border-collapse: collapse; }
+.es-verb td { border-bottom: 1px solid var(--es-line); padding: 6px 8px; }
+.es-verb td.pron { font-size: 19px; font-weight: 700; color: var(--es-muted); width: 30%; }
+.es-verb td.ar { font-size: 15px; color: var(--es-muted); }
+.es-form { display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--es-line); background: #fff; border-radius: 10px; padding: 4px 12px; font-size: 21px; color: var(--es-navy); font-weight: 700; min-height: 44px; }
+.es-form:hover, .es-form.spielt { border-color: var(--es-gold); background: #fff9ee; }
+.es-form small { font-size: 14px; }
+.es-verb .endung { font-weight: 800; }
+.es-verb .endung.frage { color: #b0b8c6; }
+@media (max-width: 520px) { .es-verb td.ar { font-size: 13px; } .es-form { font-size: 18px; padding: 4px 8px; } .es-verb td.pron { font-size: 16px; } }
