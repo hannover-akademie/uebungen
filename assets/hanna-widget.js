@@ -157,8 +157,8 @@
     var w = el('div', 'hw-msg hanna hw-tippt'); w.innerHTML = '<span></span><span></span><span></span>'; chat.appendChild(w); unten();
     var vorher = verlauf.slice(-16);
     token().then(function (tok) {
-      return fetch(URL_H, { method: 'POST', body: JSON.stringify({ action: 'hanna', idToken: tok, modus: modus, niveau: niveau, vorname: vorname, verlauf: vorher, text: text }) });
-    }).then(function (r) { return r.json(); }).then(function (j) {
+      return frage(URL_H, JSON.stringify({ action: 'hanna', idToken: tok, modus: modus, niveau: niveau, vorname: vorname, verlauf: vorher, text: text }));
+    }).then(function (j) {
       w.remove();
       if (!j || !j.ok) {
         var c = j && /^(MINUTE|TAG|GESAMT)$/.test(j.text) ? j.text : (j && j.fehler) || 'KI';
@@ -227,6 +227,16 @@
       ch[i] = d[i] * g;
     }
     return buf;
+  }
+  // Antwort holen: hängt Gemini einmal (selten, bis 70 s), nach 18 s abbrechen und einmal neu fragen
+  function frage(url, body) {
+    function versuch(ms) {
+      var ac = window.AbortController ? new AbortController() : null, t = ac ? setTimeout(function () { ac.abort(); }, ms) : 0;
+      return fetch(url, { method: 'POST', body: body, signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(t); return r.json(); });
+    }
+    return versuch(18000).then(function (j) {
+      return j && !j.ok && j.fehler === 'KI' ? versuch(30000) : j;
+    }, function () { return versuch(30000); });
   }
   var lauf = 0;
   function teile(t) {   // 1. Satz sofort holen, Rest parallel → Hanna beginnt schneller
