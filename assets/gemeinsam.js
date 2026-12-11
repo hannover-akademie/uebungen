@@ -174,7 +174,7 @@
       (function next() {
         if (i >= queue.length || run !== lauf) { label(false); return; }
         var q = queue[i++];
-        var u = new SpeechSynthesisUtterance(q.text);
+        var u = new SpeechSynthesisUtterance(String(q.text).replace(/\s*[\u2192\u2190\u21d2\u279c\u2794]\s*/g, ', '));
         u.lang = q.sp.v ? q.sp.v.lang : 'de-DE'; if (q.sp.v) u.voice = q.sp.v; u.pitch = q.sp.pitch; u.rate = (q.rate || 1) * (o.rate || 1);
         u.onend = function () { setTimeout(next, q.pause ? 450 : 60); };
         u.onerror = function () { setTimeout(next, 60); };

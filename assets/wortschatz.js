@@ -71,7 +71,7 @@
     stimme = vs[0] || null;
   }
   if (synth) { stimmeWaehlen(); synth.onvoiceschanged = stimmeWaehlen; }
-  function sprechText(t) { return String(t).replace(/\//g, ' oder ').replace(/…|\.\.\./g, '').replace(/\|/g, '').replace(/_/g, ' Unterstrich ').replace(/@/g, ' at '); }
+  function sprechText(t) { return String(t).replace(/\s*[\u2192\u2190\u21d2\u279c\u2794]\s*/g, ', ').replace(/\//g, ' oder ').replace(/…|\.\.\./g, '').replace(/\|/g, '').replace(/_/g, ' Unterstrich ').replace(/@/g, ' at '); }
   function sprich(t, langsam) {
     if (!synth || !t) return;
     try {

@@ -67,7 +67,7 @@
   function sprich(t, fertig, geschlecht) {
     if (!synth) { if (fertig) fertig(); return; }
     try { synth.cancel(); } catch (e) {}
-    var u = new SpeechSynthesisUtterance(String(t).replace(/[\/…]/g, ', '));
+    var u = new SpeechSynthesisUtterance(String(t).replace(/[\/…]/g, ', ').replace(/\s*[\u2192\u2190\u21d2\u279c\u2794]\s*/g, ', '));
     var v = geschlecht === 'm' ? (mann || stimme) : stimme;
     u.lang = v ? v.lang : 'de-DE'; if (v) u.voice = v; u.rate = 0.95;
     if (geschlecht === 'm' && !mann) u.pitch = 0.75;

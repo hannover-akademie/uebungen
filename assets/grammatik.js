@@ -250,7 +250,7 @@
     if (!synth || !t) { if (opt.ende) opt.ende(); return; }
     try {
       if (!opt.weiter) synth.cancel();
-      var u = new SpeechSynthesisUtterance(rein(t).replace(/___/g, '…'));
+      var u = new SpeechSynthesisUtterance(rein(t).replace(/___/g, '…').replace(/\s*[\u2192\u2190\u21d2\u279c\u2794]\s*/g, ', '));
       var v = stimme(opt.stimme); u.lang = v ? v.lang : 'de-DE'; if (v) u.voice = v;
       u.rate = opt.langsam ? 0.65 : 0.9;
       if (opt.ende) { u.onend = opt.ende; u.onerror = opt.ende; }

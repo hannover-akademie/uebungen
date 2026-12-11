@@ -96,7 +96,7 @@
         if (idx >= spans.length) { ende(); return; }
         var s = spans[idx]; markiere(idx); sichtbar(s);
         var st = stimmen[s.stimme] || stimmen.w;
-        var u = new SpeechSynthesisUtterance(s.textContent);
+        var u = new SpeechSynthesisUtterance(s.textContent.replace(/\s*[\u2192\u2190\u21d2\u279c\u2794]\s*/g, ', '));
         u.lang = st.v ? st.v.lang : 'de-DE'; if (st.v) u.voice = st.v; u.pitch = st.pitch; u.rate = rate;
         u.onend = function () { if (mein !== lauf) return; var p = s.absatzEnde ? 450 : 120; idx++; setTimeout(weiter, p); };
         u.onerror = function () { if (mein !== lauf) return; idx++; setTimeout(weiter, 60); };

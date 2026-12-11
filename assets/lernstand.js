@@ -57,7 +57,7 @@
   if (synth) { stimmeWaehlen(); synth.onvoiceschanged = stimmeWaehlen; }
   function sprich(t) {
     if (!synth || !t) return;
-    try { synth.cancel(); var u = new SpeechSynthesisUtterance(rein(t).replace(/\//g, ' oder ').replace(/…|\.\.\./g, '')); u.lang = stimme ? stimme.lang : 'de-DE'; if (stimme) u.voice = stimme; u.rate = 0.92; synth.speak(u); } catch (e) {}
+    try { synth.cancel(); var u = new SpeechSynthesisUtterance(rein(t).replace(/\s*[\u2192\u2190\u21d2\u279c\u2794]\s*/g, ', ').replace(/\//g, ' oder ').replace(/…|\.\.\./g, '')); u.lang = stimme ? stimme.lang : 'de-DE'; if (stimme) u.voice = stimme; u.rate = 0.92; synth.speak(u); } catch (e) {}
   }
 
   // ---------- Lernstand lesen/schreiben (immer frisch aus dem Speicher) ----------
