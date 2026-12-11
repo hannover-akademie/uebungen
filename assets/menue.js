@@ -17,7 +17,7 @@
   var hier = (location.pathname.split('/').pop() || '').toLowerCase();
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  var kopf = el('header', 'sm-kopf'); kopf.setAttribute('dir', 'rtl');
+  var kopf = el('header', 'sm-kopf'); kopf.setAttribute('dir', (document.documentElement.classList.contains('nur-de') && document.documentElement.hasAttribute('data-de-ltr') ? 'ltr' : 'rtl'));
   var innen = el('div', 'sm-in');
 
   var logo = el('a', 'sm-logo'); logo.href = 'index.html'; logo.title = 'Hannover Sprachakademie';
@@ -67,7 +67,7 @@
     appHilfe();
   };
   function appHilfe() {
-    var huelle = el('div', 'app-hilfe'), box = el('div', 'app-hilfe-box'); box.setAttribute('dir', 'rtl');
+    var huelle = el('div', 'app-hilfe'), box = el('div', 'app-hilfe-box'); box.setAttribute('dir', (document.documentElement.classList.contains('nur-de') && document.documentElement.hasAttribute('data-de-ltr') ? 'ltr' : 'rtl'));
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     var bild = el('img'); bild.src = 'assets/app/icon-192.png'; bild.alt = '';
     box.appendChild(bild); box.appendChild(el('h2', null, 'ثبّت تطبيق أكاديمية هانوفر'));

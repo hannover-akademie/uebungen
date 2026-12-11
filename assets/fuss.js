@@ -5,7 +5,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function link(href, text, neu) { var a = el('a', null, text); a.href = href; if (neu) { a.target = '_blank'; a.rel = 'noopener'; } return a; }
 
-  var f = el('footer', 'sf'); f.setAttribute('dir', 'rtl');
+  var f = el('footer', 'sf'); f.setAttribute('dir', (document.documentElement.classList.contains('nur-de') && document.documentElement.hasAttribute('data-de-ltr') ? 'ltr' : 'rtl'));
   var in_ = el('div', 'sf-in');
 
   var s1 = el('div', 'sf-sp sf-marke');

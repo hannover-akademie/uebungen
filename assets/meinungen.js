@@ -15,10 +15,10 @@
     var st = el('span', 'mn-sterne', '★★★★★'); st.setAttribute('aria-label', '5 من 5'); kopf.appendChild(st);
     kopf.appendChild(el('span', 'mn-quelle ' + m.q, QUELLE[m.q] || ''));
     k.appendChild(kopf);
-    if (m.erfolg) k.appendChild(el('span', 'mn-badge', (ERFOLG_IC[m.tag] || '⭐') + ' ' + m.erfolg));
+    if (m.erfolg) k.appendChild(el('span', 'mn-badge', (ERFOLG_IC[m.tag] || '⭐') + ' ' + m.erfolg)).setAttribute('data-ar-lassen', '');
 
     var body = el('div', 'mn-body');
-    var t = el('blockquote', 'mn-text', m.text); t.setAttribute('dir', 'auto'); body.appendChild(t);
+    var t = el('blockquote', 'mn-text', m.text); t.setAttribute('dir', 'auto'); t.setAttribute('data-ar-lassen', ''); body.appendChild(t);   // echte Zitate bleiben im Original
     if (m.ar) { var u = el('p', 'mn-ueb', m.ar); u.setAttribute('dir', 'rtl'); body.appendChild(u); }
     if (m.de) {
       var d = el('details', 'mn-de'); d.appendChild(el('summary', null, 'رأي آخر له بالألمانية'));
@@ -37,7 +37,7 @@
     var named = !/^طالب/.test(m.name);
     fuss.appendChild(el('span', 'mn-avatar' + (named ? '' : ' anonym'), named ? m.name.charAt(0) : '🎓'));
     var wer = el('div', 'mn-wer');
-    var nb = wer.appendChild(el('b', null, named ? m.name : (m.name === 'طالبة' ? 'طالبة في الأكاديمية' : 'طالب في الأكاديمية'))); nb.setAttribute('dir', 'auto');
+    var nb = wer.appendChild(el('b', null, named ? m.name : (m.name === 'طالبة' ? 'طالبة في الأكاديمية' : 'طالب في الأكاديمية'))); nb.setAttribute('dir', 'auto'); if (named) nb.setAttribute('data-ar-lassen', '');
     var info = [m.info, m.lv ? 'المستوى ' + m.lv : ''].filter(Boolean).join(' · ');
     if (info) wer.appendChild(el('small', null, info));
     fuss.appendChild(wer);

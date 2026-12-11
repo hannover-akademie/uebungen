@@ -276,7 +276,8 @@
     kn.onclick = function () {
       var richtig = pruefer.map(function (f) { return f(); }).filter(Boolean).length;
       var proz = Math.round(richtig / pruefer.length * 100);
-      erg.textContent = 'النتيجة: ' + richtig + ' من ' + pruefer.length + ' (' + proz + '%) · ' + (proz >= 80 ? 'ممتاز! 🎉' : proz >= 60 ? 'جيّد، راجع الأخطاء.' : 'اقرأ النص مرّة أخرى وحاول من جديد.') + ' — الجزء 4: قارن إجابتك بالإجابة النموذجية.';
+      if (window.HA_SPRACHE && window.HA_SPRACHE.nurDe) { erg.dir = 'ltr'; erg.textContent = 'Ergebnis: ' + richtig + ' von ' + pruefer.length + ' (' + proz + ' %) · ' + (proz >= 80 ? 'Sehr gut! 🎉' : proz >= 60 ? 'Gut. Sehen Sie sich die Fehler an.' : 'Lesen Sie den Text noch einmal und versuchen Sie es erneut.') + ' – Teil 4: Vergleichen Sie Ihre Antwort mit der Musterantwort.'; erg.setAttribute('data-ar-lassen', ''); }
+      else erg.textContent = 'النتيجة: ' + richtig + ' من ' + pruefer.length + ' (' + proz + '%) · ' + (proz >= 80 ? 'ممتاز! 🎉' : proz >= 60 ? 'جيّد، راجع الأخطاء.' : 'اقرأ النص مرّة أخرى وحاول من جديد.') + ' — الجزء 4: قارن إجابتك بالإجابة النموذجية.';
       erg.className = 'ak-ergebnis ' + (proz >= 60 ? 'gut' : 'schwach');
       neu.hidden = false;
     };

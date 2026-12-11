@@ -81,3 +81,25 @@
 }
 
 @media print { .sm-kopf, .sf, .sm-app { display: none !important; } }
+
+/* ---------- Sprachmodus auf allen Seiten (assets/sprache.js + sprache-de.js) ---------- */
+.nur-de .ar-weg { display: none !important; }
+.nur-de .s-band-sek { display: none !important; }
+.nur-de .nur-ar-hilfe { display: none !important; }
+/* Erste Wahl der Sprache (Startseite) */
+.ha-wahl, .ha-wahl * { box-sizing: border-box; }
+.ha-wahl { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 25, 45, .6); }
+.ha-wahl-box { width: 100%; max-width: 440px; background: #fff; border-radius: 18px; padding: 26px 22px 20px; text-align: center; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); font-family: Nunito, Cairo, sans-serif; color: #12355b; }
+.ha-wahl-box img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 6px; }
+.ha-wahl-box h2 { margin: 0 0 4px; font-size: 1.35rem; font-weight: 800; }
+.ha-wahl-box p { margin: 0 0 18px; color: #44546a; line-height: 1.6; font-family: Cairo, Nunito, sans-serif; }
+.ha-wahl-knoepfe { display: grid; gap: 10px; }
+.ha-wahl-knoepfe button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 13px 14px; border-radius: 12px; border: 2px solid #12355b; background: #fff; color: #12355b; font: 800 1.08rem/1.3 Nunito, Cairo, sans-serif; cursor: pointer; }
+.ha-wahl-knoepfe button:hover, .ha-wahl-knoepfe button:focus-visible { background: #f2f5fa; outline: none; }
+.ha-wahl-knoepfe button.haupt { background: #12355b; color: #fff; }
+.ha-wahl-knoepfe button.haupt:hover, .ha-wahl-knoepfe button.haupt:focus-visible { background: #1b4a7a; }
+.ha-wahl-knoepfe small { font: 600 .86rem/1.4 Cairo, Nunito, sans-serif; opacity: .85; }
+.ha-wahl-hinweis { margin: 14px 0 0 !important; font-size: .8rem; color: #6b7a90 !important; }
+/* Nur Deutsch auf öffentlichen Seiten: Seite läuft LTR */
+.nur-de[dir="ltr"] .s-zahl b, .nur-de[dir="ltr"] .s-hero .s-de { text-align: left; }
+.nur-de[dir="ltr"] .s-ort { left: auto; right: 18px; }
