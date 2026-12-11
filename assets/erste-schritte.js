@@ -14,9 +14,9 @@
   function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   // Dateiname: Kleinbuchstaben, ä→ae ö→oe ü→ue ß→ss (gleiche Regel in tools/erste-schritte-audio.ps1)
   function slug(w) { return String(w).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, ''); }
-  // Ton-Schlüssel: 'Wort' oder '§X' (Name des Buchstabens X)
-  function tonText(k) { return k.charAt(0) === '§' ? ES.namen[k.slice(1)][0] : k; }
-  function tonDatei(k) { var s = k.charAt(0) === '§' ? 'bst-' + slug(k.slice(1)) : slug(k); return AUD[s] ? 'assets/es-audio/' + s + '.m4a?v=' + AUD[s] : null; }
+  // Ton-Schlüssel: 'Wort', '§X' (Name des Buchstabens X) oder '♪Laut' (nur der Laut, z. B. ♪Ei → laut-ei)
+  function tonText(k) { var c = k.charAt(0); return c === '§' ? ES.namen[k.slice(1)][0] : c === '♪' ? k.slice(1) : k; }
+  function tonDatei(k) { var c = k.charAt(0), s = c === '§' ? 'bst-' + slug(k.slice(1)) : c === '♪' ? 'laut-' + slug(k.slice(1)) : slug(k); return AUD[s] ? 'assets/es-audio/' + s + '.m4a?v=' + AUD[s] : null; }
   function bst(k) { return '§' + k; }
   function kleinAnzeige(b) { return b === 'ß' ? 'ß' : b + ' ' + b.toLowerCase(); }
 
@@ -113,7 +113,10 @@
     k.appendChild(el('p', null, x.text));
     var r = el('div', 'es-regeln');
     x.regeln.forEach(function (z) {
-      var d = el('div', 'es-regel'); d.appendChild(de('div', 'zeichen' + (z[0].length > 3 ? ' lang' : ''), z[0]));
+      var d = el('div', 'es-regel'), zc;
+      if (z[3]) { zc = btn('zeichen knopf es-de' + (z[0].length > 3 ? ' lang' : ''), null, function () { sprich(z[3], zc); }); zc.lang = 'de'; zc.appendChild(el('span', null, z[0])); zc.appendChild(el('small', null, '🔊')); zc.setAttribute('aria-label', 'اسمع صوت ' + z[0]); }
+      else zc = de('div', 'zeichen' + (z[0].length > 3 ? ' lang' : ''), z[0]);
+      d.appendChild(zc);
       var t = el('div'); t.appendChild(el('p', null, z[1])); z[2].forEach(function (w) { t.appendChild(hoerKnopf(w[0], w[1])); }); d.appendChild(t); r.appendChild(d);
     });
     k.appendChild(r); tipp(k, x.tipp);
