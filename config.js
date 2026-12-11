@@ -8,6 +8,7 @@ window.HA_CONFIG = {
   zertifikat: { unterschrift: 'Ragab Elnaghi', funktion: 'Akademieleitung und Kursleitung' },
   apiUrl: 'https://script.google.com/macros/s/AKfycbxHLXh0ZC-odt3pExGLlj1qxJBTYPAlWupx0b5GbgJsHgsiD5hbH2jaLdyCrnB8shrH/exec',
   // Hanna (KI-Gesprächspartnerin): eigene Apps-Script-Web-App (apps-script\hanna\Code.gs). Leer = Hanna zeigt einen Hinweis.
+  hannaWorker: 'https://dry-star-a8f3hanna.ragap7lnaghy66.workers.dev',
   hannaUrl: 'https://script.google.com/macros/s/AKfycbwLGbJBRAEbK11XMxQviabPeBYpxFCLIHbt2t6-fhjZEdU0ZHkoROlF9clDkG1jY6BW/exec',
   // Einstufungstest: WhatsApp-Nummer für die Anmeldung (international, ohne + und ohne 00) und optional ein Anmeldeformular
   whatsapp: '201118833314',

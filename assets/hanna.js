@@ -142,9 +142,19 @@
     stopSprechen();
     var meine = blaseIch(text), warte = tippen();
     status('Hanna schreibt …', 'denkt');
-    var vorher = verlauf.slice(-16);
+    var vorher = verlauf.slice(-16), vorschau = null;
+    function live(t) {   // Antwort erscheint Wort für Wort, solange sie noch geschrieben wird
+      if (!t) return;
+      if (!vorschau) {
+        warte.className = 'hn-msg hanna'; warte.textContent = '';
+        var kopf = el('div', 'hn-msg-kopf'); kopf.appendChild(el('span', 'hn-mini-orb')); kopf.appendChild(el('b', null, 'Hanna')); warte.appendChild(kopf);
+        vorschau = el('p', /[؀-ۿ]/.test(t) ? 'hn-ar-haupt' : 'hn-de'); vorschau.dir = 'auto'; warte.appendChild(vorschau);
+        status('Hanna schreibt …', 'spricht');
+      }
+      vorschau.textContent = t; nachUnten();
+    }
     token().then(function (tok) {
-      return frage(CFG.hannaUrl, JSON.stringify({ action: 'hanna', idToken: tok, modus: modus, niveau: niveau, vorname: vorname, verlauf: vorher, text: text }));
+      return frage(CFG.hannaUrl, JSON.stringify({ action: 'hanna', idToken: tok, modus: modus, niveau: niveau, vorname: vorname, verlauf: vorher, text: text }), live);
     }).then(function (j) {
       warte.remove();
       if (!j || !j.ok) {
@@ -223,15 +233,51 @@
     }
     return buf;
   }
-  // Antwort holen: hängt Gemini einmal (selten, bis 70 s), nach 18 s abbrechen und einmal neu fragen
-  function frage(url, body) {
+  // Antwort holen: zuerst Cloudflare (schnell, Wort für Wort), sonst Apps Script (nach 18 s einmal neu fragen)
+  var WORKER = CFG.hannaWorker || 'https://dry-star-a8f3hanna.ragap7lnaghy66.workers.dev';
+  function frage(url, body, live) {
     function versuch(ms) {
       var ac = window.AbortController ? new AbortController() : null, t = ac ? setTimeout(function () { ac.abort(); }, ms) : 0;
       return fetch(url, { method: 'POST', body: body, signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(t); return r.json(); });
     }
-    return versuch(18000).then(function (j) {
-      return j && !j.ok && j.fehler === 'KI' ? versuch(30000) : j;
-    }, function () { return versuch(30000); });
+    function alt() {
+      return versuch(18000).then(function (j) { return j && !j.ok && j.fehler === 'KI' ? versuch(30000) : j; }, function () { return versuch(30000); });
+    }
+    if (!WORKER || !window.ReadableStream || !window.TextDecoder || !window.AbortController) return alt();
+    var eingabe = ''; try { eingabe = JSON.parse(body).text || ''; } catch (e) {}
+    var ac = new AbortController(), uhr = setTimeout(function () { ac.abort(); }, 15000);
+    return fetch(WORKER, { method: 'POST', body: body, signal: ac.signal }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP');
+      if (/json/.test(r.headers.get('Content-Type') || '')) return r.json().then(function (j) {
+        clearTimeout(uhr);
+        return j && !j.ok && (j.fehler === 'KI' || j.fehler === 'SERVER') ? alt() : j;
+      });
+      var rest = Number(r.headers.get('X-Rest')), rd = r.body.getReader(), dec = new TextDecoder(), ganz = '';
+      return (function weiter() {
+        return rd.read().then(function (x) {
+          if (x.done) return;
+          ganz += dec.decode(x.value, { stream: true });
+          clearTimeout(uhr); uhr = setTimeout(function () { ac.abort(); }, 15000);
+          if (live) live(ganz.split('###')[0].replace(/#{1,2}\s*$/, '').trim());
+          return weiter();
+        });
+      })().then(function () {
+        clearTimeout(uhr);
+        var i = ganz.indexOf('###'), antwort = (i >= 0 ? ganz.slice(0, i) : ganz).trim(), info = {};
+        if (i >= 0) { var s = ganz.slice(i + 3), a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a >= 0 && b > a) { try { info = JSON.parse(s.slice(a, b + 1)); } catch (e) {} } }
+        if (!antwort) throw new Error('LEER');
+        var korr = (Array.isArray(info.korrektur) ? info.korrektur : []).slice(0, 4).filter(function (k) {
+          return k && k.falsch && k.richtig && eingabe.indexOf(String(k.falsch)) >= 0 && String(k.falsch) !== String(k.richtig);
+        });
+        return { ok: true, antwort: antwort, uebersetzung_ar: String(info.uebersetzung_ar || ''), korrektur: korr, tipp_ar: String(info.tipp_ar || ''), rest: isNaN(rest) ? undefined : rest };
+      });
+    }).catch(function () { clearTimeout(uhr); return alt(); });
+  }
+  function stimmeFrage(url, body) {   // Stimme: zuerst Cloudflare, sonst Apps Script
+    function alt() { return fetch(url, { method: 'POST', body: body }).then(function (r) { return r.json(); }); }
+    if (!WORKER) return alt();
+    return fetch(WORKER, { method: 'POST', body: body }).then(function (r) { return r.json(); })
+      .then(function (j) { return j && (j.ok || j.fehler === 'KONTO' || j.fehler === 'LIMIT') ? j : alt(); }, alt);
   }
   var lauf = 0;
   function teile(t) {   // 1. Satz sofort holen, Rest parallel → Hanna beginnt schneller
@@ -242,8 +288,8 @@
   function holen(s) {
     if (tonCache[s]) return Promise.resolve(tonCache[s]);
     return token().then(function (tok) {
-      return fetch(CFG.hannaUrl, { method: 'POST', body: JSON.stringify({ action: 'stimme', idToken: tok, niveau: niveau, text: s.replace(/[→←⇒]/g, ', ') }) });
-    }).then(function (r) { return r.json(); }).then(function (j) {
+      return stimmeFrage(CFG.hannaUrl, JSON.stringify({ action: 'stimme', idToken: tok, niveau: niveau, text: s.replace(/[→←⇒]/g, ', ') }));
+    }).then(function (j) {
       if (!j || !j.ok || !j.audio) return null;
       if (/tonprobe/.test(location.search)) tonProbe(j.audio, j.rate || 24000);
       return (tonCache[s] = pcmPuffer(j.audio, j.rate || 24000));
