@@ -102,3 +102,5 @@
   .hn-chat { max-height: 52vh; }
 }
 @media (prefers-reduced-motion: reduce) { .hn-orb *, .hn-orb, .hn-mic.an { animation: none !important; } }
+.hn-seite { display: inline-block; margin: 2px 3px; padding: 1px 10px; border-radius: 999px; background: #eef3fa; border: 1px solid #c9d7ea; color: #12355b !important; font-weight: 800; font-size: .92em; text-decoration: none; white-space: nowrap; }
+.hn-seite:hover { background: #12355b; color: #fff !important; }

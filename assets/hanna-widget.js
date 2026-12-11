@@ -78,14 +78,47 @@
   var SEITEN = { 'index.html': ['Startseite', 'الرئيسية'], 'ueber-uns.html': ['Über uns', 'من نحن'], 'kurse.html': ['Kurse & Preise', 'الدورات والأسعار'], 'termine.html': ['Kurstermine', 'مواعيد الدورات'],
     'arabisch.html': ['Arabisch & Koran', 'العربية والقرآن'], 'blog.html': ['Blog', 'المدونة'], 'kontakt.html': ['Kontakt', 'تواصل معنا'], 'meinungen.html': ['Meinungen', 'آراء الطلاب'],
     'uebungen.html': ['Übungen', 'التمارين'], 'einstufung.html': ['Einstufungstest', 'اختبار تحديد المستوى'], 'wortschatz.html': ['Wortschatztrainer', 'تدريب المفردات'],
-    'grammatik.html': ['Grammatiktrainer', 'تدريب القواعد'], 'pruefungen.html': ['Prüfungen', 'الامتحانات'], 'lernstand.html': ['Lernstand', 'لوحتي'] };
+    'grammatik.html': ['Grammatiktrainer', 'تدريب القواعد'], 'pruefungen.html': ['Prüfungen', 'الامتحانات'], 'lernstand.html': ['Lernstand', 'لوحتي'],
+    'pruefung.html': ['Prüfungstraining B1', 'التدريب على امتحان B1'], 'pruefung-b1-dtz.html': ['DTZ-Training', 'التدريب على DTZ'], 'pruefung-b1-telc.html': ['telc-B1-Training', 'التدريب على telc B1'],
+    'hanna.html': ['Hanna', 'هانا'], 'konto.html': ['Anmelden', 'تسجيل الدخول'], 'uebung.html': ['Übung', 'التمرين'], 'artikel.html': ['Blog-Artikel', 'مقال'] };
+  // Links in Hannas Antwort: [Name](URL), volle URL oder seite.html – nur eigene Seiten und WhatsApp, sonst bleibt es Text
+  var LINK_RE = /\[([^\]\n]{1,90})\]\(\s*([^\s)]+)\s*\)|(https?:\/\/[^\s<>()\[\]]+[^\s<>()\[\].,;:!?،؟»"'])|\b([a-z-]+\.html(?:\?[\w=&.-]+)?(?:#[\w-]+)?)/g;
+  function linkZiel(u) {
+    if (/^[a-z-]+\.html(\?[\w=&.-]*)?(#[\w-]*)?$/.test(u)) return u;
+    try { var x = new URL(u); } catch (e) { return null; }
+    if (x.protocol !== 'https:') return null;
+    if (x.hostname === 'lernen.hannover-akademie.com' || x.hostname === 'hannover-akademie.github.io') {
+      var s = x.pathname.replace(/^\/(uebungen\/)?/, '') || 'index.html';
+      return /^[a-z0-9-]+\.html$/.test(s) ? s + x.search + x.hash : null;
+    }
+    if (x.hostname === 'wa.me') return x.href;
+    return null;
+  }
+  function linkName(z, de) {
+    var d = z.split(/[?#]/)[0], q = {}; (z.split('?')[1] || '').split('#')[0].split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[p[0]] = decodeURIComponent(p[1] || ''); });
+    if (/^https:\/\/wa\.me/.test(z)) return 'WhatsApp';
+    var K = (q.kurs || q.lv || '').toUpperCase(), N = q.k || q.n;
+    if (d === 'uebung.html' && K) return N === 'final' ? (de ? 'Finaltest ' : 'الاختبار النهائي ') + K : (de ? 'Übung ' + K + ' · Kapitel ' : 'تمارين ' + K + ' · الفصل ') + N;
+    if (d === 'wortschatz.html' && K && N) return (de ? 'Wortschatz ' + K + ' · Kapitel ' : 'المفردات ' + K + ' · الفصل ') + N;
+    if (d === 'artikel.html' && K && N) return (de ? 'Blog ' + K + ' · Artikel ' : 'المدونة ' + K + ' · مقال ') + N;
+    if (d === 'grammatik.html' && q.m) return (de ? 'Grammatik: ' : 'القواعد: ') + q.m;
+    return SEITEN[d] ? SEITEN[d][de ? 0 : 1] : d;
+  }
   function mitLinks(p, text) {
-    var teile = String(text).split(/\(?\b([a-z-]+\.html)\b\)?/);
-    teile.forEach(function (s, i) {
-      if (i % 2 && SEITEN[s]) { var a = el('a', 'hw-seite', '🔗 ' + SEITEN[s][nurDe || p.dir === 'ltr' ? 0 : 1]); a.href = s; p.appendChild(a); }
-      else if (s) p.appendChild(document.createTextNode(i % 2 ? s : s));
-    });
+    text = String(text || ''); var de = nurDe || p.dir === 'ltr', pos = 0, m; LINK_RE.lastIndex = 0;
+    while ((m = LINK_RE.exec(text))) {
+      var roh = m[2] || m[3] || m[4], ziel = linkZiel(roh);
+      if (!ziel) continue;
+      if (m.index > pos) p.appendChild(document.createTextNode(text.slice(pos, m.index)));
+      var a = el('a', 'hw-seite', '🔗 ' + (m[1] ? m[1].trim() : linkName(ziel, de))); a.href = ziel;
+      if (/^https:/.test(ziel)) { a.target = '_blank'; a.rel = 'noopener'; }
+      p.appendChild(a); pos = m.index + m[0].length;
+    }
+    if (pos < text.length) p.appendChild(document.createTextNode(text.slice(pos)));
     return p;
+  }
+  function fuerStimme(t) {   // Links nicht vorlesen: [Name](URL) → Name, URLs weg
+    return String(t || '').replace(/\[([^\]\n]{1,90})\]\(\s*[^\s)]+\s*\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
   }
   function unten() { chat.scrollTop = chat.scrollHeight; }
   function hanna(a, warn) {
@@ -160,8 +193,8 @@
     function live(t) {   // Antwort erscheint Wort für Wort, solange sie noch geschrieben wird
       if (!t) return;
       if (!vorschau) { w.className = 'hw-msg hanna'; w.textContent = ''; vorschau = el('p', /[؀-ۿ]/.test(t) ? 'hw-ar haupt' : 'hw-de'); vorschau.dir = 'auto'; w.appendChild(vorschau); }
-      vorschau.textContent = t; unten();
-      if (!vorgeladen && modus === 'gespraech' && stimmeErlaubt && angemeldet && !/[؀-ۿ]/.test(t)) { var st0 = teile(t); if (st0.length > 1) { vorgeladen = true; holen(st0[0]); } }   // 1. Satz schon vertonen
+      vorschau.textContent = ''; mitLinks(vorschau, t); unten();
+      if (!vorgeladen && modus === 'gespraech' && stimmeErlaubt && angemeldet && !/[؀-ۿ]/.test(t)) { var st0 = teile(fuerStimme(t)); if (st0.length > 1) { vorgeladen = true; holen(st0[0]); } }   // 1. Satz schon vertonen
     }
     token().then(function (tok) {
       return frage(URL_H, JSON.stringify({ action: 'hanna', idToken: tok, modus: modus, niveau: niveau, vorname: vorname, verlauf: vorher, text: text }), live);
@@ -303,7 +336,7 @@
     }).catch(function () { return null; });
   }
   function sprechen(t) {
-    t = String(t || '').trim(); if (!t || !angemeldet) return;
+    t = fuerStimme(t); if (!t || !angemeldet) return;
     tonBereit(); if (!ctx) return;
     stopp(); var nr = lauf, st = teile(t), ps = st.map(holen);
     (function weiter(i) {
