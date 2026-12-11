@@ -84,7 +84,7 @@ table.gr-tabelle { width: 100%; border-collapse: separate; border-spacing: 0; fo
 .gr-perf { font-size: 14px; color: var(--muted); font-style: italic; }
 .gr-verb-ar { margin-inline-start: auto; font-size: 15px; }
 .gr-stufe { font-size: 12px; font-weight: 800; color: #fff; background: var(--akz); border-radius: 8px; padding: 2px 7px; }
-.gr-stufe.s-a1 { background: #22b573; } .gr-stufe.s-a2 { background: #14b8a6; } .gr-stufe.s-b1 { background: #3b82f6; }
+.gr-stufe.s-a1 { background: #22b573; } .gr-stufe.s-a2 { background: #14b8a6; } .gr-stufe.s-b1 { background: #3b82f6; } .gr-stufe.s-b2 { background: #5b3fa8; } .gr-stufe.s-c1 { background: #12355b; }
 .gr-verb .gr-de { font-size: 16px; }
 .gr-leer { text-align: center; }
 

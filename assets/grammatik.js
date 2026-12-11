@@ -1441,14 +1441,15 @@
     });
   }
   function verben() {
-    var stufen = [['alle', 'الكل'], ['a1', 'A1'], ['a2', 'A2'], ['b1', 'B1']], aktiv = 'alle', such = '';
+    var STUFEN = ['a1', 'a2', 'b1', 'b2', 'c1'].filter(function (s) { return D.verben[s] && D.verben[s].length; });
+    var stufen = [['alle', 'الكل']].concat(STUFEN.map(function (s) { return [s, s.toUpperCase()]; })), aktiv = 'alle', such = '';
     var leiste = el('div', 'gr-filter'), liste = el('div', 'gr-verben'), suche = el('input', 'gr-suche');
     suche.type = 'search'; suche.placeholder = D.verbenSuche || 'Verb suchen … · ابحث عن فعل'; suche.oninput = function () { such = suche.value.trim().toLowerCase(); zeichnen(); };
     stufen.forEach(function (s) { var b = btn('gr-chip', s[1], function () { aktiv = s[0]; zeichnen(); }); b.dataset.s = s[0]; leiste.appendChild(b); });
     function zeichnen() {
       [].forEach.call(leiste.children, function (b) { b.classList.toggle('aktiv', b.dataset.s === aktiv); });
       leeren(liste); var n = 0;
-      ['a1', 'a2', 'b1'].forEach(function (st) {
+      STUFEN.forEach(function (st) {
         if (aktiv !== 'alle' && aktiv !== st) return;
         D.verben[st].forEach(function (v) {
           if (such && (v[0] + ' ' + v[1] + ' ' + rein(v[3])).toLowerCase().indexOf(such) < 0) return;
@@ -1672,7 +1673,7 @@
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261211a';
+  sc.src = 'grammatik/' + M + '.js?v=20261211r';
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);
