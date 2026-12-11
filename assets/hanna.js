@@ -209,25 +209,38 @@
     }
     return buf;
   }
-  function abspielen(buf) {
-    stopSprechen();
-    quelle = ctx.createBufferSource(); quelle.buffer = buf; quelle.connect(ctx.destination);
-    quelle.onended = function () { status('Online · bereit'); };
-    status('Hanna spricht …', 'spricht'); quelle.start();
+  var lauf = 0;
+  function teile(t) {   // 1. Satz sofort holen, Rest parallel → Hanna beginnt schneller
+    var m = t.match(/^[\s\S]{12,}?[^\s.]{2}[.!?…](?=\s+[A-ZÄÖÜ„"])/);
+    if (!m || t.length - m[0].length < 15) return [t];
+    return [m[0].trim(), t.slice(m[0].length).trim()];
+  }
+  function holen(s) {
+    if (tonCache[s]) return Promise.resolve(tonCache[s]);
+    return token().then(function (tok) {
+      return fetch(CFG.hannaUrl, { method: 'POST', body: JSON.stringify({ action: 'stimme', idToken: tok, niveau: niveau, text: s.replace(/[→←⇒]/g, ', ') }) });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.audio) return null;
+      return (tonCache[s] = pcmPuffer(j.audio, j.rate || 24000));
+    }).catch(function () { return null; });
   }
   function sprechen(t) {
     t = String(t || '').trim(); if (!t) return;
     tonBereit(); if (!ctx) return;
-    if (tonCache[t]) { abspielen(tonCache[t]); return; }
-    status('Hanna spricht gleich …', 'denkt');
-    token().then(function (tok) {
-      return fetch(CFG.hannaUrl, { method: 'POST', body: JSON.stringify({ action: 'stimme', idToken: tok, niveau: niveau, text: t.replace(/[→←⇒]/g, ', ') }) });
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok || !j.audio) { status('Online · bereit'); return; }
-      tonCache[t] = pcmPuffer(j.audio, j.rate || 24000); abspielen(tonCache[t]);
-    }).catch(function () { status('Online · bereit'); });
+    stopSprechen(); var nr = lauf, st = teile(t), ps = st.map(holen);
+    if (!tonCache[st[0]]) status('Hanna spricht gleich …', 'denkt');
+    (function weiter(i) {
+      if (i >= ps.length) { if (nr === lauf) { status('Online · bereit'); } return; }
+      ps[i].then(function (buf) {
+        if (nr !== lauf) return;
+        if (!buf) { weiter(i + 1); return; }
+        quelle = ctx.createBufferSource(); quelle.buffer = buf; quelle.connect(ctx.destination);
+        quelle.onended = function () { quelle = null; weiter(i + 1); };
+        status('Hanna spricht …', 'spricht');quelle.start();
+      });
+    })(0);
   }
-  function stopSprechen() { try { if (quelle) { quelle.onended = null; quelle.stop(); } } catch (e) {} quelle = null; }
+  function stopSprechen() { lauf++; try { if (quelle) { quelle.onended = null; quelle.stop(); } } catch (e) {} quelle = null; }
 
   // ---------- Sprechen (Mikrofon): hört weiter bis 2,5 s Stille oder erneuter Klick ----------
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hoert = false, stille = null, gesagt = '', beenden = false;
