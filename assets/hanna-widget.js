@@ -1,0 +1,212 @@
+/* Hannover Sprachakademie – Hanna als schwebende Chat-Blase auf allen Seiten (wird von menue.js geladen).
+   Besucher: nur „Fragen“ (Website, Kurse, Preise). Angemeldete Lernende: zusätzlich „Deutsch sprechen“.
+   Nicht auf Prüfungs-/Übungsseiten (siehe menue.js). Verlauf nur im Browser (sessionStorage). */
+(function () {
+  'use strict';
+  if (window.__haHanna) return; window.__haHanna = true;
+  var CFG = window.HA_CONFIG || {};
+  var URL_H = CFG.hannaUrl || 'https://script.google.com/macros/s/AKfycbwLGbJBRAEbK11XMxQviabPeBYpxFCLIHbt2t6-fhjZEdU0ZHkoROlF9clDkG1jY6BW/exec';
+  var FB_KEY = CFG.firebaseApiKey || 'AIzaSyCTdHqyg5wdZC6lQa3HuDCUuHhrSWRKyoE';
+  var nurDe = !!(window.HA_SPRACHE && window.HA_SPRACHE.nurDe);
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function lesen(k, s) { try { return JSON.parse((s || localStorage).getItem(k) || 'null'); } catch (e) { return null; } }
+  function schreiben(k, v, s) { try { (s || localStorage).setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var konto = lesen('ha_konto') || {};
+  var angemeldet = !!(konto.uid && konto.refreshToken && konto.verified);
+  var vorname = String(konto.name || '').split(' ')[0];
+  var st = lesen('ha_hanna_w') || {};
+  var modus = angemeldet && st.modus === 'gespraech' ? 'gespraech' : 'hilfe';
+  var niveau = st.niveau || 'A2';
+  var verlauf = [], laeuft = false;
+
+  // ---------- Aufbau ----------
+  var blase = el('button', 'hw-blase'); blase.type = 'button'; blase.setAttribute('data-ar-lassen', '');
+  blase.setAttribute('aria-label', 'Frag Hanna · اسأل هانا');
+  blase.innerHTML = '<span class="hw-orb"><b>H</b></span><span class="hw-blase-t"><strong>Frag Hanna</strong><small>' + (nurDe ? 'KI-Assistentin' : 'اسأل هانا · مساعدة ذكية') + '</small></span>';
+
+  var panel = el('section', 'hw-panel'); panel.setAttribute('data-ar-lassen', ''); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Hanna'); panel.hidden = true;
+  var kopf = el('header', 'hw-kopf');
+  kopf.innerHTML = '<span class="hw-orb klein"><b>H</b></span><div class="hw-kopf-t"><strong>Hanna</strong><small><i></i>Online · KI-Assistentin</small></div>';
+  var voll = el('a', 'hw-icon', '⤢'); voll.href = 'hanna.html'; voll.title = 'Vollbild · ملء الشاشة';
+  var zu = el('button', 'hw-icon', '✕'); zu.type = 'button'; zu.title = 'Schließen · إغلاق';
+  kopf.appendChild(voll); kopf.appendChild(zu);
+  panel.appendChild(kopf);
+
+  var tabs = el('div', 'hw-tabs');
+  var tH = el('button', null, nurDe ? '❓ Fragen' : '❓ Fragen · أسئلة'); tH.type = 'button';
+  var tG = el('button', null, nurDe ? '💬 Deutsch sprechen' : '💬 Deutsch sprechen · محادثة'); tG.type = 'button';
+  var niv = el('select', 'hw-niv'); ['A1', 'A2', 'B1', 'B2', 'C1'].forEach(function (n) { var o = el('option', null, n); o.value = n; niv.appendChild(o); });
+  niv.value = niveau; niv.title = 'Niveau';
+  tabs.appendChild(tH); tabs.appendChild(tG); tabs.appendChild(niv);
+  panel.appendChild(tabs);
+
+  var chat = el('div', 'hw-chat'); chat.setAttribute('aria-live', 'polite'); panel.appendChild(chat);
+  var vor = el('div', 'hw-vor'); panel.appendChild(vor);
+  var form = el('form', 'hw-form');
+  var mic = el('button', 'hw-mic', '🎤'); mic.type = 'button'; mic.title = 'Sprechen · تحدّث';
+  var feld = el('textarea'); feld.rows = 1; feld.maxLength = 800; feld.dir = 'auto';
+  var send = el('button', 'hw-send', '➤'); send.type = 'submit'; send.title = 'Senden · إرسال';
+  form.appendChild(mic); form.appendChild(feld); form.appendChild(send);
+  panel.appendChild(form);
+  var fuss = el('p', 'hw-fuss', nurDe ? 'Hanna ist eine KI und kann sich irren. Keine persönlichen Daten eingeben.' : 'هانا ذكاء اصطناعي وقد تخطئ. لا تكتب بيانات شخصية.');
+  panel.appendChild(fuss);
+
+  document.body.appendChild(panel); document.body.appendChild(blase);
+  document.documentElement.classList.add('mit-hanna');
+
+  // ---------- Texte ----------
+  function start() {
+    if (modus === 'hilfe') return nurDe
+      ? { de: 'Hallo! Ich bin Hanna, die KI-Assistentin der Hannover Sprachakademie. Fragen Sie mich nach Kursen, Preisen, Terminen oder wo Sie anfangen sollen.' }
+      : { ar: 'مرحبًا! أنا هانا، المساعدة الذكية لأكاديمية هانوفر 👋 اسألني عن الدورات والأسعار والمواعيد، أو من أين تبدأ.' };
+    return { de: 'Hallo' + (vorname ? ' ' + vorname : '') + '! Lass uns Deutsch sprechen. Worüber möchtest du reden?', ar: 'مرحبًا! لنتحدّث بالألمانية. عن أيّ موضوع تريد أن نتكلّم؟' };
+  }
+  var VOR = {
+    hilfe: nurDe ? ['Wo fange ich an?', 'Was kostet der B1-Kurs?', 'Wie melde ich mich an?'] : ['من أين أبدأ؟', 'كم سعر دورة B1؟', 'كيف أسجّل في دورة؟', 'ما مستواي؟'],
+    gespraech: ['Ich möchte mich vorstellen.', 'Was hast du heute gemacht?', 'Lass uns über Essen sprechen.']
+  };
+  var FEHLER = {
+    MINUTE: 'رسائل كثيرة في وقت قصير. انتظر دقيقة ثم أكمل.', TAG: 'وصلت إلى حدّ الرسائل لليوم. نكمل غدًا إن شاء الله! 🌙',
+    GESAMT: 'هانا مشغولة جدًا اليوم. حاول لاحقًا أو راسلنا على واتساب.', KI: 'هانا لا تستطيع الردّ الآن. حاول بعد قليل.',
+    NETZ: 'لا يوجد اتصال. تحقّق من الإنترنت وحاول مرّة أخرى.', KONTO: 'سجّل الدخول لتتحدّث مع هانا بالألمانية.'
+  };
+
+  // ---------- Anzeige ----------
+  function unten() { chat.scrollTop = chat.scrollHeight; }
+  function hanna(a, warn) {
+    var b = el('div', 'hw-msg hanna' + (warn ? ' warn' : ''));
+    if (a.de) {
+      var p = el('p', 'hw-de', a.de); p.lang = 'de'; p.dir = 'ltr'; b.appendChild(p);
+      var l = el('div', 'hw-leiste');
+      var h = el('button', null, '🔊'); h.type = 'button'; h.title = 'Anhören'; h.onclick = function () { sprechen(a.de); }; l.appendChild(h);
+      if (a.ar && !nurDe) {
+        var u = el('p', 'hw-ar', a.ar); u.dir = 'rtl'; u.lang = 'ar'; u.hidden = true;
+        var ub = el('button', null, 'عربي'); ub.type = 'button'; ub.onclick = function () { u.hidden = !u.hidden; unten(); };
+        l.appendChild(ub); b.appendChild(l); b.appendChild(u);
+      } else b.appendChild(l);
+    } else if (a.ar) { var q = el('p', 'hw-ar haupt', a.ar); q.dir = 'rtl'; q.lang = 'ar'; b.appendChild(q); }
+    if (a.link) { var k = el('a', 'hw-link', a.link[0]); k.href = a.link[1]; b.appendChild(k); }
+    if (a.tipp && !nurDe) { var t = el('p', 'hw-tipp', '💡 ' + a.tipp); t.dir = 'rtl'; b.appendChild(t); }
+    chat.appendChild(b); unten(); return b;
+  }
+  function ich(text) { var b = el('div', 'hw-msg ich'); var p = el('p', null, text); p.dir = 'auto'; b.appendChild(p); chat.appendChild(b); unten(); return b; }
+  function korrektur(b, korr) {
+    if (!korr || !korr.length) return;
+    var box = el('div', 'hw-korr');
+    korr.forEach(function (k) {
+      var z = el('div'); z.appendChild(el('s', null, k.falsch)); z.appendChild(document.createTextNode(' → ')); z.appendChild(el('b', null, k.richtig));
+      if (k.erklaerung_ar && !nurDe) { var e = el('small', null, k.erklaerung_ar); e.dir = 'rtl'; z.appendChild(e); }
+      box.appendChild(z);
+    });
+    b.appendChild(box); unten();
+  }
+  function vorschlaege() {
+    vor.textContent = '';
+    if (verlauf.length > 1) return;
+    VOR[modus].forEach(function (s) { var c = el('button', null, s); c.type = 'button'; c.dir = 'auto'; c.onclick = function () { senden(s); }; vor.appendChild(c); });
+  }
+  function aufbauen() {
+    chat.textContent = '';
+    tH.classList.toggle('an', modus === 'hilfe'); tG.classList.toggle('an', modus === 'gespraech');
+    niv.hidden = modus !== 'gespraech';
+    feld.placeholder = modus === 'hilfe' ? (nurDe ? 'Ihre Frage …' : 'اكتب سؤالك …') : 'Schreib auf Deutsch …';
+    hanna(start());
+    verlauf = lesen('ha_hanna_w_' + modus, sessionStorage) || [];
+    verlauf.forEach(function (v) { if (v.r === 'u') ich(v.t); else hanna(/[؀-ۿ]/.test(v.t) ? { ar: v.t } : { de: v.t, ar: v.ar }); });
+    vorschlaege();
+  }
+  function merken() { schreiben('ha_hanna_w', { modus: modus, niveau: niveau }); schreiben('ha_hanna_w_' + modus, verlauf.slice(-30), sessionStorage); }
+
+  // ---------- Anmeldung (nur wenn vorhanden) ----------
+  function token() {
+    if (!angemeldet) return Promise.resolve('');
+    var t = lesen('ha_tok', sessionStorage);
+    if (t && t.uid === konto.uid && t.bis > Date.now()) return Promise.resolve(t.id);
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FB_KEY), {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(konto.refreshToken)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.id_token) return '';
+      if (j.refresh_token && j.refresh_token !== konto.refreshToken) { var k = lesen('ha_konto'); if (k && k.uid === konto.uid) { k.refreshToken = j.refresh_token; konto.refreshToken = j.refresh_token; schreiben('ha_konto', k); } }
+      schreiben('ha_tok', { uid: konto.uid, id: j.id_token, bis: Date.now() + 50 * 60000 }, sessionStorage);
+      return j.id_token;
+    }).catch(function () { return ''; });
+  }
+
+  // ---------- Senden ----------
+  function senden(text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!text || laeuft) return;
+    laeuft = true; feld.value = ''; groesse(); vor.textContent = ''; stopp();
+    var meine = ich(text);
+    var w = el('div', 'hw-msg hanna hw-tippt'); w.innerHTML = '<span></span><span></span><span></span>'; chat.appendChild(w); unten();
+    var vorher = verlauf.slice(-16);
+    token().then(function (tok) {
+      return fetch(URL_H, { method: 'POST', body: JSON.stringify({ action: 'hanna', idToken: tok, modus: modus, niveau: niveau, vorname: vorname, verlauf: vorher, text: text }) });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      w.remove();
+      if (!j || !j.ok) {
+        var c = j && /^(MINUTE|TAG|GESAMT)$/.test(j.text) ? j.text : (j && j.fehler) || 'KI';
+        hanna(c === 'KONTO' ? { ar: FEHLER.KONTO, link: ['تسجيل الدخول ←', 'konto.html?weiter=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html')] } : { ar: FEHLER[c] || FEHLER.KI }, true);
+        return;
+      }
+      if (modus === 'gespraech') korrektur(meine, j.korrektur);
+      var istAr = /[؀-ۿ]/.test(j.antwort || '');
+      hanna(istAr ? { ar: j.antwort, tipp: j.tipp_ar } : { de: j.antwort, ar: j.uebersetzung_ar, tipp: j.tipp_ar });
+      verlauf.push({ r: 'u', t: text }); verlauf.push({ r: 'h', t: j.antwort || '', ar: j.uebersetzung_ar || '' }); merken();
+      if (!istAr && modus === 'gespraech' && stimmeErlaubt) sprechen(j.antwort);
+    }).catch(function () { w.remove(); hanna({ ar: FEHLER.NETZ }, true); })
+      .then(function () { laeuft = false; });
+  }
+
+  // ---------- Stimme ----------
+  var stimme = null, stimmeErlaubt = false;
+  function waehlen() { var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], de = vs.filter(function (v) { return /^de/i.test(v.lang); }); stimme = de.filter(function (v) { return /Katja|Hedda|Amala|Seraphina|Vicki|Anna|Petra|Google Deutsch|female/i.test(v.name); })[0] || de[0] || null; }
+  if (window.speechSynthesis) { waehlen(); speechSynthesis.onvoiceschanged = waehlen; }
+  function sprechen(t) {
+    if (!window.speechSynthesis || !t) return; speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(t).replace(/[→←⇒]/g, ', ').replace(/[„“"]/g, '')); u.lang = 'de-DE'; if (stimme) u.voice = stimme;
+    u.rate = niveau === 'A1' ? 0.85 : niveau === 'A2' ? 0.92 : 1; speechSynthesis.speak(u);
+  }
+  function stopp() { if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, hoert = false;
+  if (!SR) mic.hidden = true;
+  mic.onclick = function () {
+    if (hoert && rec) { rec.stop(); return; }
+    stopp(); stimmeErlaubt = true;
+    rec = new SR(); rec.lang = modus === 'hilfe' && !nurDe ? 'ar-EG' : 'de-DE'; rec.interimResults = true;
+    var fertig = '';
+    rec.onresult = function (ev) { var z = ''; fertig = ''; for (var i = 0; i < ev.results.length; i++) { if (ev.results[i].isFinal) fertig += ev.results[i][0].transcript; else z += ev.results[i][0].transcript; } feld.value = (fertig + ' ' + z).trim(); groesse(); };
+    rec.onstart = function () { hoert = true; mic.classList.add('an'); };
+    rec.onend = function () { hoert = false; mic.classList.remove('an'); if (fertig.trim()) senden(feld.value); };
+    try { rec.start(); } catch (e) {}
+  };
+
+  // ---------- Bedienung ----------
+  function groesse() { feld.style.height = 'auto'; feld.style.height = Math.min(feld.scrollHeight, 110) + 'px'; }
+  feld.addEventListener('input', groesse);
+  feld.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); senden(feld.value); } });
+  form.addEventListener('submit', function (e) { e.preventDefault(); senden(feld.value); });
+  var gebaut = false;
+  function oeffnen() {
+    if (!gebaut) { aufbauen(); gebaut = true; }
+    panel.hidden = false; blase.classList.add('offen'); document.documentElement.classList.add('hw-auf');
+    setTimeout(function () { feld.focus(); }, 50);
+    schreiben('ha_hanna_w_offen', 1, sessionStorage);
+  }
+  function schliessen() { panel.hidden = true; blase.classList.remove('offen'); document.documentElement.classList.remove('hw-auf'); stopp(); schreiben('ha_hanna_w_offen', 0, sessionStorage); blase.focus(); }
+  blase.onclick = function () { if (panel.hidden) oeffnen(); else schliessen(); };
+  zu.onclick = schliessen;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) schliessen(); });
+  tH.onclick = function () { if (laeuft || modus === 'hilfe') return; modus = 'hilfe'; merken(); stopp(); aufbauen(); };
+  tG.onclick = function () {
+    if (laeuft || modus === 'gespraech') return;
+    if (!angemeldet) { hanna({ ar: FEHLER.KONTO, de: nurDe ? 'Bitte melden Sie sich an, um mit Hanna Deutsch zu sprechen.' : '', link: [nurDe ? 'Anmelden →' : 'تسجيل الدخول ←', 'konto.html?weiter=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html')] }, true); return; }
+    modus = 'gespraech'; stimmeErlaubt = true; merken(); stopp(); aufbauen();
+  };
+  niv.onchange = function () { niveau = niv.value; verlauf = []; merken(); aufbauen(); };
+  if (lesen('ha_hanna_w_offen', sessionStorage) === 1) oeffnen();
+})();
