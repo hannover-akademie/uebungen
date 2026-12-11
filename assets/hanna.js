@@ -142,7 +142,7 @@
     stopSprechen();
     var meine = blaseIch(text), warte = tippen();
     status('Hanna schreibt …', 'denkt');
-    var vorher = verlauf.slice(-16), vorschau = null;
+    var vorher = verlauf.slice(-16), vorschau = null, vorgeladen = false;
     function live(t) {   // Antwort erscheint Wort für Wort, solange sie noch geschrieben wird
       if (!t) return;
       if (!vorschau) {
@@ -152,6 +152,7 @@
         status('Hanna schreibt …', 'spricht');
       }
       vorschau.textContent = t; nachUnten();
+      if (!vorgeladen && $('vorlesen').checked && !/[؀-ۿ]/.test(t)) { var st0 = teile(t); if (st0.length > 1) { vorgeladen = true; holen(st0[0]); } }   // 1. Satz schon vertonen
     }
     token().then(function (tok) {
       return frage(CFG.hannaUrl, JSON.stringify({ action: 'hanna', idToken: tok, modus: modus, niveau: niveau, vorname: vorname, verlauf: vorher, text: text }), live);
@@ -285,7 +286,13 @@
     if (!m || t.length - m[0].length < 15) return [t];
     return [m[0].trim(), t.slice(m[0].length).trim()];
   }
-  function holen(s) {
+  var tonWartet = {};
+  function holen(s) {   // gleiche Anfrage nicht doppelt schicken (Vorladen während des Schreibens)
+    if (tonCache[s]) return Promise.resolve(tonCache[s]);
+    if (!tonWartet[s]) tonWartet[s] = holenNeu(s).then(function (b) { delete tonWartet[s]; return b; });
+    return tonWartet[s];
+  }
+  function holenNeu(s) {
     if (tonCache[s]) return Promise.resolve(tonCache[s]);
     return token().then(function (tok) {
       return stimmeFrage(CFG.hannaUrl, JSON.stringify({ action: 'stimme', idToken: tok, niveau: niveau, text: s.replace(/[→←⇒]/g, ', ') }));
