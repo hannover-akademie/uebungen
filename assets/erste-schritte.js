@@ -380,7 +380,7 @@
 
   TYP.ende = function (k, x) {
     S.fertig = true; merken();
-    k.appendChild(el('p', null, 'أنهيت المحاضرة ' + ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'][L.nr - 1] + ' «' + L.titel + '». الآن تستطيع أن:'));
+    k.appendChild(el('p', null, 'أنهيت المحاضرة ' + ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة', 'الرابعة عشرة', 'الخامسة عشرة'][L.nr - 1] + ' «' + L.titel + '». الآن تستطيع أن:'));
     var u = el('ul', 'es-liste'); x.kann.forEach(function (t) { u.appendChild(el('li', null, t)); }); k.appendChild(u);
     tipp(k, x.tipp);
     var m = el('p', 'es-mitte es-knoepfe'), naechste = ES.lektionen.filter(function (y) { return y.nr === L.nr + 1; })[0];
