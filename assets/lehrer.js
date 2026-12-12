@@ -1,6 +1,7 @@
 /* Hannover Sprachakademie – Lehrerbereich (nur mit Lehrercode).
    Inhalte kommen vom Server (Aktion „lehrer“, verschlüsselt in data/k/l-*.txt) – nie im öffentlichen Code.
-   Typen: hoeren · lesen · sprechen · quiz · luecken · bilder · sortieren · puzzle · zahlen · buchstabieren · memory.
+   Typen: hoeren · lesen · sprechen · quiz · luecken · bilder · sortieren · puzzle · zahlen · buchstabieren · memory
+          · gespraech (Frage → Satzanfang → Musterantwort → Nachfragen) · rollenspiel · umfrage · uhr.
    Werkzeuge: Namensrad, Timer, Punkte. */
 (function () {
   'use strict';
@@ -11,7 +12,8 @@
   var TYP = {
     hoeren: ['🎧', 'استماع'], lesen: ['📖', 'قراءة'], sprechen: ['🗣️', 'محادثة'], quiz: ['❓', 'أسئلة'],
     luecken: ['✏️', 'أكمل الفراغ'], bilder: ['🖼️', 'صور'], sortieren: ['🗂️', 'تصنيف'], puzzle: ['🧩', 'ترتيب الجمل'],
-    zahlen: ['🔢', 'أرقام'], memory: ['🃏', 'لعبة الذاكرة'], buchstabieren: ['🔤', 'تهجئة']
+    zahlen: ['🔢', 'أرقام'], memory: ['🃏', 'لعبة الذاكرة'], buchstabieren: ['🔤', 'تهجئة'],
+    gespraech: ['💬', 'محادثة موجّهة'], rollenspiel: ['🎭', 'تمثيل أدوار'], umfrage: ['👥', 'استطلاع في الفصل'], uhr: ['🕒', 'الساعة']
   };
   var FEHLER = {
     CODE: 'الرمز غير صحيح. تأكّد منه أو اطلبه من إدارة الأكاديمية.',
@@ -163,7 +165,7 @@
     var buehne = el('div', 'lb-buehne');
     root.appendChild(buehne);
     var f = { quiz: frageKarten, sprechen: frageKarten, luecken: frageKarten, bilder: bilder, sortieren: sortieren, puzzle: puzzle, lesen: lesen, hoeren: hoeren,
-      zahlen: zahlen, memory: memory, buchstabieren: buchstabieren }[sp.typ];
+      zahlen: zahlen, memory: memory, buchstabieren: buchstabieren, gespraech: gespraech, rollenspiel: rollenspiel, umfrage: umfrage, uhr: uhr }[sp.typ];
     if (f) f(buehne, sp); else buehne.appendChild(el('p', '', 'نوع غير معروف'));
   }
   var teamZahlen = [];
@@ -565,6 +567,238 @@
     r.appendChild(btn('من جديد', '', function () { spiel(S.nr); }));
     b.appendChild(r);
     zeigeZug();
+  }
+
+  // ---------------------------------------------------------------- Redemittel-Kasten (aufklappbar)
+  function redemittelBox(b, liste, titel) {
+    if (!liste || !liste.length) return null;
+    var box = el('div', 'lb-redemittel');
+    box.appendChild(btn('💡 ' + (titel || 'تعبيرات مفيدة'), 'lb-leise', function () { box.classList.toggle('offen'); }));
+    var ul = el('ul', '');
+    liste.forEach(function (r) { ul.appendChild(de('li', '', r)); });
+    box.appendChild(ul); b.appendChild(box);
+    return box;
+  }
+  function sprich(text, g) { stopTon(); tonAktiv = { stop: false }; tts(text, null, g); }
+
+  // ---------------------------------------------------------------- Gespräch: Frage → Satzanfang → Musterantwort → Nachfragen
+  function gespraech(b, sp) {
+    redemittelBox(b, sp.redemittel);
+    var n = 0, schritt = 0, items = sp.items, zuletzt = '';
+    var karte = el('div', 'lb-frage lb-gespraech'), zahl = el('p', 'lb-zaehler'), frage = de('p', 'lb-gross'),
+      hilfe = de('p', 'lb-hilfe'), antwort = de('p', 'lb-antwort'), nach = el('div', 'lb-nachfragen');
+    antwort.setAttribute('data-label', 'إجابة نموذجية');
+    [zahl, frage, hilfe, antwort, nach].forEach(function (x) { karte.appendChild(x); });
+    var r = el('div', 'lb-reihe lb-mitte');
+    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
+    var hilfeBtn = btn('💡 بداية الجملة', '', function () { hilfe.classList.add('sichtbar'); });
+    var auf = btn('', 'lb-haupt', function () { schrittWeiter(); });
+    var ton = btn('🔊', '', function () { if (zuletzt) sprich(zuletzt); });
+    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    [zurueck, hilfeBtn, auf, ton, weiter].forEach(function (x) { r.appendChild(x); });
+    b.appendChild(karte); b.appendChild(r);
+    b.appendChild(el('p', 'lb-hinweis', '👥 بعد كل إجابة: يطرح الطالب السؤال نفسه على زميله، ثم يسأله سؤال متابعة من عنده.'));
+    function schritte(it) { var s = ['antwort']; (it.nach || []).forEach(function (x, k) { s.push('f' + k, 'a' + k); }); return s; }
+    function beschriften() {
+      var k = schritte(items[n])[schritt];
+      if (!k) auf.textContent = n < items.length - 1 ? 'السؤال التالي ←' : '✓ انتهت الأسئلة';
+      else if (k === 'antwort') auf.textContent = 'إظهار الإجابة النموذجية';
+      else if (k.charAt(0) === 'f') auf.textContent = '↪ سؤال متابعة';
+      else auf.textContent = 'إظهار الإجابة';
+    }
+    function zeige() {
+      var it = items[n]; schritt = 0; stopTon();
+      zahl.textContent = (n + 1) + ' / ' + items.length;
+      frage.textContent = it.f; zuletzt = it.f;
+      hilfe.textContent = it.hilfe ? '💡 ' + it.hilfe : ''; hilfe.className = 'lb-hilfe'; hilfeBtn.style.display = it.hilfe ? '' : 'none';
+      antwort.textContent = ''; antwort.className = 'lb-antwort';
+      nach.innerHTML = '';
+      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1;
+      beschriften();
+    }
+    function schrittWeiter() {
+      var it = items[n], k = schritte(it)[schritt];
+      if (!k) { if (n < items.length - 1) { n++; zeige(); } return; }
+      if (k === 'antwort') { antwort.textContent = it.a; antwort.className = 'lb-antwort sichtbar'; zuletzt = it.a; }
+      else {
+        var x = it.nach[+k.slice(1)];
+        if (k.charAt(0) === 'f') {
+          var z = el('div', 'lb-nf');
+          z.appendChild(de('p', 'lb-nf-frage', '↪ ' + x[0]));
+          z.appendChild(de('p', 'lb-nf-antwort'));
+          nach.appendChild(z); zuletzt = x[0];
+        } else {
+          var a = nach.lastChild.querySelector('.lb-nf-antwort');
+          a.textContent = x[1]; a.className = 'lb-nf-antwort sichtbar'; zuletzt = x[1];
+        }
+      }
+      schritt++; beschriften();
+    }
+    aktion = schrittWeiter;
+    zeige();
+  }
+
+  // ---------------------------------------------------------------- Rollenspiel: Situation, Rollenkarten, Musterdialog
+  function rollenspiel(b, sp) {
+    var sit = el('div', 'lb-situation');
+    sit.appendChild(de('p', 'lb-sit-de', sp.situation));
+    if (sp.situation_ar) sit.appendChild(el('p', 'lb-sit-ar', sp.situation_ar));
+    b.appendChild(sit);
+    if (sp.info) {
+      var inf = de('div', 'lb-info');
+      sp.info.split('\n').forEach(function (z) { inf.appendChild(de('p', '', z)); });
+      b.appendChild(inf);
+    }
+    var rollen = el('div', 'lb-rollen');
+    sp.rollen.forEach(function (ro, k) {
+      var c = el('div', 'lb-rolle t' + k);
+      c.appendChild(de('h3', '', ro.name));
+      var ul = el('ul', 'lb-rollen-aufgaben');
+      ro.aufgaben.forEach(function (a) { ul.appendChild(de('li', '', a)); });
+      c.appendChild(ul);
+      redemittelBox(c, ro.redemittel, 'تعبيرات مساعدة');
+      rollen.appendChild(c);
+    });
+    b.appendChild(rollen);
+    b.appendChild(el('h3', 'lb-unter', 'حوار نموذجي: بعد أن يمثّل الطلاب الموقف، يظهر سطرًا سطرًا.'));
+    var dlg = el('div', 'lb-skript offen'), zeilen = [];
+    sp.dialog.forEach(function (z) {
+      var p = de('p', 'lb-skriptzeile verdeckt');
+      p.appendChild(el('b', '', z[0] + ': ')); p.appendChild(document.createTextNode(z[1]));
+      zeilen.push(p); dlg.appendChild(p);
+    });
+    b.appendChild(dlg);
+    var r = el('div', 'lb-reihe lb-mitte');
+    r.appendChild(btn('السطر التالي', 'lb-haupt', function () { naechste(); }));
+    r.appendChild(btn('إظهار الكل', '', function () { zeilen.forEach(function (p) { p.classList.remove('verdeckt'); }); }));
+    r.appendChild(btn('إخفاء', '', function () { stopTon(); markiere(-1); zeilen.forEach(function (p) { p.classList.add('verdeckt'); }); }));
+    r.appendChild(btn('▶ استمع للحوار', '', function () { abspielen(); }));
+    r.appendChild(btn('⏹', '', function () { stopTon(); markiere(-1); }));
+    b.appendChild(r);
+    function g(z) { return (sp.sprecher || {})[z[0]] || 'w'; }
+    function markiere(i) { zeilen.forEach(function (p, k) { p.classList.toggle('jetzt', k === i); }); }
+    function naechste() {
+      for (var i = 0; i < zeilen.length; i++) if (zeilen[i].classList.contains('verdeckt')) {
+        zeilen[i].classList.remove('verdeckt'); markiere(i); sprich(sp.dialog[i][2] || sp.dialog[i][1], g(sp.dialog[i])); return;
+      }
+    }
+    function abspielen() {
+      stopTon();
+      var lauf = tonAktiv = { stop: false }, i = 0;
+      function weiter() {
+        if (lauf.stop || i >= sp.dialog.length) { markiere(-1); return; }
+        zeilen[i].classList.remove('verdeckt'); markiere(i);
+        var z = sp.dialog[i];
+        tts(z[2] || z[1], einmal(function () { i++; setTimeout(weiter, 450); }), g(z));
+      }
+      weiter();
+    }
+    aktion = naechste;
+  }
+
+  // ---------------------------------------------------------------- Umfrage: „Finde jemanden, der …“
+  function umfrage(b, sp) {
+    var g = el('div', 'lb-umfrage'), karten = [];
+    sp.items.forEach(function (it, k) {
+      var c = el('button', 'lb-ukarte'); c.type = 'button';
+      c.appendChild(el('span', 'lb-unr', String(k + 1)));
+      c.appendChild(de('span', 'lb-usatz', it[0]));
+      c.appendChild(de('span', 'lb-ufrage', it[1]));
+      if (it[2]) c.appendChild(de('span', 'lb-unach', '↪ ' + it[2]));
+      c.addEventListener('click', function () { c.classList.toggle('offen'); if (c.classList.contains('offen')) sprich(it[1]); });
+      karten.push(c); g.appendChild(c);
+    });
+    b.appendChild(el('p', 'lb-hinweis', 'يكوّن الطلاب السؤال بأنفسهم، ثم يتجوّلون في الفصل ويكتبون اسم من يجيب بـ «Ja». اضغط على البطاقة لإظهار السؤال الصحيح وسؤال المتابعة.'));
+    b.appendChild(g);
+    var r = el('div', 'lb-reihe lb-mitte');
+    r.appendChild(btn('إظهار كل الأسئلة', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
+    r.appendChild(btn('إخفاء الأسئلة', '', function () { karten.forEach(function (c) { c.classList.remove('offen'); }); }));
+    b.appendChild(r);
+    aktion = function () { for (var i = 0; i < karten.length; i++) if (!karten[i].classList.contains('offen')) { karten[i].click(); return; } };
+  }
+
+  // ---------------------------------------------------------------- Uhrzeit (analog/digital · lesen/hören)
+  function uhrStunde(x) { x = x % 12; if (x === 0) x = 12; return x === 1 ? 'eins' : zahlWort(x); }
+  function uhrText(h, m) {
+    if (m === 0) return (h % 12 === 1 ? 'ein' : uhrStunde(h)) + ' Uhr';
+    if (m === 15) return 'Viertel nach ' + uhrStunde(h);
+    if (m === 30) return 'halb ' + uhrStunde(h + 1);
+    if (m === 45) return 'Viertel vor ' + uhrStunde(h + 1);
+    if (m < 25) return zahlWort(m) + ' nach ' + uhrStunde(h);
+    if (m === 25) return 'fünf vor halb ' + uhrStunde(h + 1);
+    if (m === 35) return 'fünf nach halb ' + uhrStunde(h + 1);
+    return zahlWort(60 - m) + ' vor ' + uhrStunde(h + 1);
+  }
+  function uhrOffiziell(h, m) { return (h === 1 ? 'ein' : zahlWort(h)) + ' Uhr' + (m ? ' ' + zahlWort(m) : ''); }
+  function uhrDigital(h, m) { return ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2); }
+  function uhrSvg(h, m) {
+    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 200 200'); s.setAttribute('class', 'lb-uhr-svg');
+    function e(t, a) { var x = document.createElementNS(NS, t); for (var k in a) x.setAttribute(k, a[k]); s.appendChild(x); return x; }
+    function P(r, w) { return [100 + r * Math.sin(w), 100 - r * Math.cos(w)]; }
+    e('circle', { cx: 100, cy: 100, r: 94, 'class': 'rand' });
+    for (var i = 0; i < 60; i++) {
+      var w = i * Math.PI / 30, lang = i % 5 === 0, a = P(lang ? 80 : 86, w), z = P(91, w);
+      e('line', { x1: a[0], y1: a[1], x2: z[0], y2: z[1], 'class': lang ? 'strich lang' : 'strich' });
+    }
+    for (var k = 1; k <= 12; k++) { var p = P(62, k * Math.PI / 6), t = e('text', { x: p[0], y: p[1] + 7, 'text-anchor': 'middle', 'class': 'ziffer' }); t.textContent = k; }
+    var hz = P(46, ((h % 12) + m / 60) * Math.PI / 6), mz = P(74, m * Math.PI / 30);
+    e('line', { x1: 100, y1: 100, x2: hz[0], y2: hz[1], 'class': 'zeiger h' });
+    e('line', { x1: 100, y1: 100, x2: mz[0], y2: mz[1], 'class': 'zeiger m' });
+    e('circle', { cx: 100, cy: 100, r: 6, 'class': 'mitte' });
+    return s;
+  }
+  function uhr(b, sp) {
+    var items, n = 0, offen = false, hoermodus = sp.modus === 'hoeren', digital = sp.anzeige === 'digital';
+    function erzeugen() {
+      if (sp.items) { items = sp.items.map(function (t) { var p = t.split(':'); return [+p[0], +p[1]]; }); return; }
+      var min = sp.minuten || [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], anz = sp.anzahl || 10;
+      items = [];
+      for (var k = 0; k < anz; k++) items.push([Math.floor(Math.random() * 24), min[Math.floor(Math.random() * min.length)]]);
+    }
+    var karte = el('div', 'lb-frage'), zahl = el('p', 'lb-zaehler'), bild = el('div', 'lb-uhrbild'),
+      text = de('p', 'lb-antwort'), klein = de('p', 'lb-uhr-klein');
+    [zahl, bild, text, klein].forEach(function (x) { karte.appendChild(x); });
+    var r2 = el('div', 'lb-reihe lb-mitte');
+    var modus = btn('', 'lb-leise', function () { hoermodus = !hoermodus; zeige(); });
+    var anzeige = btn('', 'lb-leise', function () { digital = !digital; zeige(); });
+    r2.appendChild(modus); r2.appendChild(anzeige);
+    if (!sp.items) r2.appendChild(btn('🔀 أوقات جديدة', 'lb-leise', function () { erzeugen(); n = 0; zeige(); }));
+    var r = el('div', 'lb-reihe lb-mitte');
+    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
+    var hoer = btn('🔊 استمع', '', function () { sprich(sprechText()); });
+    var auf = btn('إظهار الحل', 'lb-haupt', function () { aufdecken(); });
+    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    [zurueck, hoer, auf, weiter].forEach(function (x) { r.appendChild(x); });
+    b.appendChild(r2); b.appendChild(karte); b.appendChild(r);
+    function sprechText() { var it = items[n]; return digital ? uhrOffiziell(it[0], it[1]) : uhrText(it[0], it[1]); }
+    function zeichne(zeigen) {
+      var it = items[n]; bild.innerHTML = '';
+      if (!zeigen) bild.appendChild(el('p', 'lb-zahl-gross', '?'));
+      else if (digital) bild.appendChild(de('p', 'lb-zahl-gross', uhrDigital(it[0], it[1])));
+      else bild.appendChild(uhrSvg(it[0], it[1]));
+    }
+    function zeige() {
+      offen = false; stopTon(); zahl.textContent = (n + 1) + ' / ' + items.length;
+      modus.textContent = hoermodus ? '👂 وضع الاستماع: الطلاب يرسمون الساعة أو يكتبونها (اضغط للتبديل)' : '👀 وضع القراءة: الطلاب يقولون الوقت (اضغط للتبديل)';
+      anzeige.textContent = digital ? '🔢 ساعة رقمية: الصيغة الرسمية (اضغط للتبديل)' : '🕒 ساعة بعقارب: الصيغة اليومية (اضغط للتبديل)';
+      zeichne(!hoermodus);
+      text.textContent = ''; text.className = 'lb-antwort'; klein.textContent = '';
+      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'إظهار الحل';
+      if (hoermodus) sprich(sprechText());
+    }
+    function aufdecken() {
+      if (offen) { if (n < items.length - 1) { n++; zeige(); } return; }
+      offen = true; var it = items[n]; zeichne(true);
+      var h12 = it[0] % 12;
+      text.textContent = 'Es ist ' + (digital ? uhrOffiziell(it[0], it[1]) : uhrText(it[0], it[1])) + '.'; text.className = 'lb-antwort sichtbar';
+      klein.textContent = digital ? 'im Alltag: ' + uhrText(it[0], it[1])
+        : uhrDigital(h12, it[1]) + ' = ' + uhrOffiziell(h12, it[1]) + '  ·  ' + uhrDigital(h12 + 12, it[1]) + ' = ' + uhrOffiziell(h12 + 12, it[1]);
+      if (!hoermodus) sprich(sprechText());
+      auf.textContent = n < items.length - 1 ? 'التالي ←' : 'إظهار الحل';
+    }
+    aktion = aufdecken;
+    erzeugen(); zeige();
   }
 
   // ---------------------------------------------------------------- Werkzeuge

@@ -118,6 +118,54 @@
 .lb-mkarte.offen { background: #fff6da; box-shadow: inset 0 0 0 3px #f4b400; }
 .lb-mkarte.offen .lb-mnr { display: none; } .lb-mkarte.offen .lb-mtext { display: block; }
 .lb-mkarte.paar.p0 { background: #dcecff; box-shadow: inset 0 0 0 3px #1e4f9c; } .lb-mkarte.paar.p1 { background: #ffe1d4; box-shadow: inset 0 0 0 3px #b5441b; }
+/* Redemittel-Kasten */
+.lb-redemittel { max-width: 980px; margin: 8px auto 12px; text-align: center; }
+.lb-redemittel ul { display: none; list-style: none; padding: 10px; margin: 8px 0 0; background: #fff6da; border-radius: 14px; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.lb-redemittel.offen ul { display: flex; }
+.lb-redemittel li { font: 700 20px 'Nunito', sans-serif; background: #fff; border: 2px solid #f4b400; border-radius: 12px; padding: 6px 12px; color: #12355b; }
+/* Gespräch */
+.t-gespraech, .t-rollenspiel, .t-umfrage { border-color: #fde2c8; }
+.lb-hilfe { display: none; font-size: 26px; font-weight: 700; color: #8a6d00; background: #fff6da; border-radius: 12px; padding: 6px 14px; margin: 4px auto; }
+.lb-hilfe.sichtbar { display: block; }
+.lb-nachfragen { text-align: start; direction: ltr; }
+.lb-nf { border-inline-start: 5px solid #f26b38; background: #fdf3ee; border-radius: 12px; padding: 8px 14px; margin: 10px 0 0; }
+.lb-nf-frage { font-size: 28px; font-weight: 800; color: #b5441b; margin: 2px 0; }
+.lb-nf-antwort { font-size: 26px; font-weight: 700; color: #2e7d32; margin: 2px 0; min-height: 1.2em; visibility: hidden; }
+.lb-nf-antwort.sichtbar { visibility: visible; }
+/* Rollenspiel */
+.lb-situation { max-width: 1000px; margin: 0 auto 12px; background: #12355b; color: #fff; border-radius: 18px; padding: 14px 22px; text-align: center; }
+.lb-sit-de { font-size: 26px; font-weight: 800; margin: 4px 0; }
+.lb-sit-ar { font-size: 18px; margin: 4px 0; opacity: .9; }
+.lb-info { max-width: 700px; margin: 0 auto 12px; background: #fffdf5; border: 2px dashed #f0e2b6; border-radius: 16px; padding: 10px 20px; font-size: 21px; }
+.lb-info p { margin: 3px 0; }
+.lb-rollen { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; max-width: 1100px; margin: 0 auto; }
+.lb-rolle { border-radius: 18px; padding: 12px 18px; direction: ltr; text-align: left; }
+.lb-rolle.t0 { background: #dcecff; } .lb-rolle.t0 h3 { color: #1e4f9c; }
+.lb-rolle.t1 { background: #ffe1d4; } .lb-rolle.t1 h3 { color: #b5441b; }
+.lb-rolle h3 { font-size: 28px; margin: 4px 0 8px; }
+.lb-rollen-aufgaben { font-size: 22px; font-weight: 700; color: #12355b; padding-left: 24px; margin: 0; }
+.lb-rollen-aufgaben li { margin: 4px 0; }
+.lb-rolle .lb-redemittel { text-align: left; }
+.lb-rolle .lb-redemittel ul { justify-content: flex-start; }
+.lb-skriptzeile.verdeckt { display: none; }
+/* Umfrage */
+.lb-umfrage { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.lb-ukarte { position: relative; text-align: left; direction: ltr; border: 2px solid #e1eaee; background: #fff; border-radius: 16px; padding: 14px 14px 14px 52px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px; min-height: 110px; }
+.lb-unr { position: absolute; left: 12px; top: 12px; font: 800 24px 'Nunito', sans-serif; color: #f26b38; }
+.lb-usatz { font-size: 22px; font-weight: 700; color: #12355b; }
+.lb-ufrage { font-size: 22px; font-weight: 800; color: #2e7d32; display: none; }
+.lb-unach { font-size: 18px; font-weight: 700; color: #b5441b; display: none; }
+.lb-ukarte.offen { border-color: #2e7d32; background: #f3faf3; }
+.lb-ukarte.offen .lb-ufrage, .lb-ukarte.offen .lb-unach { display: block; }
+/* Uhr */
+.lb-uhrbild { display: flex; justify-content: center; min-height: 150px; align-items: center; }
+.lb-uhr-svg { width: 280px; height: 280px; }
+.lb-uhr-svg .rand { fill: #fff; stroke: #12355b; stroke-width: 6; }
+.lb-uhr-svg .strich { stroke: #9fb8bf; stroke-width: 2; } .lb-uhr-svg .strich.lang { stroke: #12355b; stroke-width: 4; }
+.lb-uhr-svg .ziffer { font: 800 22px 'Nunito', sans-serif; fill: #12355b; }
+.lb-uhr-svg .zeiger { stroke-linecap: round; } .lb-uhr-svg .zeiger.h { stroke: #12355b; stroke-width: 9; } .lb-uhr-svg .zeiger.m { stroke: #f26b38; stroke-width: 6; }
+.lb-uhr-svg .mitte { fill: #12355b; }
+.lb-uhr-klein { font-size: 20px; color: #5b6f78; font-weight: 700; min-height: 1.3em; margin: 2px 0; direction: ltr; }
 /* Werkzeuge */
 .lb-rad { font: 800 64px 'Cairo', 'Nunito', sans-serif; text-align: center; color: #12355b; background: #e8f4f5; border-radius: 24px; padding: 30px; margin: 16px auto; max-width: 800px; }
 .lb-rad.dreht { color: #9fb8bf; } .lb-rad.fertig { background: #fff6da; color: #f26b38; }
