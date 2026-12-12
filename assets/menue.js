@@ -5,14 +5,12 @@
   'use strict';
   var PUNKTE = [
     { t: 'الرئيسية', href: 'index.html', seiten: ['', 'index.html'] },
-    { t: 'ابدأ من الصفر', href: 'erste-schritte.html' },
-    { t: 'أسرار النطق', href: 'aussprache.html' },
     { t: 'من نحن', href: 'ueber-uns.html' },
     { t: 'الدورات', href: 'kurse.html' },
     { t: 'مواعيد الدورات', href: 'termine.html' },
     { t: 'العربية والقرآن', href: 'arabisch.html' },
     { t: 'المدونة', href: 'blog.html', seiten: ['blog.html', 'artikel.html'] },
-    { t: 'الاختبارات', href: 'uebungen.html', seiten: ['uebungen.html', 'uebung.html', 'wortschatz.html', 'grammatik.html', 'lernstand.html', 'pruefung.html', 'pruefungen.html', 'einstufung.html', 'zertifikat.html'] },
+    { t: 'الاختبارات', href: 'uebungen.html', seiten: ['uebungen.html', 'uebung.html', 'wortschatz.html', 'grammatik.html', 'lernstand.html', 'pruefung.html', 'pruefungen.html', 'einstufung.html', 'zertifikat.html', 'erste-schritte.html', 'aussprache.html'] },
     { t: 'آراء الطلاب', href: 'meinungen.html' },
     { t: 'تواصل معنا', href: 'kontakt.html' }
   ];

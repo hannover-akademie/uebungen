@@ -4,7 +4,7 @@
    Fehlt die Datei → Stimme des Geräts. Aufnahmeskripte erzeugt tools\erste-schritte-skripte.ps1. */
 window.ES = {
   // Karte in der Übersicht und Knöpfe am Ende der letzten Lektion
-  weiter: { href: 'aussprache.html', bild: '🗣️', klein: 'الخطوة التالية', titel: 'أسرار النطق', text: 'حسّن نطقك: حرف R، وحروف العلّة الطويلة والقصيرة، وصوت ch، مع تقييم بالميكروفون.' },
+  weiter: { href: 'aussprache.html', bild: '🗣️', klein: 'الخطوة التالية', titel: 'أسرار النطق', text: 'حسّن نطقك: حرف R، وحروف العلّة، وصوت ch، وÜ وÖ، وP وW، مع تقييم بالميكروفون.' },
   danach: [['حسّن نطقك: أسرار النطق', 'aussprache.html', 'weiter'], ['ابدأ المستوى A1 معنا', 'kurse.html', 'leise'], ['تمارين مجّانية', 'uebungen.html', 'leise']],
   // Buchstabe → [Name, wie er gesprochen wird (Aufnahme), Name in arabischer Schrift]
   namen: {
@@ -102,7 +102,7 @@ window.ES = {
           ['st', 'في أوّل الكلمة: «شت».', [['Stuhl', 'كرسي'], ['Stadt', 'مدينة']], '♪Scht'],
           ['tsch', 'مثل «تش».', [['Deutsch', 'اللغة الألمانية'], ['Tschüss', 'مع السلامة']], '♪Tsch'],
           ['pf', 'الحرفان معًا بسرعة: «پف».', [['Apfel', 'تفّاحة'], ['Kopf', 'رأس']], '♪Pf']],
-        tipp: 'هل تريد أن تنطق ch و R مثل الألمان؟ بعد هذه المحاضرات افتح قسم «أسرار النطق» من القائمة.' },
+        tipp: 'هل تريد أن تنطق ch و R مثل الألمان؟ ستجد قسم «أسرار النطق» في آخر المحاضرة 19، وفي صفحة الاختبارات.' },
       { typ: 'paare', titel: 'انتبه للفرق',
         text: 'هذه الكلمات قريبة جدًّا في الكتابة، لكنّ معانيها مختلفة. اسمع الكلمتين وقارن بينهما.',
         paare: [['ie و ei', 'Lied = أغنية، و Leid = حزن.', [['Lied', 'أغنية'], ['Leid', 'حزن']]],
