@@ -145,6 +145,13 @@
   // ---------------------------------------------------------------- Live-Quiz (wie Kahoot)
   // Fragen entstehen aus den Aktivitäten der Stunde. Die Lösung bleibt im Browser des Lehrers, bis er sie zeigt.
   function liveFragen(st) {
+    // Eigener, von Hand geprüfter Fragensatz der Stunde: [Thema, Frage, richtig, falsch, falsch, falsch]
+    if (st.live && st.live.length) {
+      return mischen(st.live.map(function (q) {
+        var opt = mischen(q.slice(2), Math.floor(Math.random() * 9999) + 1);
+        return { art: q[0], text: q[1], antworten: opt, loesung: opt.indexOf(q[2]), gross: !/[A-Za-zÄÖÜäöüß؀-ۿ]/.test(q[1]) };
+      }), Math.floor(Math.random() * 9999) + 1);
+    }
     var quellen = [];
     function eindeutig(liste, richtig) {
       var gesehen = {}, aus = []; gesehen[richtig.toLowerCase()] = 1;

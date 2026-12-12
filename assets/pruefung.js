@@ -276,6 +276,7 @@
       var k = el('div', 'pr-blatt-kasten'); k.lang = 'de'; k.dir = 'ltr';
       k.appendChild(el('b', null, 'Aufgabe ' + o.buchstabe));
       o.situation.split('\n').forEach(function (p) { k.appendChild(el('p', null, p)); });
+      if (o.zitate) k.appendChild(zitatBoxen(o.zitate));
       if (o.auftrag) k.appendChild(el('p', null, o.auftrag));
       var ul = el('ul'); o.punkte.forEach(function (p) { ul.appendChild(el('li', null, p)); }); k.appendChild(ul);
       if (o.hinweis) o.hinweis.split('\n').forEach(function (p) { k.appendChild(el('p', 'pr-blatt-hinweis', p)); });
@@ -316,6 +317,8 @@
     var min = A.minuten || 20, ziel = A.woerter || 80, unten = Math.round(ziel * 0.75), oben = Math.round(ziel * 1.6);
     var b = blatt(T, 'Arbeitszeit: ' + min + ' Minuten');
     A.situation.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-sit', p)); });
+    if (A.inserat) b.appendChild(inseratBox(A.inserat));
+    if (A.zitate) b.appendChild(zitatBoxen(A.zitate));
     if (A.forum) b.appendChild(forumBox(A.forum));
     if (A.auftrag) b.appendChild(de('p', 'pr-blatt-anw', A.auftrag));
     if (A.punkte) {
@@ -355,6 +358,30 @@
     leiste.appendChild(knopf('📄 Mustertext · النص النموذجي', 'ghost', function () { var m = document.getElementById('pr-muster'); if (m) { m.hidden = false; m.scrollIntoView({ behavior: 'smooth' }); } }));
     c.appendChild(leiste); c.appendChild(aus);
     return c;
+  }
+  // Anzeige mit handschriftlichen Notizen (ÖSD B2 Schreiben Aufgabe 1): I.zeilen = ['Text' | ['Text', 'Notiz']]
+  function inseratBox(I) {
+    var box = el('div', 'pr-inserat'); box.lang = 'de'; box.dir = 'ltr';
+    I.zeilen.forEach(function (z, i) {
+      var t = [].concat(z), r = el('div', 'pr-inserat-z' + (i === 0 ? ' kopf' : '') + (t[2] ? ' ' + t[2] : ''));
+      r.appendChild(el('span', null, t[0]));
+      if (t[1]) r.appendChild(el('em', 'pr-notizhand', '← ' + t[1]));
+      box.appendChild(r);
+    });
+    if (I.fuss) box.appendChild(el('p', 'pr-inserat-fuss', I.fuss));
+    return box;
+  }
+  // Äußerungen / Schlagzeilen als Kästen (ÖSD B2 Schreiben Aufgabe 2)
+  function zitatBoxen(Z) {
+    var g = el('div', 'pr-zitate'); g.lang = 'de'; g.dir = 'ltr';
+    Z.forEach(function (z) {
+      var k = el('div', 'pr-zitat' + (z.titel ? ' schlagzeile' : ''));
+      if (z.titel) k.appendChild(el('b', null, z.titel));
+      if (z.t) k.appendChild(el('p', null, z.t));
+      if (z.wer) k.appendChild(el('small', null, z.wer));
+      g.appendChild(k);
+    });
+    return g;
   }
   // Gästebuch / Forum (Schreiben Aufgabe 2)
   function forumBox(F) {
@@ -451,7 +478,7 @@
     var w = el('div', 'pr-abc'), wert = null;
     opts.forEach(function (o, i) {
       var b = el('button', 'pr-abc-b'); b.type = 'button'; b.lang = 'de';
-      b.appendChild(el('span', 'pr-abc-l', 'abc'.charAt(i))); b.appendChild(el('span', null, o));
+      b.appendChild(el('span', 'pr-abc-l', (P.abcGross ? 'ABC' : 'abc').charAt(i))); b.appendChild(el('span', null, o));
       b.onclick = function () { if (w.classList.contains('fertig')) return; wert = i; Array.prototype.forEach.call(w.children, function (x) { x.classList.toggle('an', x === b); }); if (onChange) onChange(); };
       w.appendChild(b);
     });
@@ -466,9 +493,10 @@
       if (x.classList.contains('an') && !richtig) x.classList.add('falsch');
     });
   }
-  function ergebnisZeile(r, n, teil) {
-    var p = Math.round(r / n * 100), e = el('div', 'pr-ergebnis ' + (p >= 60 ? 'gut' : 'schwach'));
-    e.appendChild(de('b', null, r + ' / ' + n));
+  function ergebnisZeile(r, n, teil, T) {
+    var tp = T ? teilPunkte(T, r, n) : null;
+    var p = tp != null ? Math.round(tp / (T.punkteMax || T.umrechnung[0][1]) * 100) : Math.round(r / n * 100), e = el('div', 'pr-ergebnis ' + (p >= 60 ? 'gut' : 'schwach'));
+    e.appendChild(de('b', null, r + ' / ' + n + (tp != null ? ' → ' + String(tp).replace('.', ',') + ' / ' + (T.punkteMax || T.umrechnung[0][1]) + ' P.' : '')));
     e.appendChild(ar('span', null, p >= 80 ? 'ممتاز! أنت مستعد لهذا الجزء.' : p >= 60 ? 'جيد. اقرأ الشرح تحت الأخطاء لتعرف سببها.' : 'تحتاج إلى مزيد من التدريب. اقرأ الشرح، ثم أعد المحاولة.'));
     merken(teil, p);
     return e;
@@ -500,14 +528,39 @@
   }
   function absaetze(ziel, text, tag) { text.split('\n').forEach(function (p) { ziel.appendChild(de(tag || 'p', null, p)); }); }
   // Prüfen-Knopf für alle Aufgaben eines Teils. z._w = Auswahl, z._it = Aufgabe, z._l = Lösung (sonst z._it.l)
+  // Ergebnis = Messpunkte: normal 1 je Aufgabe; Eingabefelder prüfen selbst (z._w.pruefe); Ankreuz-Gruppen geben 0–2 (z._w.punkte, z._max)
   function auswerten(alle) {
     var r = 0;
     alle.forEach(function (z) {
-      var l = z._l != null ? z._l : z._it.l, ok = z._w.wert() === l; if (ok) r++;
+      var l = z._l != null ? z._l : z._it.l, pts, ok;
+      if (z._w.punkte) { pts = z._w.punkte(l); ok = pts === (z._max || 1); }
+      else { ok = z._w.pruefe ? z._w.pruefe(l) : z._w.wert() === l; pts = ok ? 1 : 0; }
+      r += pts;
       if (z._w.markiere) z._w.markiere(ok, l); else markieren(z._w, ok, l, typeof l === 'number');
+      if (z._kurz) { if (!ok && z._it.ar) z.appendChild(ar('small', 'pr-erkl-kurz', z._it.ar)); return; }
       z.appendChild(h('div', 'pr-erkl ' + (ok ? 'ok' : 'nein'), [z._it.beleg ? de('q', null, z._it.beleg) : null, ar('p', null, (ok ? '✓ ' : '✗ ') + z._it.ar)]));
     });
     return r;
+  }
+  function maxVon(alle) { return alle.reduce(function (s, z) { return s + (z._max || 1); }, 0); }
+  // ÖSD: richtige Lösungen → Punkte laut Tabelle (T.umrechnung = [[ab, Punkte], …]) oder anteilig (T.punkteMax)
+  function teilPunkte(T, r, max) {
+    if (T.umrechnung) { for (var i = 0; i < T.umrechnung.length; i++) if (r >= T.umrechnung[i][0]) return T.umrechnung[i][1]; return 0; }
+    if (T.punkteMax) return Math.round(r / max * T.punkteMax * 10) / 10;
+    return null;
+  }
+  function antwortNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9äöü]/g, ''); }
+  // Eingabefeld für offene Lösungen (ein Wort, Wortende, Zahl); l = Liste der richtigen Lösungen
+  function eingabe(cls, maxLen, platzhalter) {
+    var i = el('input', 'pr-ein ' + (cls || '')); i.type = 'text'; i.autocomplete = 'off'; i.spellcheck = false; i.lang = 'de'; i.dir = 'ltr';
+    i.setAttribute('autocapitalize', 'off'); if (maxLen) i.maxLength = maxLen; if (platzhalter) i.placeholder = platzhalter;
+    i.wert = function () { var v = i.value.trim(); return v ? v : null; };
+    i.pruefe = function (l) { var v = antwortNorm(i.value); return !!v && [].concat(l).some(function (x) { return antwortNorm(x) === v; }); };
+    i.markiere = function (ok, l) {
+      i.readOnly = true; i.classList.add(ok ? 'ok' : 'falsch');
+      if (!ok) { var s = el('span', 'pr-ein-loesung', [].concat(l).join(' / ')); s.lang = 'de'; i.parentNode && i.parentNode.insertBefore(s, i.nextSibling); }
+    };
+    return i;
   }
   function pruefLeiste(c, alle, T, nachher) {
     if (MODUS) { MODUS.gruppen.push({ alle: alle, T: T, nachher: nachher }); return; }
@@ -518,7 +571,7 @@
       if (HA.stopAudio) HA.stopAudio();
       var r = auswerten(alle);
       if (nachher) nachher();
-      aus.innerHTML = ''; aus.appendChild(ergebnisZeile(r, alle.length, T.id));
+      aus.innerHTML = ''; aus.appendChild(ergebnisZeile(r, maxVon(alle), T.id, (T.umrechnung || T.punkteMax) ? T : null));
       pb.disabled = true;
       aus.appendChild(knopf('↻ Noch einmal · أعد المحاولة', 'ghost', function () { zeigeTeil(T.id); }));
     });
@@ -723,7 +776,64 @@
     return c;
   }
 
+  // ÖSD B2 Lesen Aufgabe 3: rechter Rand abgeschnitten, fehlende Wörter/Wortteile (max. 3 Buchstaben) an den Rand schreiben
+  // A.zeilen: [{ t: 'Text bis zum Rand', nr: 1 } | { t: '…', bsp: 'a', l: 'ahl' } | { t: '…' }]
+  function lesenRand(T) {
+    var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
+    var b = blatt(T, 'Arbeitszeit: ' + (T.minuten || 20) + ' Minuten'); anweisungen(b, A);
+    var its = {}; A.items.forEach(function (it) { its[it.nr] = it; });
+    var blattR = el('div', 'pr-rand'); blattR.lang = 'de'; blattR.dir = 'ltr';
+    if (A.titel) blattR.appendChild(el('h3', null, A.titel));
+    var alle = [];
+    A.zeilen.forEach(function (zl) {
+      var r = el('div', 'pr-rand-zeile' + (zl.titel ? ' titel' : ''));
+      r.appendChild(el('span', 'pr-rand-text', zl.t));
+      var feld = el('span', 'pr-rand-feld');
+      if (zl.bsp) { feld.appendChild(el('span', 'pr-rand-bsp', zl.l)); feld.appendChild(el('small', 'pr-rand-nr', '(' + zl.bsp + ')')); }
+      else if (zl.nr) {
+        var w = eingabe('pr-ein-rand', 12);
+        feld.appendChild(w); feld.appendChild(el('small', 'pr-rand-nr', String(zl.nr)));
+        var z = el('span', 'pr-rand-item'); z.appendChild(feld); z._w = w; z._it = its[zl.nr]; z._kurz = true; alle.push(z);
+        r.appendChild(z); blattR.appendChild(r); return;
+      }
+      r.appendChild(feld); blattR.appendChild(r);
+    });
+    b.appendChild(blattR);
+    c.appendChild(b); c.appendChild(timer(T.minuten || 20));
+    c.appendChild(ar('p', 'pr-klein', '💡 اقرأ السطر التالي أيضًا قبل أن تكتب: الكلمة الناقصة تكمّل السطر، وأحيانًا تبدأ الجملة الجديدة في السطر التالي. اكتب الحروف الناقصة فقط (3 حروف على الأكثر)، والحروف الكبيرة أو الصغيرة لا تهمّ.'));
+    pruefLeiste(c, alle, T);
+    return c;
+  }
+  // ÖSD B2 Lesen Aufgabe 4: Text mit offenen Lücken {{n}}, je ein Wort (Beispiel {{0}})
+  function lesenOffen(T) {
+    var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
+    var b = blatt(T, 'Arbeitszeit: ' + (T.minuten || 20) + ' Minuten'); anweisungen(b, A);
+    var its = {}; A.items.forEach(function (it) { its[it.nr] = it; });
+    var txt = el('div', 'pr-lueckentext' + (A.brief ? ' pr-lueckenbrief' : '')); txt.lang = 'de'; txt.dir = 'ltr';
+    var alle = [];
+    A.text.split('\n').forEach(function (absatz) {
+      var p = el('p');
+      absatz.split(/(\{\{\d+\}\})/).forEach(function (t) {
+        var m = /^\{\{(\d+)\}\}$/.exec(t);
+        if (m && m[1] === '0') p.appendChild(h('span', 'pr-offen', [el('small', null, '(0)'), el('span', 'pr-luecke voll', A.beispiel)]));
+        else if (m) {
+          var w = eingabe('pr-ein-wort', 25), z = h('span', 'pr-offen', [el('small', null, '(' + m[1] + ')'), w]);
+          z._w = w; z._it = its[m[1]]; z._kurz = true; alle.push(z); p.appendChild(z);
+        }
+        else if (t) p.appendChild(document.createTextNode(t));
+      });
+      txt.appendChild(p);
+    });
+    b.appendChild(txt);
+    c.appendChild(b); c.appendChild(timer(T.minuten || 20));
+    c.appendChild(ar('p', 'pr-klein', '💡 كل فجوة = كلمة واحدة بالضبط. اقرأ الجملة كاملة ثم اسأل: هل أحتاج حرف جر؟ ضميرًا؟ أداة ربط؟ أداة تعريف؟ وأي حالة إعرابية؟ لا تترك أي فجوة فارغة.'));
+    pruefLeiste(c, alle, T);
+    return c;
+  }
+
   function uebungLesen(T) {
+    if (T.typ === 'rand') return lesenRand(T);
+    if (T.typ === 'offen') return lesenOffen(T);
     if (T.typ === 'ueberschriften') return lesenUeberschriften(T);
     if (T.typ === 'luecke') return lesenLuecke(T);
     if (T.typ === 'wegweiser') return lesenWegweiser(T);
@@ -781,7 +891,69 @@
   // =====================================================================
   // Hören
   // =====================================================================
+  // Ankreuzen mit mehreren richtigen Kästchen (ÖSD „polytome Items“): alle Kästchen richtig = 2, mindestens die Hälfte = 1
+  function kreuzGruppe(optionen) {
+    var w = el('span', 'pr-kreuze'), boxen = [];
+    optionen.forEach(function (o) {
+      var l = el('label', 'pr-kreuz'), cb = el('input'); cb.type = 'checkbox';
+      l.appendChild(cb); l.appendChild(de('span', null, ' ' + o)); w.appendChild(l); boxen.push(cb);
+    });
+    w.wert = function () { return ''; };   // leer lassen kann richtig sein
+    function treffer(l) { var m = 0; boxen.forEach(function (cb, i) { if (cb.checked === (l.indexOf(i) >= 0)) m++; }); return m; }
+    w.punkte = function (l) { var m = treffer(l), k = boxen.length; return m === k ? 2 : m * 2 >= k ? 1 : 0; };
+    w.markiere = function (ok, l) {
+      boxen.forEach(function (cb, i) {
+        cb.disabled = true; var soll = l.indexOf(i) >= 0, lab = cb.parentNode;
+        if (soll) lab.classList.add('loesung'); if (cb.checked && !soll) lab.classList.add('falsch');
+      });
+      w.classList.add(ok ? 'ok' : 'teil');
+    };
+    return w;
+  }
+  // ÖSD B2 Hören Aufgabe 2: Informationen in eine Tabelle eintragen oder ankreuzen, 1× hören
+  function hoerenTabelle(T) {
+    var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان'), tx = A.texte[0];
+    var b = blatt(T, 'Dauer: ' + T.dauer);
+    anweisungen(b, A);
+    if (A.kontext) b.appendChild(de('p', 'pr-blatt-sit', A.kontext));
+    c.appendChild(ar('p', 'pr-klein', '🎧 تسمع الحوار مرة واحدة فقط، كما في الامتحان. اقرأ الجدول أولًا (في الامتحان 90 ثانية)، واكتب الأرقام والكلمات القصيرة أثناء الاستماع. بعد التصحيح يمكنك الاستماع بلا حدود وقراءة النص.'));
+    var gehoert = 0, src = HA.audioDatei && HA.audioDatei(P.id + '-m' + (T.modell || 1) + '-' + (T.basis || T.id) + '-1');
+    var box = el('div', 'pr-hoertext'); box.appendChild(de('h3', null, tx.titel));
+    var pl = HA.player({ lines: tx.lines, src: src, max: tx.max || 1, rate: 0.95, used: function () { return gehoert; }, setUsed: function (n) { gehoert = n; } });
+    box.appendChild(pl); b.appendChild(box);
+    var tb = el('table', 'pr-hoertab'); tb.lang = 'de'; tb.dir = 'ltr';
+    tb.appendChild(h('tr', null, A.tabelle.kopf.map(function (k) { return el('th', null, k); })));
+    var alle = [];
+    A.tabelle.zeilen.forEach(function (zl) {
+      var tr = el('tr'); tr.appendChild(el('th', null, zl.t));
+      zl.zellen.forEach(function (zz) {
+        var td = el('td');
+        if (zz.bsp) { td.classList.add('bsp'); td.appendChild(el('span', null, zz.bsp)); }
+        else {
+          var w = zz.k ? kreuzGruppe(zz.k) : eingabe('pr-ein-tab', 30);
+          var z = el('span', 'pr-tab-item');
+          if (zz.vor) z.appendChild(el('span', null, zz.vor + ' '));
+          z.appendChild(w);
+          if (zz.nach) z.appendChild(el('span', null, ' ' + zz.nach));
+          z.appendChild(el('sup', 'pr-tab-nr', String(zz.nr)));
+          z._w = w; z._it = { l: zz.l, ar: zz.ar }; z._kurz = true; if (zz.k) z._max = zz.k.length > 1 ? 2 : 1;
+          td.appendChild(z); alle.push(z);
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    var tw = el('div', 'pr-tabwrap'); tw.appendChild(tb); b.appendChild(tw);
+    c.appendChild(b);
+    c.appendChild(ar('p', 'pr-klein', '💡 الخانة التي فيها أكثر من مربع: قد يكون الصحيح مربعًا واحدًا أو أكثر. إذا كانت كل المربعات صحيحة تأخذ نقطتين، وإذا كان نصفها على الأقل صحيحًا تأخذ نقطة واحدة.'));
+    pruefLeiste(c, alle, T, function () {
+      var neu = HA.player({ lines: tx.lines, src: src, frei: true, transkriptKnopf: true, rate: 0.95, used: function () { return 0; }, setUsed: function () {} });
+      box.replaceChild(neu, pl); pl = neu;
+    });
+    return c;
+  }
   function uebungHoeren(T) {
+    if (T.typ === 'tabelle') return hoerenTabelle(T);
     var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
     var b = blatt(T, 'Dauer: ' + T.dauer);
     A.anweisung.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-anw', p)); });
@@ -854,13 +1026,21 @@
   // =====================================================================
   function uebungSprechen(T) {
     var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
-    var b = blatt(T, 'Dauer: circa drei Minuten');
+    var b = blatt(T, 'Dauer: ' + (T.dauer || 'circa drei Minuten'));
     b.appendChild(de('p', 'pr-blatt-sit', A.situation));
     b.appendChild(de('p', 'pr-blatt-anw', A.anweisung));
     var k = el('div', 'pr-blatt-kasten'); k.lang = 'de';
-    k.appendChild(el('b', null, A.kasten));
+    if (A.kasten) k.appendChild(el('b', null, A.kasten));
     var ul = el('ul'); A.punkte.forEach(function (p) { ul.appendChild(el('li', null, p)); }); k.appendChild(ul);
     b.appendChild(k);
+    // ÖSD B2 Aufgabe 3: zwei Stellungnahmen, Sie vertreten eine davon
+    if (A.stellungnahmen) {
+      var g = el('div', 'pr-zitate zwei'); g.lang = 'de'; g.dir = 'ltr';
+      A.stellungnahmen.forEach(function (s, i) {
+        g.appendChild(h('div', 'pr-zitat', [el('b', null, 'Person ' + (i + 1)), el('p', null, s.t), el('small', null, s.wer)]));
+      });
+      b.appendChild(g);
+    }
     c.appendChild(b);
     c.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + A.situation_ar));
     c.appendChild(ar('h3', null, '🕒 التحضير: اكتب ملاحظاتك'));
@@ -876,8 +1056,9 @@
     rs.appendChild(ar('h3', null, '🎭 تدرّب على الحوار: أنت تتكلم، والكمبيوتر هو شريكك'));
     rs.appendChild(ar('p', 'pr-klein', 'اختر دورك. يقرأ الكمبيوتر جملة شريكك بصوت مسموع، ثم تقول أنت ردّك بصوت عالٍ. بعد ذلك يمكنك أن ترى الرد النموذجي وتقارن.'));
     var wahl = el('div', 'pr-leiste'), buehne = el('div', 'pr-buehne');
-    ['A', 'B'].forEach(function (rolle) {
-      wahl.appendChild(knopf('Ich bin ' + rolle + (rolle === 'A' ? ' (beginnt) · أنا أبدأ الحوار' : ' · أنا الطرف الثاني'), rolle === 'A' ? '' : 'ghost', function () { rollenspiel(A.dialog, rolle, buehne, T.id); }));
+    ['A', 'B'].forEach(function (rolle, ri) {
+      var name = A.rollen ? A.rollen[ri] : 'Ich bin ' + rolle + (rolle === 'A' ? ' (beginnt) · أنا أبدأ الحوار' : ' · أنا الطرف الثاني');
+      wahl.appendChild(knopf(name, rolle === 'A' ? '' : 'ghost', function () { rollenspiel(A.dialog, rolle, buehne, T.id); }));
     });
     rs.appendChild(wahl); rs.appendChild(buehne);
     c.appendChild(rs);
@@ -1190,9 +1371,53 @@
     return c;
   }
 
+  // ÖSD B2 Sprechen Aufgabe 2: drei Bilder, eines wählen, begründen, beschreiben, interpretieren; danach Fragen der Prüferin
+  function uebungBildwahl(T) {
+    var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
+    var b = blatt(T, 'Dauer: ' + T.dauer);
+    if (A.situation) b.appendChild(de('p', 'pr-blatt-sit', A.situation));
+    if (A.punkte) { var ul = el('ul', 'pr-blatt-punkte'); ul.lang = 'de'; A.punkte.forEach(function (p) { ul.appendChild(el('li', null, p)); }); b.appendChild(ul); }
+    var g = el('div', 'pr-bildwahl'), buehne = el('div');
+    A.bilder.forEach(function (bi, i) {
+      var k = el('button', 'pr-bild-karte'); k.type = 'button';
+      var img = el('img'); img.src = bi.datei; img.alt = bi.alt || ''; img.loading = 'lazy'; k.appendChild(img);
+      k.appendChild(de('b', null, 'Bild ' + (i + 1) + ': ' + bi.titel));
+      k.onclick = function () { Array.prototype.forEach.call(g.children, function (x) { x.classList.toggle('an', x === k); }); zeige(bi, i); };
+      g.appendChild(k);
+    });
+    b.appendChild(g);
+    var cr = el('p', 'pr-bild-credits'); cr.lang = 'de';
+    cr.textContent = 'Fotos: ' + A.bilder.map(function (bi, i) { return (i + 1) + ' ' + bi.autor + ' · ' + bi.lizenz; }).join(' | ') + ' (Wikimedia Commons)';
+    b.appendChild(cr);
+    c.appendChild(b);
+    if (A.situation_ar) c.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + A.situation_ar));
+    c.appendChild(ar('p', 'pr-klein', '👆 اختر صورة واحدة بالضغط عليها، فيظهر التحضير والنص النموذجي وأسئلة الممتحِن لهذه الصورة.'));
+    c.appendChild(buehne);
+    function zeige(bi, i) {
+      if (synth) try { synth.cancel(); } catch (e) {}
+      buehne.innerHTML = '';
+      var fig = el('figure', 'pr-foto'); var img = el('img'); img.src = bi.datei; img.alt = bi.alt || ''; fig.appendChild(img);
+      fig.appendChild(de('figcaption', null, 'Bild ' + (i + 1) + ': „' + bi.titel + '“ · Foto: ' + bi.autor + ' · ' + bi.lizenz));
+      buehne.appendChild(fig);
+      buehne.appendChild(ar('h3', null, '🕒 التحضير: اكتب كلمات مفتاحية للنقاط الثلاث'));
+      var notiz = el('textarea', 'pr-text pr-notiz'); notiz.rows = 5; notiz.lang = 'de'; notiz.dir = 'ltr';
+      notiz.placeholder = 'Warum dieses Bild? …\nWas sehe ich? (vorne / hinten / links / rechts) …\nThema · Aussage · Meinung · Vermutungen …';
+      var key = P.id + '-' + T.id + '-' + (T.modell || 1) + '-' + i;
+      notiz.value = entwurf(key); notiz.addEventListener('input', function () { entwurf(key, notiz.value); });
+      buehne.appendChild(notiz);
+      buehne.appendChild(ar('h3', null, '١) تكلّم أنت: نحو 3 دقائق'));
+      buehne.appendChild(ar('p', 'pr-klein', 'سجّل نفسك أو تكلّم بصوت عالٍ: لماذا اخترت الصورة، ثم وصفها، ثم موضوعها ورأيك وتخميناتك. بعد ذلك قارن بالنص النموذجي.'));
+      buehne.appendChild(musterBox('Mustertext · Bild ' + (i + 1), bi.muster, 'النص النموذجي'));
+      if (bi.fragen) buehne.appendChild(fragenBox(bi.fragen, '٢) أسئلة الممتحِن بعد كلامك', 'يسألك الممتحِن سؤالًا أو سؤالين عن الموضوع. أجب بجمل كاملة مع سبب أو مثال.', T.id));
+      buehne.appendChild(aufnahme('تكلّم نحو 3 دقائق دون أن تقرأ من ورقتك، ثم استمع: هل علّلت اختيارك؟ هل وصفت الصورة بترتيب (في المقدمة، في الخلفية)؟ هل قلت رأيك وخمّنت (vermutlich, es könnte sein, dass …)؟'));
+      buehne.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return c;
+  }
+
   function musterSprechen(T) {
     var c = karte('Mustergespräch', '٦ · الحوار النموذجي مع الشرح');
-    c.appendChild(ar('p', null, 'لاحظ: كل شخص يقترح ويردّ ويسأل، وهناك رفض واحد على الأقل مع اقتراح بديل، وفي النهاية تلخيص. الكلمات بين القوسين تبيّن وظيفة كل جملة.'));
+    c.appendChild(ar('p', null, T.aufgabe.muster_ar || 'لاحظ: كل شخص يقترح ويردّ ويسأل، وهناك رفض واحد على الأقل مع اقتراح بديل، وفي النهاية تلخيص. الكلمات بين القوسين تبيّن وظيفة كل جملة.'));
     var v = el('div', 'pr-verlauf pr-muster-dialog');
     T.aufgabe.dialog.forEach(function (z) {
       var bl = el('div', 'pr-blase ' + (z.s === 'A' ? 'ich' : 'partner'));
@@ -1225,6 +1450,7 @@
     if (T.typ === 'rueckmeldung') return uebungRueckmeldung(T);
     if (T.typ === 'fragen') return uebungFragen(T);
     if (T.typ === 'thema') return uebungThema(T);
+    if (T.typ === 'bildwahl') return uebungBildwahl(T);
     return uebungSprechen(T);
   }
   function zeigeTeil(hid) {
@@ -1356,10 +1582,16 @@
     // T.punkteJe: Punkte pro Aufgabe wie im echten Prüfungsbogen (telc), sonst zählt jede Aufgabe gleich
     var r = 0, ges = 0, pr = 0, pmax = 0, mitP = false, zeilen = [];
     S.gruppen.forEach(function (g) {
-      var x = auswerten(g.alle), je = g.T.punkteJe || 1; if (g.nachher) g.nachher();
+      var x = auswerten(g.alle), je = g.T.punkteJe || 1, n = maxVon(g.alle); if (g.nachher) g.nachher();
+      var tp = teilPunkte(g.T, x, n);
+      if (tp != null) {   // ÖSD: Umrechnungstabelle
+        mitP = true; r += x; ges += n; pr += tp; pmax += g.T.punkteMax || g.T.umrechnung[0][1];
+        zeilen.push([teilName(g.T), g.T.name_ar, x + ' / ' + n + ' · ' + String(tp).replace('.', ',') + ' / ' + (g.T.punkteMax || g.T.umrechnung[0][1]) + ' P.']);
+        return;
+      }
       if (g.T.punkteJe) mitP = true;
-      r += x; ges += g.alle.length; pr += x * je; pmax += g.alle.length * je;
-      zeilen.push([teilName(g.T), g.T.name_ar, x + ' / ' + g.alle.length + (g.T.punkteJe ? ' · ' + String(x * je).replace('.', ',') + ' P.' : '')]);
+      r += x; ges += n; pr += x * je; pmax += n * je;
+      zeilen.push([teilName(g.T), g.T.name_ar, x + ' / ' + n + (g.T.punkteJe ? ' · ' + String(x * je).replace('.', ',') + ' P.' : '')]);
     });
     var punkte = pmax ? Math.round(pr / pmax * 100) : 0;
     zeilen.push(['Summe', 'المجموع', r + ' / ' + ges + (mitP ? ' · ' + String(pr).replace('.', ',') + ' / ' + pmax + ' P.' : '')]);
