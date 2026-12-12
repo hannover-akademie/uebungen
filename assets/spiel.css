@@ -1,0 +1,40 @@
+/* Hannover Sprachakademie – Live-Quiz, Handy-Seite der Lernenden */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: 'Cairo', sans-serif; background: #46178f; color: #fff; -webkit-tap-highlight-color: transparent; }
+[lang="de"] { font-family: 'Nunito', 'Segoe UI', sans-serif; }
+.ls { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); text-align: center; transition: background .3s; }
+.ls.richtig { background: #26890c; } .ls.falsch { background: #c0182f; } .ls.frage { justify-content: flex-start; background: #f2f0f5; color: #1d2b33; }
+.ls-karte { background: #fff; color: #1d2b33; border-radius: 16px; padding: 24px 20px; width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.ls-logo { width: 64px; height: 64px; object-fit: contain; }
+.ls-karte h1 { margin: 4px 0 14px; color: #46178f; font-size: 26px; }
+.ls-eingabe { display: block; width: 100%; font: 800 22px 'Nunito', 'Cairo', sans-serif; text-align: center; padding: 12px; border: 2px solid #d5cde3; border-radius: 10px; margin: 10px 0; }
+.ls-eingabe:focus { outline: none; border-color: #46178f; }
+.ls-los { display: block; width: 100%; font: 800 22px 'Cairo', sans-serif; padding: 12px; border: 0; border-radius: 10px; background: #333; color: #fff; cursor: pointer; margin-top: 6px; }
+.ls .ls-los { max-width: 380px; }
+.ls-los:disabled { opacity: .5; }
+.ls-fehler { color: #c0182f; font-weight: 700; min-height: 1.4em; margin: 8px 0 0; }
+.ls-klein { font-size: 12px; color: #6b7a83; margin: 10px 0 0; }
+.ls-info { font-size: 18px; margin: 4px 0; opacity: .95; }
+.ls-gross { font-size: 30px; font-weight: 800; margin: 6px 0; }
+.ls-riesig { font-size: 96px; line-height: 1; margin: 0; }
+.ls-plus { font: 800 40px 'Nunito', sans-serif; margin: 0; background: rgba(0, 0, 0, .2); border-radius: 12px; padding: 2px 20px; }
+.ls-rang { font-size: 20px; font-weight: 700; background: rgba(255, 255, 255, .15); border-radius: 12px; padding: 6px 16px; }
+.ls-loesung { font-size: 22px; font-weight: 800; background: #fff; color: #1d2b33; border-radius: 10px; padding: 6px 14px; margin: 0; }
+.ls-kopf { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: rgba(0, 0, 0, .25); color: #fff; font-weight: 800; z-index: 2; }
+.ls.frage .ls-kopf { position: static; width: calc(100% + 28px); margin: -16px -14px 4px; background: #46178f; }
+.ls-nr { margin: 0; color: #864cbf; font-weight: 800; }
+.ls-art { margin: 0; color: #46178f; font-weight: 800; font-size: 18px; }
+.ls-text { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
+.ls-text.gross { font-size: 40px; }
+.ls-knoepfe { direction: ltr; flex: 1; width: 100%; max-width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ls-knoepfe.n2 { grid-template-columns: 1fr; }
+.ls-btn { border: 0; border-radius: 12px; color: #fff; font: 800 20px 'Nunito', 'Cairo', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px; min-height: 120px; cursor: pointer; box-shadow: 0 5px 0 rgba(0, 0, 0, .25); word-break: break-word; }
+.ls-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.ls-btn.f0, .ls-gewaehlt.f0 { background: #e21b3c; } .ls-btn.f1, .ls-gewaehlt.f1 { background: #1368ce; }
+.ls-btn.f2, .ls-gewaehlt.f2 { background: #d89e00; } .ls-btn.f3, .ls-gewaehlt.f3 { background: #26890c; }
+.ls-form { font-size: 34px; line-height: 1; }
+.ls-gewaehlt { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 12px 20px; font-size: 22px; font-weight: 800; }
+.ls-punkte-warten { width: 46px; height: 46px; border: 5px solid rgba(255, 255, 255, .3); border-top-color: #fff; border-radius: 50%; animation: ls-dreh 1s linear infinite; margin-top: 10px; }
+@keyframes ls-dreh { to { transform: rotate(360deg); } }
+@media (max-height: 560px) { .ls-btn { min-height: 80px; } }

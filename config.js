@@ -4,6 +4,8 @@ window.HA_CONFIG = {
   akademie: 'Hannover Sprachakademie',
   // Anmeldung (Google Firebase, Projekt hannover-akademie-de). Der Web-API-Schlüssel ist öffentlich (kein Geheimnis).
   firebaseApiKey: 'AIzaSyCTdHqyg5wdZC6lQa3HuDCUuHhrSWRKyoE',
+  // Live-Quiz (wie Kahoot): Firebase Realtime Database (Belgien). Regeln: nur der Lehrer steuert sein Spiel, jede Antwort einmal, Zeit vom Server.
+  liveDb: 'https://hannover-akademie-de-default-rtdb.europe-west1.firebasedatabase.app',
   // Zertifikat: Name unter der Unterschriftslinie (leer = nur die Funktion)
   zertifikat: { unterschrift: 'Ragab Elnaghi', funktion: 'Akademieleitung und Kursleitung' },
   apiUrl: 'https://script.google.com/macros/s/AKfycbxHLXh0ZC-odt3pExGLlj1qxJBTYPAlWupx0b5GbgJsHgsiD5hbH2jaLdyCrnB8shrH/exec',

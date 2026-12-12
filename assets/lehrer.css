@@ -178,3 +178,58 @@
   .lb-gross { font-size: 28px; } .lb-antwort { font-size: 24px; } .lb-spielkopf h2 { font-size: 26px; }
   .lb-spalten { grid-template-columns: 1fr; } .lb-uhr { font-size: 90px; } .lb-kachel { font-size: 22px; }
 }
+
+/* ---------------------------------------------------------------- Live-Quiz (Lehrer, Beamer) */
+.lb-live-start { margin-top: 24px; background: linear-gradient(135deg, #46178f, #864cbf); color: #fff; border-radius: 18px; padding: 20px 24px; }
+.lb-live-start h3 { margin: 0 0 6px; font-size: 24px; }
+.lb-live-start p { margin: 0 0 12px; opacity: .95; }
+.lb-live-einst { max-width: 620px; margin: 20px auto; text-align: center; }
+.lb-live-einst h3 { color: #12355b; margin: 14px 0 0; }
+.lb-gross-btn { font-size: 22px; padding: 14px 34px; }
+.lb-live-titel { color: #12355b; }
+.lb-live-lobby { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: center; margin: 18px 0; }
+.lb-live-pinbox { background: #46178f; color: #fff; border-radius: 18px; padding: 16px 30px; text-align: center; }
+.lb-live-pinbox p { margin: 2px 0; font-size: 18px; }
+.lb-live-url { font: 800 26px 'Nunito', sans-serif; }
+.lb-live-pin { font: 800 76px/1.1 'Nunito', sans-serif !important; letter-spacing: 4px; }
+.lb-live-qr svg { width: 220px; height: 220px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, .15); display: block; }
+.lb-live-zahl { text-align: center; font-size: 24px; font-weight: 800; color: #46178f; margin: 8px 0; }
+.lb-live-namen { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 60px; }
+.lb-live-name { font: 800 22px 'Nunito', sans-serif; background: #fff; border: 2px solid #e1d5f2; color: #46178f; border-radius: 12px; padding: 6px 16px; cursor: pointer; animation: lb-live-rein .35s ease-out; }
+.lb-live-name:hover { text-decoration: line-through; border-color: #e21b3c; color: #e21b3c; }
+@keyframes lb-live-rein { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.lb-live-frage { background: #fff; border-radius: 16px; box-shadow: 0 4px 18px rgba(0, 0, 0, .08); padding: 16px 20px; margin: 16px 0 10px; text-align: center; }
+.lb-live-art { color: #864cbf; font-weight: 800; font-size: 20px; margin: 0; }
+.lb-live-text { font-size: 36px; font-weight: 800; color: #1d2b33; margin: 6px 0; }
+.lb-live-text.gross { font-size: 60px; }
+.lb-live-mitte { display: flex; justify-content: space-between; align-items: center; min-height: 80px; }
+.lb-live-uhr { width: 84px; height: 84px; border-radius: 50%; background: #46178f; color: #fff; font: 800 38px/84px 'Nunito', sans-serif; text-align: center; }
+.lb-live-uhr.knapp { background: #e21b3c; animation: lb-live-puls 1s infinite; }
+@keyframes lb-live-puls { 50% { transform: scale(1.08); } }
+.lb-live-gezaehlt { font-size: 22px; font-weight: 800; color: #46178f; }
+.lb-live-antworten { direction: ltr; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lb-live-kachel { position: relative; display: flex; align-items: center; gap: 14px; color: #fff; border-radius: 12px; padding: 18px 20px; min-height: 70px; font-size: 26px; font-weight: 800; overflow: hidden; transition: opacity .3s; }
+.lb-live-kachel.f0, .ls-btn.f0 { background: #e21b3c; } .lb-live-kachel.f1, .ls-btn.f1 { background: #1368ce; }
+.lb-live-kachel.f2, .ls-btn.f2 { background: #d89e00; } .lb-live-kachel.f3, .ls-btn.f3 { background: #26890c; }
+.lb-live-form { font-size: 30px; flex: none; }
+.lb-live-atext { flex: 1; }
+.lb-live-anzahl { display: none; }
+.lb-live-kachel.falsch { opacity: .35; }
+.lb-live-kachel.richtig { box-shadow: 0 0 0 5px #1d2b33 inset; }
+.lb-live-kachel.richtig .lb-live-anzahl, .lb-live-kachel.falsch .lb-live-anzahl { display: block; font-size: 28px; background: rgba(0, 0, 0, .25); border-radius: 10px; padding: 0 12px; }
+.lb-live-rang { max-width: 720px; margin: 24px auto; padding: 0; list-style: none; counter-reset: r; }
+.lb-live-rang li { counter-increment: r; display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 14px; box-shadow: 0 3px 12px rgba(0, 0, 0, .08); padding: 12px 20px; margin: 10px 0; font-size: 26px; font-weight: 800; animation: lb-live-rein .4s ease-out; }
+.lb-live-rang li::before { content: counter(r); color: #864cbf; min-width: 32px; }
+.lb-live-rang .n { flex: 1; color: #1d2b33; }
+.lb-live-rang .p { color: #46178f; }
+.lb-live-rang .plus { color: #26890c; font-size: 18px; }
+.lb-live-rang.klein li { font-size: 18px; padding: 8px 16px; }
+.lb-live-rang.klein { counter-reset: r 3; }
+.lb-live-treppe { direction: ltr; display: flex; justify-content: center; align-items: flex-end; gap: 14px; margin: 30px 0 10px; }
+.lb-live-treppe .stufe { width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; color: #fff; border-radius: 14px 14px 0 0; padding: 14px 8px; background: #864cbf; animation: lb-live-hoch .8s ease-out; }
+.lb-live-treppe .s1 { height: 260px; background: #46178f; } .lb-live-treppe .s2 { height: 200px; } .lb-live-treppe .s3 { height: 150px; }
+.lb-live-treppe .medaille { font-size: 50px; }
+.lb-live-treppe .n { font-size: 26px; font-weight: 800; text-align: center; word-break: break-word; }
+.lb-live-treppe .p { font-size: 18px; }
+@keyframes lb-live-hoch { from { transform: translateY(80px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 700px) { .lb-live-antworten { grid-template-columns: 1fr; } .lb-live-text.gross { font-size: 42px; } .lb-live-pin { font-size: 54px !important; } }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.europe-west1.firebasedatabase.app; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/logo.png">
@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/menue.css">
   <link rel="stylesheet" href="assets/seiten.css">
-  <link rel="stylesheet" href="assets/lehrer.css?v=3">
+  <link rel="stylesheet" href="assets/lehrer.css?v=4">
 </head>
 <body class="s">
   <script src="assets/menue.js"></script>
@@ -26,7 +26,9 @@
   </header>
   <main class="lb-main" id="lb"></main>
   <script src="config.js"></script>
-  <script src="assets/lehrer.js?v=3"></script>
+  <script src="assets/qrcode.js"></script>
+  <script src="assets/live-db.js?v=1"></script>
+  <script src="assets/lehrer.js?v=4"></script>
   <script src="assets/fuss.js"></script>
 </body>
 </html>
