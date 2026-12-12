@@ -233,3 +233,36 @@
 .lb-live-treppe .p { font-size: 18px; }
 @keyframes lb-live-hoch { from { transform: translateY(80px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 700px) { .lb-live-antworten { grid-template-columns: 1fr; } .lb-live-text.gross { font-size: 42px; } .lb-live-pin { font-size: 54px !important; } }
+/* Live-Quiz im eigenen Tempo: Übersicht der Lehrkraft (13.12.2026) */
+.lb-live-erkl { font-size: 17px; color: #3b4a55; line-height: 1.7; margin: 0 0 6px; }
+.lb-live-oben { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: center; margin: 14px 0; }
+.lb-live-oben .lb-live-qr svg { width: 190px; height: 190px; }
+.lb-live-oben .lb-live-pin { font-size: 60px !important; }
+.lb-live-zahlen { display: flex; gap: 12px; }
+.lb-live-zahlen .lb-live-zahl { background: #fff; border-radius: 16px; box-shadow: 0 3px 12px rgba(0, 0, 0, .08); padding: 12px 18px; min-width: 110px; margin: 0; display: flex; flex-direction: column; align-items: center; }
+.lb-live-zahlen .lb-live-zahl b { font: 800 40px/1.1 'Nunito', sans-serif; color: #46178f; }
+.lb-live-zahlen .lb-live-zahl span { font-size: 16px; color: #3b4a55; font-weight: 700; }
+.lb-live-tabelle { max-width: 980px; margin: 10px auto; }
+.lb-live-warten { text-align: center; font-size: 24px; font-weight: 800; color: #864cbf; animation: lb-live-puls 1.6s infinite; }
+.lb-live-zeile { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); padding: 8px 16px; margin: 8px 0; font-size: 20px; font-weight: 800; animation: lb-live-rein .35s ease-out; }
+.lb-live-zeile.fertig { background: #eef8ea; }
+.lb-live-zeile .platz { min-width: 30px; color: #864cbf; text-align: center; }
+.lb-live-zeile .name { flex: 0 0 200px; text-align: left; font: 800 20px 'Nunito', sans-serif; color: #1d2b33; background: none; border: 0; padding: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-live-zeile button.name:hover { text-decoration: line-through; color: #e21b3c; }
+.lb-live-zeile .balken { flex: 1; height: 14px; background: #ece6f5; border-radius: 7px; overflow: hidden; direction: ltr; }
+.lb-live-zeile .balken i { display: block; height: 100%; background: linear-gradient(90deg, #864cbf, #46178f); border-radius: 7px; transition: width .5s; }
+.lb-live-zeile.fertig .balken i { background: #26890c; }
+.lb-live-zeile .stand { min-width: 110px; color: #3b4a55; font-size: 17px; text-align: center; }
+.lb-live-zeile .richtig { min-width: 50px; color: #26890c; }
+.lb-live-zeile .punkte { min-width: 70px; color: #46178f; font-family: 'Nunito', sans-serif; text-align: left; }
+.lb-live-tabelle.ergebnis .name { flex: 1; }
+.lb-live-bereit { animation: lb-live-puls 1.2s infinite; background: #26890c !important; }
+.lb-live-schwer { max-width: 980px; margin: 24px auto; background: #fff; border-radius: 16px; box-shadow: 0 3px 12px rgba(0, 0, 0, .08); padding: 14px 20px; }
+.lb-live-schwer h3 { margin: 0 0 10px; color: #12355b; }
+.lb-live-szeile { display: flex; align-items: center; gap: 14px; border-top: 1px solid #eee; padding: 8px 0; }
+.lb-live-szeile .quote { min-width: 64px; text-align: center; font: 800 22px 'Nunito', sans-serif; color: #26890c; }
+.lb-live-szeile .quote.mittel { color: #d89e00; } .lb-live-szeile .quote.schlecht { color: #e21b3c; }
+.lb-live-szeile .tx { flex: 1; display: flex; flex-direction: column; text-align: left; }
+.lb-live-szeile .f { font-size: 20px; font-weight: 800; color: #1d2b33; }
+.lb-live-szeile .l { font-size: 17px; color: #26890c; font-weight: 700; }
+@media (max-width: 700px) { .lb-live-zeile .name { flex-basis: 110px; } .lb-live-zeile .stand { display: none; } }

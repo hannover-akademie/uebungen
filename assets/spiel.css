@@ -38,3 +38,12 @@ body { font-family: 'Cairo', sans-serif; background: #46178f; color: #fff; -webk
 .ls-punkte-warten { width: 46px; height: 46px; border: 5px solid rgba(255, 255, 255, .3); border-top-color: #fff; border-radius: 50%; animation: ls-dreh 1s linear infinite; margin-top: 10px; }
 @keyframes ls-dreh { to { transform: rotate(360deg); } }
 @media (max-height: 560px) { .ls-btn { min-height: 80px; } }
+
+/* Live-Quiz im eigenen Tempo (13.12.2026) */
+.ls-fortschritt { width: 100%; max-width: 640px; height: 8px; background: #ddd5ea; border-radius: 4px; overflow: hidden; }
+.ls-fortschritt i { display: block; height: 100%; background: #46178f; border-radius: 4px; transition: width .4s; }
+.ls-zeit { width: 100%; max-width: 640px; height: 10px; background: #ddd5ea; border-radius: 5px; overflow: hidden; margin: 0 0 6px; }
+.ls-zeit i { display: block; height: 100%; width: 100%; background: #26890c; border-radius: 5px; }
+.ls-zeit.knapp i { background: #e21b3c; }
+.ls .ls-weiter { background: rgba(0, 0, 0, .3); margin-top: 18px; }
+.ls.frage .ls-text { color: #1d2b33; }

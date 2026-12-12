@@ -136,7 +136,7 @@
     if (window.HA_LIVE && window.HA_LIVE.bereit && liveFragen(st).length >= 5) {
       var lv = el('section', 'lb-live-start');
       lv.appendChild(el('h3', '', '🎮 مسابقة مباشرة'));
-      lv.appendChild(el('p', '', 'يدخل الطلاب من هواتفهم برمز اللعبة واسمهم، ويجيبون عن أسئلة من هذه المحاضرة. أسرع إجابة صحيحة تحصل على نقاط أكثر.'));
+      lv.appendChild(el('p', '', 'يمسح الطلاب رمز QR ويجيبون من هواتفهم عن أسئلة هذه المحاضرة، كلٌّ بسرعته. تتابع التقدّم على الشاشة، وتظهر النتائج في النهاية.'));
       lv.appendChild(btn('ابدأ المسابقة', 'lb-haupt', liveEinstellungen));
       root.appendChild(lv);
     }
@@ -200,21 +200,29 @@
   }
 
   if (window.HA_LEHRER_TEST) window.HA_LB_FRAGEN = liveFragen;
+  // Live-Quiz im eigenen Tempo (wie Quizizz): Jeder Lernende spielt auf dem Handy alle Fragen nacheinander,
+  // die Lehrkraft sieht nur die Übersicht und am Ende die Ergebnisse. Kein „Weiter“-Klicken nötig.
   var L = null;   // laufendes Live-Spiel
-  var FORM = [['▲', 'f0'], ['◆', 'f1'], ['●', 'f2'], ['■', 'f3']];
   function liveTon(art) {
     try {
       var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
       if (!liveTon.c) liveTon.c = new C();
-      var c = liveTon.c, folge = { tick: [[660, 0, 0.06]], ende: [[523, 0, 0.18], [392, 0.2, 0.35]], neu: [[880, 0, 0.08], [1175, 0.09, 0.12]], sieg: [[523, 0, 0.15], [659, 0.16, 0.15], [784, 0.32, 0.15], [1047, 0.48, 0.4]] }[art] || [];
+      var c = liveTon.c, folge = { neu: [[880, 0, 0.08], [1175, 0.09, 0.12]], fertig: [[660, 0, 0.12], [880, 0.13, 0.2]], sieg: [[523, 0, 0.15], [659, 0.16, 0.15], [784, 0.32, 0.15], [1047, 0.48, 0.4]] }[art] || [];
       folge.forEach(function (n) { var o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = n[0]; o.connect(g); g.connect(c.destination); g.gain.value = 0.2; o.start(c.currentTime + n[1]); o.stop(c.currentTime + n[1] + n[2]); });
     } catch (x) {}
   }
+  // Punkte wie in spiel.js: richtig = 500 … 1000 je nach Schnelligkeit, dazu Serienbonus (max. +500)
+  function livePunkte(richtig, ms, dauer, serie) {
+    if (!richtig) return 0;
+    var max = (dauer || 30) * 1000, ms2 = Math.min(max, Math.max(0, Number(ms) || 0));
+    return 500 + Math.round(500 * (1 - ms2 / max)) + Math.min(Math.max(serie - 1, 0), 5) * 100;
+  }
+  function liveCode(pin, nr) { return (Number(pin) * 7 + nr * 13) % 97; }
   function liveKopf(titel) {
     leeren(); stopTon(); S.ansicht = 'live'; aktion = null;
     var l = el('div', 'lb-leiste');
-    l.appendChild(btn('✕ إنهاء المسابقة', 'lb-leise', function () { if (!L || confirm('إنهاء المسابقة وحذف بياناتها؟')) liveEnde(true); }));
-    if (titel) l.appendChild(el('strong', 'lb-live-titel', titel));
+    l.appendChild(btn('✕ إلغاء المسابقة', 'lb-leise', function () { if (!L || confirm('إلغاء المسابقة وحذف بياناتها؟')) liveEnde(true); }));
+    if (titel) l.appendChild(de('strong', 'lb-live-titel', titel));
     l.appendChild(btn('⛶ ملء الشاشة', 'lb-leise', vollbild));
     root.appendChild(l);
   }
@@ -225,7 +233,8 @@
     root.appendChild(el('h2', 'lb-titel', '🎮 مسابقة مباشرة'));
     root.appendChild(de('p', 'lb-buch', S.stunde.titel));
     var box = el('section', 'lb-karte lb-live-einst');
-    var wahl = { anzahl: Math.min(10, fragen.length), dauer: 20 };
+    box.appendChild(el('p', 'lb-live-erkl', 'يمسح كل طالب رمز QR بهاتفه، ويكتب اسمه، ثم يجيب عن الأسئلة بسرعته الخاصة. ترتيب الأسئلة مختلف لكل طالب. تتابع أنت التقدّم على الشاشة، وفي النهاية تعرض النتائج بضغطة واحدة.'));
+    var wahl = { anzahl: Math.min(10, fragen.length), dauer: 30 };
     function gruppe(titel, werte, schluessel, text) {
       box.appendChild(el('h3', '', titel));
       var r = el('div', 'lb-reihe lb-mitte'), knoepfe = [];
@@ -236,194 +245,137 @@
       box.appendChild(r);
     }
     gruppe('عدد الأسئلة', [5, 10, 15, 20].filter(function (n) { return n <= fragen.length; }), 'anzahl', function (n) { return n + ' سؤالًا'; });
-    gruppe('وقت كل سؤال', [10, 20, 30], 'dauer', function (n) { return n + ' ثانية'; });
+    gruppe('الوقت لكل سؤال', [20, 30, 60, 0], 'dauer', function (n) { return n ? n + ' ثانية' : 'بلا حدّ'; });
     var fehl = el('p', 'lb-fehler');
-    var los = btn('إنشاء اللعبة', 'lb-haupt lb-gross-btn', function () {
+    var los = btn('إنشاء المسابقة', 'lb-haupt lb-gross-btn', function () {
       los.disabled = true; fehl.textContent = '';
-      liveAnlegen(fragen.slice(0, wahl.anzahl), wahl.dauer, 0).catch(function () { los.disabled = false; fehl.textContent = 'تعذّر إنشاء اللعبة. تحقّق من الإنترنت وحاول مرة أخرى.'; });
+      liveAnlegen(fragen.slice(0, wahl.anzahl), wahl.dauer, 0).catch(function () { los.disabled = false; fehl.textContent = 'تعذّر إنشاء المسابقة. تحقّق من الإنترنت وحاول مرة أخرى.'; });
     });
     box.appendChild(los); box.appendChild(fehl);
     root.appendChild(box);
   }
   function liveAnlegen(fragen, dauer, versuch) {
     var H = window.HA_LIVE, pin = String(100000 + Math.floor(Math.random() * 900000));
+    // Die Lösung reist nur verschleiert mit (k), damit sie nicht offen im Netz steht.
+    var oeffentlich = fragen.map(function (f, nr) {
+      return { art: f.art, text: f.text, antworten: f.antworten, gross: !!f.gross, k: (f.loesung + liveCode(pin, nr)) % f.antworten.length };
+    });
     return H.anmelden().then(function (a) {
-      return H.put('spiele/' + pin, { host: a.uid, status: 'lobby', nr: 0, anzahl: fragen.length, titel: S.stunde.titel, erstellt: H.ZEIT });
+      return H.put('spiele/' + pin, { host: a.uid, status: 'laeuft', modus: 'selbst', anzahl: fragen.length, dauer: dauer, titel: S.stunde.titel, fragen: oeffentlich, erstellt: H.ZEIT });
     }).then(function () {
-      L = { pin: pin, fragen: fragen, dauer: dauer, nr: 0, spieler: {}, antworten: {}, stroeme: [], start: 0, iv: null };
-      L.stroeme.push(H.strom('spieler/' + pin, function (d) { var alt = Object.keys(L ? L.spieler : {}).length; L.spieler = d || {}; if (L.beiSpielern) L.beiSpielern(alt); }));
-      liveLobby();
+      L = { pin: pin, fragen: fragen, dauer: dauer, spieler: {}, antworten: {}, stroeme: [], alleFertig: false };
+      L.stroeme.push(H.strom('spieler/' + L.pin, function (d) { if (!L) return; var alt = Object.keys(L.spieler).length; L.spieler = d || {}; if (Object.keys(L.spieler).length > alt) liveTon('neu'); liveZeichnen(); }));
+      L.stroeme.push(H.strom('antworten/' + L.pin, function (d) { if (!L) return; L.antworten = d || {}; liveZeichnen(); }));
+      liveUebersicht();
     }, function (e) {
       if (e && e.message === 'VERWEIGERT' && versuch < 4) return liveAnlegen(fragen, dauer, versuch + 1);
       throw e;
     });
   }
   function liveLink() { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'spiel.html'; }
-  function liveLobby() {
+  function liveQr(text) {
+    var box = el('div', 'lb-live-qr');
+    if (!window.qrcode) return box;
+    try {
+      var q = qrcode(0, 'M'); q.addData(text); q.make();
+      var n = q.getModuleCount(), r = 2, ges = n + r * 2, NS = 'http://www.w3.org/2000/svg', d = '';
+      var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + ges + ' ' + ges); svg.setAttribute('shape-rendering', 'crispEdges');
+      var bg = document.createElementNS(NS, 'rect'); bg.setAttribute('width', ges); bg.setAttribute('height', ges); bg.setAttribute('fill', '#fff'); svg.appendChild(bg);
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + r) + ' ' + (y + r) + 'h1v1h-1z';
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', '#12355b'); svg.appendChild(p);
+      box.appendChild(svg);
+    } catch (x) {}
+    return box;
+  }
+  // Auswertung: je Lernender Punkte, richtige Antworten, Fortschritt; je Frage Anteil richtig
+  function liveStand() {
+    var n = L.fragen.length, proFrage = L.fragen.map(function () { return { richtig: 0, gesamt: 0 }; });
+    var liste = Object.keys(L.spieler).map(function (id) {
+      var alle = [];
+      for (var nr = 0; nr < n; nr++) { var a = L.antworten[nr] && L.antworten[nr][id]; if (a) alle.push({ nr: nr, a: a.a, t: a.t || 0, d: a.d }); }
+      alle.sort(function (x, y) { return x.t - y.t; });
+      var punkte = 0, richtig = 0, serie = 0;
+      alle.forEach(function (x) {
+        var ok = x.a === L.fragen[x.nr].loesung;
+        serie = ok ? serie + 1 : 0;
+        if (ok) richtig++;
+        punkte += livePunkte(ok, x.d, L.dauer, serie);
+        proFrage[x.nr].gesamt++; if (ok) proFrage[x.nr].richtig++;
+      });
+      return { id: id, name: L.spieler[id].name, punkte: punkte, richtig: richtig, beantwortet: alle.length, fertig: alle.length >= n };
+    });
+    liste.sort(function (a, b) { return b.punkte - a.punkte || b.richtig - a.richtig; });
+    return { liste: liste, proFrage: proFrage };
+  }
+  function liveUebersicht() {
     liveKopf(S.stunde.titel);
-    var w = el('div', 'lb-live-lobby');
-    var links = el('div', 'lb-live-pinbox');
-    links.appendChild(el('p', '', 'افتح على الهاتف:'));
-    links.appendChild(de('p', 'lb-live-url', liveLink().replace(/^https?:\/\//, '')));
-    links.appendChild(el('p', '', 'رمز اللعبة'));
-    links.appendChild(de('p', 'lb-live-pin', L.pin.slice(0, 3) + ' ' + L.pin.slice(3)));
-    w.appendChild(links);
-    if (window.qrcode) {
-      var qr = el('div', 'lb-live-qr');
-      try {
-        var q = qrcode(0, 'M'); q.addData(liveLink() + '?pin=' + L.pin); q.make();
-        var n = q.getModuleCount(), r = 2, ges = n + r * 2, NS = 'http://www.w3.org/2000/svg', d = '';
-        var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + ges + ' ' + ges); svg.setAttribute('shape-rendering', 'crispEdges');
-        var bg = document.createElementNS(NS, 'rect'); bg.setAttribute('width', ges); bg.setAttribute('height', ges); bg.setAttribute('fill', '#fff'); svg.appendChild(bg);
-        for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + r) + ' ' + (y + r) + 'h1v1h-1z';
-        var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', '#12355b'); svg.appendChild(p);
-        qr.appendChild(svg); w.appendChild(qr);
-      } catch (x) {}
-    }
-    root.appendChild(w);
-    var zahl = el('p', 'lb-live-zahl'), namen = el('div', 'lb-live-namen');
-    root.appendChild(zahl); root.appendChild(namen);
-    root.appendChild(el('p', 'lb-hinweis', 'اضغط على اسم لإخراج صاحبه من اللعبة (مثلًا اسم غير لائق).'));
-    var r2 = el('div', 'lb-reihe lb-mitte');
-    var los = btn('▶ ابدأ (' + L.fragen.length + ' سؤالًا)', 'lb-haupt lb-gross-btn', function () { if (Object.keys(L.spieler).length) liveFrage(0); });
-    r2.appendChild(los); root.appendChild(r2);
-    function zeichnen(alt) {
-      var ids = Object.keys(L.spieler);
-      zahl.textContent = ids.length ? ids.length + ' طالبًا في اللعبة' : 'في انتظار الطلاب …';
-      los.disabled = !ids.length;
-      namen.innerHTML = '';
-      ids.forEach(function (id) {
-        var b = de('button', 'lb-live-name', L.spieler[id].name); b.type = 'button';
-        b.addEventListener('click', function () { if (confirm('إخراج «' + L.spieler[id].name + '» من اللعبة؟')) window.HA_LIVE.del('spieler/' + L.pin + '/' + id); });
-        namen.appendChild(b);
-      });
-      if (alt !== undefined && ids.length > alt) liveTon('neu');
-    }
-    L.beiSpielern = zeichnen; zeichnen();
-    aktion = function () { if (!los.disabled) los.click(); };
-  }
-  function liveFrage(nr) {
-    var H = window.HA_LIVE, f = L.fragen[nr];
-    L.nr = nr; L.antworten = {}; L.beiSpielern = null; L.offen = true;
-    liveKopf('سؤال ' + (nr + 1) + ' / ' + L.fragen.length);
-    var kopf = el('div', 'lb-live-frage');
-    kopf.appendChild(de('p', 'lb-live-art', f.art));
-    kopf.appendChild(de('p', 'lb-live-text' + (f.gross ? ' gross' : ''), f.text));
-    root.appendChild(kopf);
-    var mitte = el('div', 'lb-live-mitte');
-    var uhrEl = el('div', 'lb-live-uhr', String(L.dauer)), gez = el('div', 'lb-live-gezaehlt');
-    mitte.appendChild(uhrEl); mitte.appendChild(gez);
-    root.appendChild(mitte);
-    var raster = el('div', 'lb-live-antworten'), kacheln = [];
-    f.antworten.forEach(function (a, i) {
-      var k = el('div', 'lb-live-kachel ' + FORM[i][1]);
-      k.appendChild(el('span', 'lb-live-form', FORM[i][0]));
-      k.appendChild(de('span', 'lb-live-atext', a));
-      var balken = el('span', 'lb-live-anzahl'); k.appendChild(balken);
-      kacheln.push({ k: k, n: balken }); raster.appendChild(k);
-    });
-    root.appendChild(raster);
+    var oben = el('div', 'lb-live-oben');
+    var pinbox = el('div', 'lb-live-pinbox');
+    pinbox.appendChild(el('p', '', 'امسح الرمز أو افتح:'));
+    pinbox.appendChild(de('p', 'lb-live-url', liveLink().replace(/^https?:\/\//, '')));
+    pinbox.appendChild(el('p', '', 'رمز المسابقة'));
+    pinbox.appendChild(de('p', 'lb-live-pin', L.pin.slice(0, 3) + ' ' + L.pin.slice(3)));
+    oben.appendChild(liveQr(liveLink() + '?pin=' + L.pin));
+    oben.appendChild(pinbox);
+    var zahlen = el('div', 'lb-live-zahlen');
+    oben.appendChild(zahlen);
+    root.appendChild(oben);
+    var tab = el('div', 'lb-live-tabelle');
+    root.appendChild(tab);
+    root.appendChild(el('p', 'lb-hinweis', 'اضغط على اسم لإخراج صاحبه من المسابقة (مثلًا اسم غير لائق).'));
     var r = el('div', 'lb-reihe lb-mitte');
-    var weiter = btn('إيقاف الوقت وإظهار الحل', 'lb-haupt', function () { liveAuswerten(); });
-    r.appendChild(weiter); root.appendChild(r);
-    function gezaehlt() { gez.textContent = 'أجاب ' + Object.keys(L.antworten).length + ' من ' + Object.keys(L.spieler).length; }
-    gezaehlt();
-    var frageOhne = { text: f.text, art: f.art, antworten: f.antworten, gross: f.gross, dauer: L.dauer, start: H.ZEIT };
-    H.patch('spiele/' + L.pin, { status: 'frage', nr: nr, frage: frageOhne, loesung: null }).then(function () {
-      return H.get('spiele/' + L.pin + '/frage/start');
-    }).then(function (start) {
-      if (!L || L.nr !== nr) return;
-      L.start = Number(start) || Date.now(); L.lokal = Date.now();
-      if (L.strom) L.strom.stop();
-      L.strom = H.strom('antworten/' + L.pin + '/' + nr, function (d) {
-        if (!L || L.nr !== nr) return;
-        L.antworten = d || {}; gezaehlt();
-        var n = Object.keys(L.spieler).length;
-        if (L.offen && n && Object.keys(L.antworten).length >= n) setTimeout(function () { if (L && L.nr === nr && L.offen) liveAuswerten(); }, 600);
-      });
-      clearInterval(L.iv);
-      L.iv = setInterval(function () {
-        if (!L || S.ansicht !== 'live') { clearInterval(L && L.iv); return; }
-        var rest = Math.max(0, Math.ceil(L.dauer - (Date.now() - L.lokal) / 1000));
-        uhrEl.textContent = rest;
-        uhrEl.classList.toggle('knapp', rest <= 5);
-        if (rest <= 5 && rest > 0 && rest !== L.letzterTick) { L.letzterTick = rest; liveTon('tick'); }
-        if (rest === 0) liveAuswerten();
-      }, 200);
-    }, function () {
-      gez.textContent = 'تعذّر إرسال السؤال. تحقّق من الإنترنت.';
+    var ende = btn('🏁 إنهاء المسابقة وعرض النتائج', 'lb-haupt lb-gross-btn', function () {
+      var st = liveStand(), offen = st.liste.filter(function (s) { return !s.fertig; }).length;
+      if (offen && !confirm(offen + ' من الطلاب لم ينهوا بعد. إنهاء المسابقة الآن؟')) return;
+      liveErgebnis();
     });
-    aktion = function () { weiter.click(); };
-    L.kacheln = kacheln;
+    r.appendChild(ende); root.appendChild(r);
+    L.ansicht = { zahlen: zahlen, tab: tab, ende: ende };
+    liveZeichnen();
   }
-  function liveAuswerten() {
-    if (!L || !L.offen) return;
-    L.offen = false; clearInterval(L.iv);
-    var H = window.HA_LIVE, f = L.fragen[L.nr], nr = L.nr;
-    liveTon('ende');
-    // Antworten sofort sperren (Regel: nur bei status „frage“), Nachzügler im Netz noch mitnehmen
-    H.patch('spiele/' + L.pin, { status: 'zu' }).catch(function () {});
+  function liveZeichnen() {
+    if (!L || !L.ansicht || S.ansicht !== 'live') return;
+    if (L.zeichnenGeplant) return;
+    L.zeichnenGeplant = true;
     setTimeout(function () {
-      if (!L || L.nr !== nr) return;
-      if (L.strom) { L.strom.stop(); L.strom = null; }
-      var zaehl = [0, 0, 0, 0], upd = {}, max = L.dauer * 1000;
-      Object.keys(L.spieler).forEach(function (id) {
-        var sp = L.spieler[id], a = L.antworten[id], richtig = !!a && a.a === f.loesung, plus = 0;
-        if (a && a.a >= 0 && a.a <= 3) zaehl[a.a]++;
-        var serie = richtig ? (sp.serie || 0) + 1 : 0;
-        if (richtig) {
-          var dt = Math.min(max, Math.max(0, (a.t || L.start) - L.start));
-          plus = Math.round(1000 * (1 - dt / max / 2)) + Math.min(serie - 1, 5) * 100;
-        }
-        upd[id + '/punkte'] = (sp.punkte || 0) + plus; upd[id + '/serie'] = serie;
-        upd[id + '/letzte'] = plus; upd[id + '/richtig'] = richtig; upd[id + '/beantwortet'] = !!a;
+      if (!L || !L.ansicht) return;
+      L.zeichnenGeplant = false;
+      var st = liveStand(), A = L.ansicht, n = L.fragen.length;
+      var fertig = st.liste.filter(function (s) { return s.fertig; }).length;
+      A.zahlen.innerHTML = '';
+      [[st.liste.length, 'طالبًا'], [fertig + ' / ' + st.liste.length, 'أنهوا'], [n, 'سؤالًا']].forEach(function (z) {
+        var b = el('div', 'lb-live-zahl'), zb = el('b', '', String(z[0])); zb.dir = 'ltr'; b.appendChild(zb); b.appendChild(el('span', '', z[1])); A.zahlen.appendChild(b);
       });
-      var fertig = Object.keys(upd).length ? H.patch('spieler/' + L.pin, upd) : Promise.resolve();
-      fertig.then(function () { return H.patch('spiele/' + L.pin, { status: 'ergebnis', loesung: f.loesung }); }).catch(function () {});
-      // lokal sofort zeigen
-      Object.keys(upd).forEach(function (k) { var t = k.split('/'); if (L.spieler[t[0]]) L.spieler[t[0]][t[1]] = upd[k]; });
-      var ges = Math.max(1, zaehl.reduce(function (s, x) { return s + x; }, 0));
-      L.kacheln.forEach(function (o, i) {
-        o.k.classList.add(i === f.loesung ? 'richtig' : 'falsch');
-        o.n.textContent = zaehl[i]; o.n.style.setProperty('--anteil', (zaehl[i] / ges * 100) + '%');
-        if (i === f.loesung) o.k.querySelector('.lb-live-form').textContent = '✓';
+      var alle = st.liste.length > 0 && fertig === st.liste.length;
+      A.ende.classList.toggle('lb-live-bereit', alle);
+      if (alle && !L.alleFertig) liveTon('fertig');
+      L.alleFertig = alle;
+      A.tab.innerHTML = '';
+      if (!st.liste.length) { A.tab.appendChild(el('p', 'lb-live-warten', 'في انتظار الطلاب …')); return; }
+      st.liste.forEach(function (s, i) {
+        var z = el('div', 'lb-live-zeile' + (s.fertig ? ' fertig' : ''));
+        z.appendChild(el('span', 'platz', String(i + 1)));
+        var name = de('button', 'name', s.name); name.type = 'button';
+        name.addEventListener('click', function () { if (confirm('إخراج «' + s.name + '» من المسابقة؟')) { window.HA_LIVE.del('spieler/' + L.pin + '/' + s.id); } });
+        z.appendChild(name);
+        var bal = el('span', 'balken'), fuell = el('i');
+        fuell.style.width = Math.round(s.beantwortet / n * 100) + '%';
+        bal.appendChild(fuell); z.appendChild(bal);
+        z.appendChild(el('span', 'stand', s.fertig ? '✓ أنهى' : s.beantwortet + ' من ' + n));
+        z.appendChild(el('span', 'richtig', '✓ ' + s.richtig));
+        z.appendChild(el('span', 'punkte', String(s.punkte)));
+        A.tab.appendChild(z);
       });
-      var r = root.querySelector('.lb-live-mitte'); if (r) r.innerHTML = '';
-      var knopf = root.querySelector('.lb-reihe.lb-mitte .lb-btn');
-      var letzte = L.nr === L.fragen.length - 1;
-      if (knopf) {
-        var neu = btn(letzte ? '🏆 النتيجة النهائية' : 'الترتيب ←', 'lb-haupt', function () { liveRangliste(); });
-        knopf.parentNode.replaceChild(neu, knopf);
-        aktion = function () { neu.click(); };
-      }
-    }, 900);
+    }, 150);
   }
-  function liveSortiert() {
-    return Object.keys(L.spieler).map(function (id) { return { id: id, name: L.spieler[id].name, punkte: L.spieler[id].punkte || 0, plus: L.spieler[id].letzte || 0 }; })
-      .sort(function (a, b) { return b.punkte - a.punkte; });
-  }
-  function liveRangliste() {
-    var letzte = L.nr === L.fragen.length - 1;
-    if (letzte) { liveSiegertreppe(); return; }
-    liveKopf('الترتيب بعد السؤال ' + (L.nr + 1));
-    var ol = el('ol', 'lb-live-rang');
-    liveSortiert().slice(0, 5).forEach(function (s) {
-      var li = el('li');
-      li.appendChild(de('span', 'n', s.name));
-      li.appendChild(el('span', 'p', String(s.punkte)));
-      if (s.plus) li.appendChild(de('span', 'plus', '+' + s.plus));
-      ol.appendChild(li);
-    });
-    root.appendChild(ol);
-    var r = el('div', 'lb-reihe lb-mitte');
-    var weiter = btn('السؤال التالي ←', 'lb-haupt lb-gross-btn', function () { liveFrage(L.nr + 1); });
-    r.appendChild(weiter); root.appendChild(r);
-    aktion = function () { weiter.click(); };
-  }
-  function liveSiegertreppe() {
+  function liveErgebnis() {
+    var H = window.HA_LIVE, st = liveStand(), n = L.fragen.length;
+    L.ansicht = null;
+    var rang = {};
+    st.liste.forEach(function (s, i) { rang[s.id] = { platz: i + 1, punkte: s.punkte, richtig: s.richtig }; });
+    H.patch('spiele/' + L.pin, { status: 'ende', rang: rang, von: st.liste.length }).catch(function () {});
     liveKopf('🏆 النتيجة النهائية');
-    window.HA_LIVE.patch('spiele/' + L.pin, { status: 'ende', frage: null, loesung: null }).catch(function () {});
-    var liste = liveSortiert();
+    var liste = st.liste;
     var t = el('div', 'lb-live-treppe');
     [1, 0, 2].forEach(function (i) {
       var s = liste[i]; if (!s) return;
@@ -434,22 +386,43 @@
       t.appendChild(platz);
     });
     root.appendChild(t);
-    if (liste.length > 3) {
-      var ol = el('ol', 'lb-live-rang klein'); ol.start = 4;
-      liste.slice(3).forEach(function (s) { var li = el('li'); li.appendChild(de('span', 'n', s.name)); li.appendChild(el('span', 'p', String(s.punkte))); ol.appendChild(li); });
-      root.appendChild(ol);
+    var tab = el('div', 'lb-live-tabelle ergebnis');
+    liste.forEach(function (s, i) {
+      var z = el('div', 'lb-live-zeile');
+      z.appendChild(el('span', 'platz', String(i + 1)));
+      z.appendChild(de('span', 'name', s.name));
+      z.appendChild(el('span', 'stand', s.richtig + ' من ' + n + ' صحيحة'));
+      z.appendChild(el('span', 'punkte', String(s.punkte)));
+      tab.appendChild(z);
+    });
+    root.appendChild(tab);
+    // Schwierigste Fragen zuerst: gut für die Besprechung im Kurs
+    var fr = L.fragen.map(function (f, i) { var p = st.proFrage[i]; return { f: f, q: p.gesamt ? p.richtig / p.gesamt : 1, p: p }; })
+      .filter(function (x) { return x.p.gesamt; }).sort(function (a, b) { return a.q - b.q; });
+    if (fr.length) {
+      var box = el('section', 'lb-live-schwer');
+      box.appendChild(el('h3', '', '📊 الأسئلة الأصعب (للمراجعة مع الطلاب)'));
+      fr.slice(0, 5).forEach(function (x) {
+        var z = el('div', 'lb-live-szeile');
+        var pz = Math.round(x.q * 100);
+        z.appendChild(el('span', 'quote' + (pz < 50 ? ' schlecht' : pz < 80 ? ' mittel' : ''), pz + '%'));
+        var tx = el('div', 'tx');
+        tx.appendChild(de('span', 'f', x.f.text));
+        tx.appendChild(de('span', 'l', '✓ ' + x.f.antworten[x.f.loesung]));
+        z.appendChild(tx);
+        box.appendChild(z);
+      });
+      root.appendChild(box);
     }
     liveTon('sieg');
     var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('إنهاء وحذف بيانات اللعبة', 'lb-haupt', function () { liveEnde(true); }));
+    r.appendChild(btn('إنهاء وحذف بيانات المسابقة', 'lb-haupt', function () { liveEnde(true); }));
     root.appendChild(r);
   }
   function liveEnde(zurueck) {
     var H = window.HA_LIVE, g = L;
     L = null;
     if (g) {
-      clearInterval(g.iv);
-      if (g.strom) g.strom.stop();
       g.stroeme.forEach(function (s) { s.stop(); });
       H.patch('spiele/' + g.pin, { status: 'ende' }).then(function () { return H.del('antworten/' + g.pin); }).then(function () { return H.del('spieler/' + g.pin); }).then(function () { return H.del('spiele/' + g.pin); }).catch(function () {});
     }
