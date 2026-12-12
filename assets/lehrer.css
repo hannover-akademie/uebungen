@@ -1,0 +1,108 @@
+/* Hannover Sprachakademie – Lehrerbereich (Beamer-tauglich: große Schrift, klare Farben) */
+.lb-main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; font-family: 'Cairo', sans-serif; color: #1d2b33; }
+.lb-main [lang="de"] { font-family: 'Nunito', 'Segoe UI', sans-serif; }
+.lb-main:fullscreen { background: #fff; max-width: none; overflow: auto; padding: 24px 40px; }
+.lb-laden, .lb-hinweis { text-align: center; color: #5b6f78; padding: 18px; }
+.lb-fehler { color: #c62828; font-weight: 700; min-height: 1.4em; }
+.lb-karte { background: #fff; border-radius: 18px; box-shadow: 0 6px 24px rgba(18, 53, 91, .12); padding: 28px; }
+.lb-login { max-width: 460px; margin: 30px auto; text-align: center; }
+.lb-login h2 { color: #12355b; margin-top: 0; }
+.lb-code { display: block; width: 100%; box-sizing: border-box; font: 700 28px 'Nunito', monospace; letter-spacing: 4px; text-align: center; padding: 12px; border: 2px solid #9fb8bf; border-radius: 12px; margin: 16px 0; text-transform: uppercase; }
+.lb-btn { font: 700 16px 'Cairo', sans-serif; border: 0; border-radius: 12px; padding: 10px 18px; background: #e8f4f5; color: #12355b; cursor: pointer; }
+.lb-btn:hover { filter: brightness(.96); }
+.lb-btn:disabled { opacity: .4; cursor: default; }
+.lb-haupt { background: #f26b38; color: #fff; padding: 12px 26px; font-size: 18px; }
+.lb-leise { background: #f1f4f6; color: #12355b; font-size: 14px; padding: 8px 14px; }
+.lb-mini { padding: 2px 10px; font-size: 16px; background: #fff; }
+.lb-reihe { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.lb-mitte { justify-content: center; }
+.lb-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lb-kopf h2 { color: #12355b; margin: 6px 0; }
+.lb-werkzeuge, .lb-kurs { margin-top: 18px; }
+.lb-werkzeuge h3, .lb-kurs h3 { color: #f26b38; margin: 6px 0; }
+.lb-werkzeug { background: #fff6da; font-size: 18px; padding: 14px 22px; }
+.lb-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 10px; }
+.lb-stunde, .lb-spielkarte { text-align: start; background: #fff; border: 2px solid #e1eaee; border-radius: 16px; padding: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font: inherit; color: inherit; }
+.lb-stunde:hover, .lb-spielkarte:hover { border-color: #f26b38; box-shadow: 0 4px 16px rgba(242, 107, 56, .15); }
+.lb-stunde strong, .lb-spielkarte strong { font-size: 19px; color: #12355b; }
+.lb-buch { color: #5b6f78; font-size: 14px; }
+.lb-zahl { color: #1b998b; font-weight: 700; font-size: 14px; }
+.lb-titel { color: #12355b; margin: 10px 0 0; }
+.lb-icon { font-size: 34px; }
+.lb-typ { color: #f26b38; font-weight: 700; font-size: 14px; }
+.lb-ziel { color: #5b6f78; font-size: 14px; }
+.t-hoeren { border-color: #c9e4f6; } .t-lesen { border-color: #d7ecd9; } .t-sprechen { border-color: #fde2c8; }
+.lb-leiste { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #f7fafb; border-radius: 14px; padding: 8px 10px; }
+.lb-nav { display: flex; gap: 8px; align-items: center; }
+.lb-zaehler { direction: ltr; unicode-bidi: isolate; color: #5b6f78; font-weight: 700; text-align: center; margin: 4px 0; }
+.lb-punkte { display: flex; gap: 8px; align-items: center; }
+.lb-team { display: inline-flex; align-items: center; gap: 6px; border-radius: 12px; padding: 4px 8px; font-weight: 700; }
+.lb-team b { font-size: 22px; min-width: 24px; text-align: center; }
+.lb-team.t0 { background: #dcecff; color: #1e4f9c; } .lb-team.t1 { background: #ffe1d4; color: #b5441b; }
+.lb-spielkopf { text-align: center; margin: 14px 0 6px; }
+.lb-spielkopf h2 { color: #12355b; font-size: 34px; margin: 4px 0; }
+.lb-anleitung { background: #fff6da; border-radius: 12px; padding: 8px 14px; margin: 8px auto; max-width: 900px; }
+.lb-anleitung summary { cursor: pointer; font-weight: 700; color: #8a6d00; }
+.lb-buehne { margin-top: 12px; }
+/* Fragekarten */
+.lb-frage { background: #fff; border: 3px solid #e1eaee; border-radius: 22px; padding: 26px; max-width: 980px; margin: 0 auto; text-align: center; min-height: 230px; display: flex; flex-direction: column; justify-content: center; }
+.lb-gross { font-size: 40px; font-weight: 800; color: #12355b; margin: 10px 0; line-height: 1.35; }
+.lb-antwort { font-size: 34px; font-weight: 800; color: #2e7d32; min-height: 1.4em; margin: 6px 0; opacity: 0; transition: opacity .25s; }
+.lb-antwort.sichtbar { opacity: 1; background: #e8f5e9; border-radius: 14px; padding: 8px 14px; }
+.lb-antwort[data-label].sichtbar::before { content: attr(data-label); display: block; font: 700 14px 'Cairo', sans-serif; color: #5b6f78; }
+.lb-luecke { display: inline-block; min-width: 120px; border-bottom: 4px solid #f26b38; color: #f26b38; margin: 0 8px; }
+.lb-luecke.voll { color: #2e7d32; border-color: #2e7d32; }
+/* Bilder */
+.lb-bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.lb-bild { background: #e8f4f5; border: 0; border-radius: 18px; padding: 14px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 190px; font: inherit; }
+.lb-emoji { font-size: 68px; line-height: 1.1; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.lb-zeit { font-size: 30px; font-weight: 800; color: #12355b; }
+.lb-bildantwort { font-size: 24px; font-weight: 800; color: #2e7d32; visibility: hidden; }
+.lb-bild.offen .lb-bildantwort { visibility: visible; }
+.art-der { color: #1e63d6 !important; } .art-das { color: #2e9e4f !important; } .art-die { color: #d7263d !important; }
+/* Sortieren */
+.lb-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 60px; padding: 12px; background: #f7fafb; border-radius: 16px; }
+.lb-kaertchen { font: 800 22px 'Nunito', sans-serif; background: #fff; border: 2px solid #9fb8bf; border-radius: 14px; padding: 10px 16px; cursor: pointer; color: #12355b; }
+.lb-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.lb-spalte { border-radius: 18px; padding: 12px; min-height: 180px; }
+.lb-spalte h3 { text-align: center; font-size: 30px; margin: 4px 0 10px; }
+.lb-spalte.s0 { background: #e8f5e9; } .lb-spalte.s0 h3 { color: #2e7d32; }
+.lb-spalte.s1 { background: #fdede6; } .lb-spalte.s1 h3 { color: #c4511f; }
+.lb-ziel-liste { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.lb-kaertchen.fertig { cursor: default; }
+.lb-kaertchen.fertig.s0 { border-color: #2e7d32; } .lb-kaertchen.fertig.s1 { border-color: #f26b38; }
+/* Puzzle */
+.lb-satzzeile { min-height: 84px; border: 3px dashed #9fb8bf; border-radius: 18px; padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; direction: ltr; max-width: 1000px; margin: 8px auto; }
+.lb-kacheln { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; direction: ltr; margin: 14px 0; }
+.lb-kachel { font: 800 30px 'Nunito', sans-serif; background: #fff6da; border: 2px solid #f4b400; border-radius: 14px; padding: 10px 18px; cursor: pointer; color: #12355b; }
+.lb-satzzeile .lb-kachel { background: #e8f4f5; border-color: #1b998b; }
+.lb-status { text-align: center; font-size: 24px; font-weight: 800; min-height: 1.4em; }
+.lb-status.gut { color: #2e7d32; } .lb-status.schlecht { color: #c62828; }
+/* Lesen / Hören */
+.lb-lesetext { background: #fffdf5; border: 2px solid #f0e2b6; border-radius: 18px; padding: 18px 24px; font-size: 24px; line-height: 1.7; max-width: 1000px; margin: 0 auto; }
+.lb-lesetext p { margin: 0 0 12px; }
+.lb-unter { color: #12355b; text-align: center; margin: 20px 0 6px; font-size: 18px; }
+.lb-aufgaben { max-width: 1000px; margin: 0 auto; padding: 0; list-style: none; counter-reset: a; }
+.lb-aufgabe { counter-increment: a; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #f7fafb; border-radius: 14px; padding: 12px 16px; margin: 8px 0; cursor: pointer; direction: ltr; }
+.lb-aufgabe-text { font-size: 24px; font-weight: 700; color: #12355b; }
+.lb-aufgabe-text::before { content: counter(a) '. '; color: #f26b38; }
+.lb-loesung { font-size: 22px; font-weight: 800; color: #2e7d32; visibility: hidden; }
+.lb-loesung.f { color: #c62828; }
+.lb-aufgabe.offen .lb-loesung { visibility: visible; }
+.lb-skript { display: none; background: #f7fafb; border-radius: 16px; padding: 12px 20px; max-width: 1000px; margin: 10px auto; font-size: 22px; }
+.lb-skript.offen { display: block; }
+.lb-skriptzeile { margin: 6px 0; border-radius: 8px; padding: 2px 6px; }
+.lb-skriptzeile b { color: #1b998b; }
+.lb-skriptzeile.jetzt { background: #fff6da; }
+/* Werkzeuge */
+.lb-rad { font: 800 64px 'Cairo', 'Nunito', sans-serif; text-align: center; color: #12355b; background: #e8f4f5; border-radius: 24px; padding: 30px; margin: 16px auto; max-width: 800px; }
+.lb-rad.dreht { color: #9fb8bf; } .lb-rad.fertig { background: #fff6da; color: #f26b38; }
+.lb-namen { display: block; width: 100%; max-width: 800px; margin: 10px auto; min-height: 160px; font: 18px 'Cairo', sans-serif; padding: 10px; border: 2px solid #9fb8bf; border-radius: 12px; box-sizing: border-box; }
+.lb-check { display: block; text-align: center; color: #5b6f78; }
+.lb-uhr { font: 800 140px 'Nunito', monospace; text-align: center; color: #12355b; margin: 10px 0; direction: ltr; }
+.lb-uhr.ende { color: #c62828; animation: lb-blink 1s infinite; }
+@keyframes lb-blink { 50% { opacity: .3; } }
+@media (max-width: 700px) {
+  .lb-gross { font-size: 28px; } .lb-antwort { font-size: 24px; } .lb-spielkopf h2 { font-size: 26px; }
+  .lb-spalten { grid-template-columns: 1fr; } .lb-uhr { font-size: 90px; } .lb-kachel { font-size: 22px; }
+}

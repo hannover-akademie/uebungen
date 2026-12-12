@@ -1,0 +1,481 @@
+/* Hannover Sprachakademie – Lehrerbereich (nur mit Lehrercode).
+   Inhalte kommen vom Server (Aktion „lehrer“, verschlüsselt in data/k/l-*.txt) – nie im öffentlichen Code.
+   Typen: hoeren · lesen · sprechen · quiz · luecken · bilder · sortieren · puzzle. Werkzeuge: Namensrad, Timer, Punkte. */
+(function () {
+  'use strict';
+  var CFG = window.HA_CONFIG || {};
+  var root = document.getElementById('lb');
+  if (!root) return;
+  var S = { code: '', name: '', liste: [], stunde: null, nr: 0, teams: [0, 0], ansicht: '' };
+  var TYP = {
+    hoeren: ['🎧', 'استماع'], lesen: ['📖', 'قراءة'], sprechen: ['🗣️', 'محادثة'], quiz: ['❓', 'أسئلة'],
+    luecken: ['✏️', 'أكمل الفراغ'], bilder: ['🖼️', 'صور'], sortieren: ['🗂️', 'تصنيف'], puzzle: ['🧩', 'ترتيب الجمل']
+  };
+  var FEHLER = {
+    CODE: 'الرمز غير صحيح. تأكّد منه أو اطلبه من إدارة الأكاديمية.',
+    GESPERRT: 'هذا الرمز موقوف. تواصل مع إدارة الأكاديمية.',
+    LIMIT: 'محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.',
+    NIVEAU: 'هذا المستوى غير مفعّل لرمزك.',
+    NETZ: 'لا يوجد اتصال بالخادم. تحقّق من الإنترنت.',
+    OFFLINE: 'الخادم غير مضبوط.',
+    ALT: 'الخادم لم يُحدَّث بعد لقسم المحاضرين.'
+  };
+
+  // ---------------------------------------------------------------- Hilfen
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function de(tag, cls, text) { var e = el(tag, cls, text); e.lang = 'de'; e.dir = 'ltr'; return e; }
+  function btn(text, cls, fn) { var b = el('button', 'lb-btn ' + (cls || ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function leeren() { root.innerHTML = ''; window.scrollTo(0, 0); }
+  function mischen(a, seed) {
+    a = a.slice(); var s = seed || 7;
+    for (var i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function api(daten) {
+    daten.action = 'lehrer';
+    if (window.HA_LEHRER_TEST) return Promise.resolve(window.HA_LEHRER_TEST(daten));
+    if (!CFG.apiUrl) return Promise.resolve({ ok: false, fehler: 'OFFLINE' });
+    return fetch(CFG.apiUrl, { method: 'POST', body: JSON.stringify(daten) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, fehler: 'NETZ' }; });
+  }
+  function meldung(j) { return FEHLER[j && j.fehler] || 'حدث خطأ. حاول مرة أخرى.'; }
+  function laden(text) { leeren(); root.appendChild(el('p', 'lb-laden', text || 'جارٍ التحميل …')); }
+
+  // ---------------------------------------------------------------- Anmeldung
+  function anmelden() {
+    leeren(); S.ansicht = 'login';
+    var k = el('section', 'lb-karte lb-login');
+    k.appendChild(el('h2', '', 'دخول المحاضرين'));
+    k.appendChild(el('p', '', 'هذا القسم مخصّص لمحاضري أكاديمية هانوفر فقط: ألعاب وأنشطة جاهزة للمحاضرة، مع الحلول. أدخل رمزك الشخصي.'));
+    var inp = el('input', 'lb-code'); inp.type = 'text'; inp.placeholder = 'XXXX-XXXX'; inp.autocomplete = 'off'; inp.dir = 'ltr'; inp.maxLength = 12;
+    var fehl = el('p', 'lb-fehler');
+    var los = btn('دخول', 'lb-haupt', function () {
+      var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (c.length !== 8) { fehl.textContent = 'الرمز يتكوّن من 8 حروف وأرقام.'; return; }
+      los.disabled = true; fehl.textContent = '';
+      api({ code: c }).then(function (j) {
+        los.disabled = false;
+        if (!j || !j.ok) { fehl.textContent = meldung(j); return; }
+        S.code = c; S.name = j.name; S.liste = j.liste || [];
+        try { sessionStorage.setItem('ha_lehrer', c); } catch (x) {}
+        uebersicht();
+      });
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') los.click(); });
+    k.appendChild(inp); k.appendChild(los); k.appendChild(fehl);
+    root.appendChild(k);
+    inp.focus();
+  }
+  function abmelden() { try { sessionStorage.removeItem('ha_lehrer'); } catch (x) {} S.code = ''; anmelden(); }
+
+  // ---------------------------------------------------------------- Übersicht
+  function uebersicht() {
+    leeren(); S.ansicht = 'liste';
+    var kopf = el('div', 'lb-kopf');
+    kopf.appendChild(el('h2', '', 'مرحبًا، ' + S.name));
+    kopf.appendChild(btn('خروج', 'lb-leise', abmelden));
+    root.appendChild(kopf);
+    var w = el('section', 'lb-werkzeuge');
+    w.appendChild(el('h3', '', 'أدوات الفصل'));
+    var r = el('div', 'lb-reihe');
+    r.appendChild(btn('🎡 عجلة الأسماء', 'lb-werkzeug', namensrad));
+    r.appendChild(btn('⏱️ المؤقّت', 'lb-werkzeug', timer));
+    w.appendChild(r); root.appendChild(w);
+    var gruppen = {};
+    S.liste.forEach(function (x) { (gruppen[x.kurs] = gruppen[x.kurs] || []).push(x); });
+    Object.keys(gruppen).sort().forEach(function (kurs) {
+      var sec = el('section', 'lb-kurs');
+      sec.appendChild(de('h3', '', kurs));
+      var g = el('div', 'lb-raster');
+      gruppen[kurs].sort(function (a, b) { return a.nr - b.nr; }).forEach(function (x) {
+        var c = el('button', 'lb-stunde'); c.type = 'button';
+        c.appendChild(de('strong', '', x.titel));
+        c.appendChild(de('span', 'lb-buch', x.buch));
+        c.appendChild(el('span', 'lb-zahl', x.spiele + ' نشاطًا'));
+        c.addEventListener('click', function () { stundeLaden(x.id); });
+        g.appendChild(c);
+      });
+      sec.appendChild(g); root.appendChild(sec);
+    });
+    if (!S.liste.length) root.appendChild(el('p', 'lb-hinweis', 'لا توجد محاضرات مفعّلة لرمزك بعد.'));
+  }
+  function stundeLaden(id) {
+    laden();
+    api({ code: S.code, stunde: id }).then(function (j) {
+      if (!j || !j.ok) { uebersicht(); root.insertBefore(el('p', 'lb-fehler', meldung(j)), root.firstChild); return; }
+      S.stunde = j.stunde; stunde();
+    });
+  }
+
+  // ---------------------------------------------------------------- Stunde
+  function stunde() {
+    leeren(); S.ansicht = 'stunde'; stopTon();
+    var st = S.stunde;
+    var kopf = el('div', 'lb-kopf');
+    kopf.appendChild(btn('→ كل المحاضرات', 'lb-leise', uebersicht));
+    root.appendChild(kopf);
+    root.appendChild(de('h2', 'lb-titel', st.titel));
+    root.appendChild(de('p', 'lb-buch', st.buch));
+    var g = el('div', 'lb-raster');
+    st.spiele.forEach(function (sp, i) {
+      var c = el('button', 'lb-spielkarte t-' + sp.typ); c.type = 'button';
+      var t = TYP[sp.typ] || ['•', ''];
+      c.appendChild(el('span', 'lb-icon', t[0]));
+      c.appendChild(el('span', 'lb-typ', t[1]));
+      c.appendChild(de('strong', '', sp.titel));
+      if (sp.ziel) c.appendChild(de('span', 'lb-ziel', sp.ziel));
+      c.addEventListener('click', function () { spiel(i); });
+      g.appendChild(c);
+    });
+    root.appendChild(g);
+  }
+
+  // ---------------------------------------------------------------- Spielrahmen
+  var aktion = null;   // Leertaste: aufdecken / weiter
+  function spiel(i) {
+    leeren(); stopTon(); S.ansicht = 'spiel'; S.nr = i; aktion = null;
+    var st = S.stunde, sp = st.spiele[i];
+    var leiste = el('div', 'lb-leiste');
+    leiste.appendChild(btn('→ الأنشطة', 'lb-leise', stunde));
+    var nav = el('div', 'lb-nav');
+    var z = btn('النشاط السابق', 'lb-leise', function () { spiel(i - 1); }); z.disabled = i === 0; nav.appendChild(z);
+    nav.appendChild(el('span', 'lb-zaehler', (i + 1) + ' / ' + st.spiele.length));
+    var v = btn('النشاط التالي', 'lb-leise', function () { spiel(i + 1); }); v.disabled = i === st.spiele.length - 1; nav.appendChild(v);
+    leiste.appendChild(nav);
+    leiste.appendChild(punkte());
+    leiste.appendChild(btn('⛶ ملء الشاشة', 'lb-leise', vollbild));
+    root.appendChild(leiste);
+    var t = TYP[sp.typ] || ['', ''];
+    var h = el('div', 'lb-spielkopf');
+    h.appendChild(el('span', 'lb-typ', t[0] + ' ' + t[1]));
+    h.appendChild(de('h2', '', sp.titel));
+    if (sp.ziel) h.appendChild(de('p', 'lb-ziel', sp.ziel));
+    root.appendChild(h);
+    if (sp.anleitung) {
+      var d = el('details', 'lb-anleitung');
+      d.appendChild(el('summary', '', 'تعليمات للمحاضر'));
+      d.appendChild(el('p', '', sp.anleitung));
+      root.appendChild(d);
+    }
+    var buehne = el('div', 'lb-buehne');
+    root.appendChild(buehne);
+    var f = { quiz: frageKarten, sprechen: frageKarten, luecken: frageKarten, bilder: bilder, sortieren: sortieren, puzzle: puzzle, lesen: lesen, hoeren: hoeren }[sp.typ];
+    if (f) f(buehne, sp); else buehne.appendChild(el('p', '', 'نوع غير معروف'));
+  }
+  function punkte() {
+    var p = el('div', 'lb-punkte');
+    ['A', 'B'].forEach(function (n, k) {
+      var box = el('span', 'lb-team t' + k);
+      var zahl = el('b', '', String(S.teams[k]));
+      box.appendChild(de('span', '', 'Team ' + n));
+      box.appendChild(btn('−', 'lb-mini', function () { S.teams[k] = Math.max(0, S.teams[k] - 1); zahl.textContent = S.teams[k]; }));
+      box.appendChild(zahl);
+      box.appendChild(btn('+', 'lb-mini', function () { S.teams[k]++; zahl.textContent = S.teams[k]; }));
+      p.appendChild(box);
+    });
+    p.appendChild(btn('↺', 'lb-mini', function () { S.teams = [0, 0]; spiel(S.nr); }));
+    return p;
+  }
+  function vollbild() {
+    var d = document;
+    if (d.fullscreenElement) { d.exitFullscreen(); return; }
+    if (root.requestFullscreen) root.requestFullscreen();
+  }
+
+  // ---------------------------------------------------------------- Fragekarten (quiz · sprechen · luecken)
+  function frageKarten(b, sp) {
+    var n = 0, offen = false, items = sp.items;
+    var karte = el('div', 'lb-frage'), zahl = el('p', 'lb-zaehler'), frage = de('p', 'lb-gross'), antwort = de('p', 'lb-antwort');
+    karte.appendChild(zahl); karte.appendChild(frage); karte.appendChild(antwort);
+    var r = el('div', 'lb-reihe lb-mitte');
+    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
+    var auf = btn('إظهار الحل', 'lb-haupt', function () { aufdecken(); });
+    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    r.appendChild(zurueck); r.appendChild(auf); r.appendChild(weiter);
+    b.appendChild(karte); b.appendChild(r);
+    function zeige() {
+      offen = false; zahl.textContent = (n + 1) + ' / ' + items.length;
+      frage.innerHTML = '';
+      var f = items[n][0];
+      if (sp.typ === 'luecken' && f.indexOf('___') >= 0) {
+        var teile = f.split('___');
+        frage.appendChild(document.createTextNode(teile[0]));
+        frage.appendChild(el('span', 'lb-luecke', '……'));
+        frage.appendChild(document.createTextNode(teile.slice(1).join('___')));
+      } else frage.textContent = f;
+      antwort.textContent = ''; antwort.className = 'lb-antwort';
+      if (sp.typ === 'sprechen') antwort.setAttribute('data-label', 'إجابة نموذجية');
+      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1;
+      auf.textContent = 'إظهار الحل';
+    }
+    function aufdecken() {
+      if (offen) { if (n < items.length - 1) { n++; zeige(); } return; }
+      offen = true;
+      var l = frage.querySelector('.lb-luecke');
+      if (l) { l.textContent = items[n][1]; l.className = 'lb-luecke voll'; }
+      else { antwort.textContent = items[n][1]; antwort.className = 'lb-antwort sichtbar'; }
+      auf.textContent = n < items.length - 1 ? 'التالي ←' : 'إظهار الحل';
+    }
+    aktion = aufdecken;
+    zeige();
+  }
+
+  // ---------------------------------------------------------------- Bilder
+  function bilder(b, sp) {
+    var g = el('div', 'lb-bilder'), karten = [];
+    sp.items.forEach(function (it) {
+      var c = el('button', 'lb-bild'); c.type = 'button';
+      c.appendChild(el('span', 'lb-emoji', it[0]));
+      if (it[1]) c.appendChild(de('span', 'lb-zeit', it[1]));
+      var a = de('span', 'lb-bildantwort', it[2]);
+      var m = /^(der|das|die)\s/.exec(it[2]); if (m) a.className += ' art-' + m[1];
+      c.appendChild(a);
+      c.addEventListener('click', function () { c.classList.toggle('offen'); });
+      karten.push(c); g.appendChild(c);
+    });
+    b.appendChild(g);
+    var r = el('div', 'lb-reihe lb-mitte');
+    r.appendChild(btn('إظهار الكل', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
+    r.appendChild(btn('إخفاء الكل', '', function () { karten.forEach(function (c) { c.classList.remove('offen'); }); }));
+    b.appendChild(r);
+    aktion = function () { for (var i = 0; i < karten.length; i++) if (!karten[i].classList.contains('offen')) { karten[i].classList.add('offen'); return; } };
+  }
+
+  // ---------------------------------------------------------------- Sortieren
+  function sortieren(b, sp) {
+    var spalten = el('div', 'lb-spalten'), ziele = [];
+    sp.kategorien.forEach(function (k, i) {
+      var s = el('div', 'lb-spalte s' + i);
+      s.appendChild(de('h3', '', k));
+      var z = el('div', 'lb-ziel-liste'); s.appendChild(z); ziele.push(z);
+      spalten.appendChild(s);
+    });
+    var pool = el('div', 'lb-pool'), karten = [];
+    mischen(sp.karten, sp.karten.length * 13).forEach(function (k) {
+      var c = de('button', 'lb-kaertchen', k[0]); c.type = 'button';
+      c.addEventListener('click', function () { if (c.parentNode === pool) { ziele[k[1]].appendChild(c); c.className = 'lb-kaertchen fertig s' + k[1]; } });
+      karten.push(c); pool.appendChild(c);
+    });
+    b.appendChild(pool); b.appendChild(spalten);
+    var r = el('div', 'lb-reihe lb-mitte');
+    r.appendChild(btn('إظهار الكل', '', function () { karten.forEach(function (c) { if (c.parentNode === pool) c.click(); }); }));
+    r.appendChild(btn('من جديد', '', function () { spiel(S.nr); }));
+    b.appendChild(r);
+    aktion = function () { var c = pool.querySelector('.lb-kaertchen'); if (c) c.click(); };
+  }
+
+  // ---------------------------------------------------------------- Satzpuzzle
+  function puzzle(b, sp) {
+    var n = 0;
+    var zahl = el('p', 'lb-zaehler'), zeile = el('div', 'lb-satzzeile'), kacheln = el('div', 'lb-kacheln'), status = el('p', 'lb-status');
+    b.appendChild(zahl); b.appendChild(zeile); b.appendChild(kacheln); b.appendChild(status);
+    var r = el('div', 'lb-reihe lb-mitte');
+    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
+    var loes = btn('الحل', 'lb-haupt', function () { loesung(); });
+    var weiter = btn('التالي', '', function () { if (n < sp.saetze.length - 1) { n++; zeige(); } });
+    r.appendChild(zurueck); r.appendChild(loes); r.appendChild(weiter); b.appendChild(r);
+    function woerter(s) { var m = /^(.*?)([.?!])$/.exec(s); var w = (m ? m[1] : s).split(/\s+/); if (m) w[w.length - 1] += m[2]; return w; }
+    function zeige() {
+      zahl.textContent = (n + 1) + ' / ' + sp.saetze.length;
+      zeile.innerHTML = ''; kacheln.innerHTML = ''; status.textContent = ''; status.className = 'lb-status';
+      var w = woerter(sp.saetze[n]), gem = mischen(w, n * 31 + 11);
+      if (gem.join(' ') === w.join(' ')) gem.reverse();
+      gem.forEach(function (x) {
+        var k = de('button', 'lb-kachel', x.replace(/[.?!]$/, '')); k.type = 'button'; k.setAttribute('data-w', x);
+        k.addEventListener('click', function () {
+          if (k.parentNode === kacheln) zeile.appendChild(k); else kacheln.appendChild(k);
+          pruefen();
+        });
+        kacheln.appendChild(k);
+      });
+      zurueck.disabled = n === 0; weiter.disabled = n === sp.saetze.length - 1;
+    }
+    function pruefen() {
+      status.textContent = ''; status.className = 'lb-status';
+      if (kacheln.children.length) return;
+      var gebaut = Array.prototype.map.call(zeile.children, function (k) { return k.getAttribute('data-w'); }).join(' ');
+      var ok = gebaut.replace(/[.?!]$/, '').toLowerCase() === sp.saetze[n].replace(/[.?!]$/, '').toLowerCase();
+      status.textContent = ok ? '✓ صحيح!' : '✗ ليس صحيحًا بعد. اضغط على كلمة لإرجاعها.';
+      status.className = 'lb-status ' + (ok ? 'gut' : 'schlecht');
+      if (ok) zeile.lastChild.textContent = zeile.lastChild.getAttribute('data-w');
+    }
+    function loesung() {
+      var w = woerter(sp.saetze[n]);
+      var alle = Array.prototype.slice.call(zeile.children).concat(Array.prototype.slice.call(kacheln.children));
+      w.forEach(function (x) { for (var i = 0; i < alle.length; i++) if (alle[i] && alle[i].getAttribute('data-w') === x) { zeile.appendChild(alle[i]); alle[i] = null; break; } });
+      pruefen();
+    }
+    aktion = function () { if (!status.classList.contains('gut')) loesung(); else if (n < sp.saetze.length - 1) { n++; zeige(); } };
+    zeige();
+  }
+
+  // ---------------------------------------------------------------- Aufgabenliste (lesen · hoeren)
+  function aufgaben(b, liste) {
+    var ol = el('ol', 'lb-aufgaben'), zeilen = [];
+    liste.forEach(function (a) {
+      var li = el('li', 'lb-aufgabe');
+      li.appendChild(de('span', 'lb-aufgabe-text', a[0]));
+      var l = de('span', 'lb-loesung');
+      if (a[1] === 'R') { l.textContent = '✓ richtig'; l.className += ' r'; }
+      else if (a[1] === 'F') { l.textContent = '✗ falsch' + (a[2] ? ' – ' + a[2] : ''); l.className += ' f'; }
+      else l.textContent = a[1];
+      li.appendChild(l);
+      li.addEventListener('click', function () { li.classList.toggle('offen'); });
+      zeilen.push(li); ol.appendChild(li);
+    });
+    b.appendChild(ol);
+    var r = el('div', 'lb-reihe lb-mitte');
+    r.appendChild(btn('إظهار كل الحلول', '', function () { zeilen.forEach(function (z) { z.classList.add('offen'); }); }));
+    r.appendChild(btn('إخفاء الحلول', '', function () { zeilen.forEach(function (z) { z.classList.remove('offen'); }); }));
+    b.appendChild(r);
+    aktion = function () { for (var i = 0; i < zeilen.length; i++) if (!zeilen[i].classList.contains('offen')) { zeilen[i].classList.add('offen'); return; } };
+  }
+  function lesen(b, sp) {
+    var t = el('div', 'lb-lesetext');
+    sp.text.split('\n').forEach(function (p) { t.appendChild(de('p', '', p)); });
+    b.appendChild(t);
+    b.appendChild(el('h3', 'lb-unter', 'صواب أم خطأ؟ اضغط على الجملة لإظهار الحل.'));
+    aufgaben(b, sp.aufgaben);
+  }
+
+  // ---------------------------------------------------------------- Hören (eigene Aufnahmen, sonst Gerätestimme)
+  var tonAktiv = null;
+  function stopTon() {
+    if (tonAktiv) { tonAktiv.stop = true; if (tonAktiv.audio) { tonAktiv.audio.pause(); } }
+    try { window.speechSynthesis.cancel(); } catch (x) {}
+    tonAktiv = null;
+  }
+  function stimme(geschlecht) {
+    var v = [];
+    try { v = window.speechSynthesis.getVoices().filter(function (x) { return /^de/i.test(x.lang); }); } catch (x) {}
+    if (!v.length) return null;
+    var w = /katja|hedda|petra|anna|marlene|vicki|amala|female|frau|seraphina|elke|louisa/i, m = /conrad|stefan|hans|killian|male|mann|florian|ralf|bernd|jonas/i;
+    var t = v.filter(function (x) { return (geschlecht === 'm' ? m : w).test(x.name); });
+    return t[0] || v[geschlecht === 'm' ? v.length - 1 : 0];
+  }
+  function hoeren(b, sp) {
+    var r = el('div', 'lb-reihe lb-mitte');
+    var spielen = btn('▶ تشغيل الحوار', 'lb-haupt', function () { abspielen(); });
+    var stop = btn('⏹ إيقاف', '', function () { stopTon(); markiere(-1); });
+    var skriptBtn = btn('📄 النص', '', function () { skript.classList.toggle('offen'); });
+    r.appendChild(spielen); r.appendChild(stop); r.appendChild(skriptBtn);
+    b.appendChild(r);
+    if (!sp.aufnahme) b.appendChild(el('p', 'lb-hinweis', 'لم يُسجَّل هذا الحوار بعد، لذلك يُقرأ الآن بصوت الجهاز.'));
+    var skript = el('div', 'lb-skript'), zeilen = [];
+    sp.skript.forEach(function (z) {
+      var p = de('p', 'lb-skriptzeile');
+      p.appendChild(el('b', '', z[0] + ': ')); p.appendChild(document.createTextNode(z[1]));
+      zeilen.push(p); skript.appendChild(p);
+    });
+    b.appendChild(skript);
+    b.appendChild(el('h3', 'lb-unter', 'الأسئلة: اضغط على السؤال لإظهار الحل.'));
+    aufgaben(b, sp.aufgaben);
+    function markiere(i) { zeilen.forEach(function (p, k) { p.classList.toggle('jetzt', k === i); }); }
+    function abspielen() {
+      stopTon();
+      var lauf = tonAktiv = { stop: false };
+      var i = 0;
+      function naechste() {
+        if (lauf.stop || i >= sp.skript.length) { markiere(-1); return; }
+        markiere(i);
+        var z = sp.skript[i], fertig = function () { i++; setTimeout(naechste, 450); };
+        if (sp.aufnahme) {
+          var a = new Audio('assets/lehrer-audio/' + sp.audio + '/' + ('0' + (i + 1)).slice(-2) + '.mp3');
+          lauf.audio = a; a.onended = fertig; a.onerror = fertig; a.play().catch(fertig);
+        } else {
+          try {
+            var u = new SpeechSynthesisUtterance(z[1]); u.lang = 'de-DE'; u.rate = 0.88;
+            var v = stimme((sp.sprecher || {})[z[0]] || 'w'); if (v) u.voice = v;
+            u.onend = fertig; u.onerror = fertig;
+            window.speechSynthesis.speak(u);
+          } catch (x) { fertig(); }
+        }
+      }
+      naechste();
+    }
+  }
+
+  // ---------------------------------------------------------------- Werkzeuge
+  function werkzeugKopf(titel) {
+    leeren(); stopTon(); S.ansicht = 'werkzeug'; aktion = null;
+    var l = el('div', 'lb-leiste');
+    l.appendChild(btn('→ رجوع', 'lb-leise', function () { if (S.stunde) stunde(); else uebersicht(); }));
+    l.appendChild(btn('⛶ ملء الشاشة', 'lb-leise', vollbild));
+    root.appendChild(l);
+    root.appendChild(el('h2', 'lb-titel', titel));
+  }
+  function namensrad() {
+    werkzeugKopf('🎡 عجلة الأسماء');
+    var gespeichert = ''; try { gespeichert = localStorage.getItem('ha_lehrer_namen') || ''; } catch (x) {}
+    var ta = el('textarea', 'lb-namen'); ta.value = gespeichert; ta.dir = 'auto'; ta.placeholder = 'اكتب اسم كل طالب في سطر';
+    ta.addEventListener('input', function () { try { localStorage.setItem('ha_lehrer_namen', ta.value); } catch (x) {} });
+    var anzeige = el('p', 'lb-rad', '?');
+    var ohne = el('label', 'lb-check'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = true; ohne.appendChild(cb); ohne.appendChild(document.createTextNode(' بدون تكرار حتى يُختار الجميع'));
+    var schon = [];
+    var dreh = btn('اختر طالبًا', 'lb-haupt', function () {
+      var namen = ta.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!namen.length) { anzeige.textContent = 'أضف الأسماء أولًا'; return; }
+      var frei = cb.checked ? namen.filter(function (x) { return schon.indexOf(x) < 0; }) : namen;
+      if (!frei.length) { schon = []; frei = namen; }
+      var ziel = frei[Math.floor(Math.random() * frei.length)], t = 0;
+      dreh.disabled = true; anzeige.className = 'lb-rad dreht';
+      var iv = setInterval(function () {
+        anzeige.textContent = namen[t++ % namen.length];
+        if (t > 18) { clearInterval(iv); anzeige.textContent = ziel; anzeige.className = 'lb-rad fertig'; schon.push(ziel); dreh.disabled = false; }
+      }, 80);
+    });
+    root.appendChild(anzeige);
+    var r = el('div', 'lb-reihe lb-mitte'); r.appendChild(dreh); root.appendChild(r);
+    root.appendChild(ohne); root.appendChild(ta);
+    aktion = function () { if (!dreh.disabled) dreh.click(); };
+  }
+  function timer() {
+    werkzeugKopf('⏱️ المؤقّت');
+    var rest = 120, laeuft = null;
+    var anzeige = el('p', 'lb-uhr', '02:00');
+    function zeigen() { anzeige.textContent = ('0' + Math.floor(rest / 60)).slice(-2) + ':' + ('0' + rest % 60).slice(-2); anzeige.classList.toggle('ende', rest === 0); }
+    function piep() {
+      try {
+        var C = window.AudioContext || window.webkitAudioContext, c = new C();
+        [0, 0.35, 0.7].forEach(function (t) { var o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.value = 0.25; o.start(c.currentTime + t); o.stop(c.currentTime + t + 0.25); });
+      } catch (x) {}
+    }
+    function start() {
+      if (laeuft) return;
+      laeuft = setInterval(function () { if (S.ansicht !== 'werkzeug') { clearInterval(laeuft); return; } if (rest > 0) { rest--; zeigen(); if (rest === 0) { clearInterval(laeuft); laeuft = null; piep(); } } }, 1000);
+    }
+    function pause() { clearInterval(laeuft); laeuft = null; }
+    root.appendChild(anzeige);
+    var w = el('div', 'lb-reihe lb-mitte');
+    [1, 2, 3, 5, 10].forEach(function (m) { w.appendChild(btn(m + ' د', '', function () { pause(); rest = m * 60; zeigen(); })); });
+    root.appendChild(w);
+    var r = el('div', 'lb-reihe lb-mitte');
+    r.appendChild(btn('▶ ابدأ', 'lb-haupt', start)); r.appendChild(btn('⏸ إيقاف مؤقت', '', pause));
+    r.appendChild(btn('↺ من جديد', '', function () { pause(); rest = 120; zeigen(); }));
+    root.appendChild(r);
+    aktion = function () { if (laeuft) pause(); else start(); };
+  }
+
+  // ---------------------------------------------------------------- Tastatur (Beamer-Fernbedienung)
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA') return;
+    if (S.ansicht === 'spiel') {
+      if (e.key === 'ArrowLeft' || e.key === 'PageDown') { if (S.nr < S.stunde.spiele.length - 1) spiel(S.nr + 1); e.preventDefault(); return; }
+      if (e.key === 'ArrowRight' || e.key === 'PageUp') { if (S.nr > 0) spiel(S.nr - 1); e.preventDefault(); return; }
+    }
+    if ((e.key === ' ' || e.key === 'Enter') && aktion && (S.ansicht === 'spiel' || S.ansicht === 'werkzeug')) {
+      e.preventDefault(); if (t === 'BUTTON') e.target.blur(); aktion();
+    }
+  });
+
+  // ---------------------------------------------------------------- Start
+  var gespeichert = ''; try { gespeichert = sessionStorage.getItem('ha_lehrer') || ''; } catch (x) {}
+  if (gespeichert) {
+    laden();
+    api({ code: gespeichert }).then(function (j) {
+      if (j && j.ok) { S.code = gespeichert; S.name = j.name; S.liste = j.liste || []; uebersicht(); } else anmelden();
+    });
+  } else anmelden();
+})();
