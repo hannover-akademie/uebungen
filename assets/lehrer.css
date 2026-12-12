@@ -94,6 +94,30 @@
 .lb-skriptzeile { margin: 6px 0; border-radius: 8px; padding: 2px 6px; }
 .lb-skriptzeile b { color: #1b998b; }
 .lb-skriptzeile.jetzt { background: #fff6da; }
+.lb-spalten { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.lb-spalte.s2 { background: #e8eefc; } .lb-spalte.s2 h3 { color: #1e4f9c; }
+.lb-kaertchen.fertig.s2 { border-color: #1e4f9c; }
+.lb-spalte.s3 { background: #f3e8fb; } .lb-spalte.s3 h3 { color: #7b3fa0; }
+.lb-kaertchen.fertig.s3 { border-color: #7b3fa0; }
+.lb-spalte.k-der { background: #e6efff; } .lb-spalte.k-der h3 { color: #1e63d6; } .lb-kaertchen.fertig.k-der { border-color: #1e63d6; color: #1e63d6; }
+.lb-spalte.k-das { background: #e6f6ea; } .lb-spalte.k-das h3 { color: #2e9e4f; } .lb-kaertchen.fertig.k-das { border-color: #2e9e4f; color: #2e9e4f; }
+.lb-spalte.k-die { background: #fde8eb; } .lb-spalte.k-die h3 { color: #d7263d; } .lb-kaertchen.fertig.k-die { border-color: #d7263d; color: #d7263d; }
+/* Zahlen / Buchstabieren */
+.lb-zahl-gross { font: 800 120px 'Nunito', sans-serif; color: #12355b; margin: 0; line-height: 1.1; direction: ltr; }
+.lb-buchstaben { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; direction: ltr; visibility: hidden; margin: 8px 0; }
+.lb-buchstaben.sichtbar { visibility: visible; }
+.lb-buchstaben span { font: 800 34px 'Nunito', sans-serif; min-width: 52px; padding: 6px 8px; border-radius: 12px; background: #e8f4f5; color: #12355b; }
+.lb-buchstaben span.jetzt { background: #f26b38; color: #fff; }
+/* Memory */
+.lb-zug { text-align: center; font-size: 24px; font-weight: 800; border-radius: 14px; padding: 6px; max-width: 420px; margin: 6px auto 12px; }
+.lb-zug.t0 { background: #dcecff; color: #1e4f9c; } .lb-zug.t1 { background: #ffe1d4; color: #b5441b; }
+.lb-memory { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.lb-mkarte { position: relative; min-height: 120px; border: 0; border-radius: 16px; background: #12355b; color: #fff; cursor: pointer; font: inherit; padding: 10px; }
+.lb-mnr { font: 800 40px 'Nunito', sans-serif; }
+.lb-mtext { display: none; font: 800 24px 'Nunito', 'Segoe UI Emoji', sans-serif; color: #12355b; line-height: 1.25; }
+.lb-mkarte.offen { background: #fff6da; box-shadow: inset 0 0 0 3px #f4b400; }
+.lb-mkarte.offen .lb-mnr { display: none; } .lb-mkarte.offen .lb-mtext { display: block; }
+.lb-mkarte.paar.p0 { background: #dcecff; box-shadow: inset 0 0 0 3px #1e4f9c; } .lb-mkarte.paar.p1 { background: #ffe1d4; box-shadow: inset 0 0 0 3px #b5441b; }
 /* Werkzeuge */
 .lb-rad { font: 800 64px 'Cairo', 'Nunito', sans-serif; text-align: center; color: #12355b; background: #e8f4f5; border-radius: 24px; padding: 30px; margin: 16px auto; max-width: 800px; }
 .lb-rad.dreht { color: #9fb8bf; } .lb-rad.fertig { background: #fff6da; color: #f26b38; }

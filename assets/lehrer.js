@@ -1,6 +1,7 @@
 /* Hannover Sprachakademie – Lehrerbereich (nur mit Lehrercode).
    Inhalte kommen vom Server (Aktion „lehrer“, verschlüsselt in data/k/l-*.txt) – nie im öffentlichen Code.
-   Typen: hoeren · lesen · sprechen · quiz · luecken · bilder · sortieren · puzzle. Werkzeuge: Namensrad, Timer, Punkte. */
+   Typen: hoeren · lesen · sprechen · quiz · luecken · bilder · sortieren · puzzle · zahlen · buchstabieren · memory.
+   Werkzeuge: Namensrad, Timer, Punkte. */
 (function () {
   'use strict';
   var CFG = window.HA_CONFIG || {};
@@ -9,7 +10,8 @@
   var S = { code: '', name: '', liste: [], stunde: null, nr: 0, teams: [0, 0], ansicht: '' };
   var TYP = {
     hoeren: ['🎧', 'استماع'], lesen: ['📖', 'قراءة'], sprechen: ['🗣️', 'محادثة'], quiz: ['❓', 'أسئلة'],
-    luecken: ['✏️', 'أكمل الفراغ'], bilder: ['🖼️', 'صور'], sortieren: ['🗂️', 'تصنيف'], puzzle: ['🧩', 'ترتيب الجمل']
+    luecken: ['✏️', 'أكمل الفراغ'], bilder: ['🖼️', 'صور'], sortieren: ['🗂️', 'تصنيف'], puzzle: ['🧩', 'ترتيب الجمل'],
+    zahlen: ['🔢', 'أرقام'], memory: ['🃏', 'لعبة الذاكرة'], buchstabieren: ['🔤', 'تهجئة']
   };
   var FEHLER = {
     CODE: 'الرمز غير صحيح. تأكّد منه أو اطلبه من إدارة الأكاديمية.',
@@ -160,14 +162,17 @@
     }
     var buehne = el('div', 'lb-buehne');
     root.appendChild(buehne);
-    var f = { quiz: frageKarten, sprechen: frageKarten, luecken: frageKarten, bilder: bilder, sortieren: sortieren, puzzle: puzzle, lesen: lesen, hoeren: hoeren }[sp.typ];
+    var f = { quiz: frageKarten, sprechen: frageKarten, luecken: frageKarten, bilder: bilder, sortieren: sortieren, puzzle: puzzle, lesen: lesen, hoeren: hoeren,
+      zahlen: zahlen, memory: memory, buchstabieren: buchstabieren }[sp.typ];
     if (f) f(buehne, sp); else buehne.appendChild(el('p', '', 'نوع غير معروف'));
   }
+  var teamZahlen = [];
+  function punktPlus(k) { S.teams[k]++; if (teamZahlen[k]) teamZahlen[k].textContent = S.teams[k]; }
   function punkte() {
-    var p = el('div', 'lb-punkte');
+    var p = el('div', 'lb-punkte'); teamZahlen = [];
     ['A', 'B'].forEach(function (n, k) {
       var box = el('span', 'lb-team t' + k);
-      var zahl = el('b', '', String(S.teams[k]));
+      var zahl = el('b', '', String(S.teams[k])); teamZahlen[k] = zahl;
       box.appendChild(de('span', '', 'Team ' + n));
       box.appendChild(btn('−', 'lb-mini', function () { S.teams[k] = Math.max(0, S.teams[k] - 1); zahl.textContent = S.teams[k]; }));
       box.appendChild(zahl);
@@ -231,22 +236,23 @@
       var a = de('span', 'lb-bildantwort', it[2]);
       var m = /^(der|das|die)\s/.exec(it[2]); if (m) a.className += ' art-' + m[1];
       c.appendChild(a);
-      c.addEventListener('click', function () { c.classList.toggle('offen'); });
+      c.addEventListener('click', function () { c.classList.toggle('offen'); if (c.classList.contains('offen') && sp.ton !== false) sag(it[2]); });
       karten.push(c); g.appendChild(c);
     });
     b.appendChild(g);
+    if (sp.ton !== false) b.appendChild(el('p', 'lb-hinweis', '🔊 عند فتح البطاقة تُنطق الكلمة.'));
     var r = el('div', 'lb-reihe lb-mitte');
     r.appendChild(btn('إظهار الكل', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
     r.appendChild(btn('إخفاء الكل', '', function () { karten.forEach(function (c) { c.classList.remove('offen'); }); }));
     b.appendChild(r);
-    aktion = function () { for (var i = 0; i < karten.length; i++) if (!karten[i].classList.contains('offen')) { karten[i].classList.add('offen'); return; } };
+    aktion = function () { for (var i = 0; i < karten.length; i++) if (!karten[i].classList.contains('offen')) { karten[i].click(); return; } };
   }
 
   // ---------------------------------------------------------------- Sortieren
   function sortieren(b, sp) {
     var spalten = el('div', 'lb-spalten'), ziele = [];
     sp.kategorien.forEach(function (k, i) {
-      var s = el('div', 'lb-spalte s' + i);
+      var s = el('div', 'lb-spalte s' + i + (/^(der|das|die)$/.test(k) ? ' k-' + k : ''));
       s.appendChild(de('h3', '', k));
       var z = el('div', 'lb-ziel-liste'); s.appendChild(z); ziele.push(z);
       spalten.appendChild(s);
@@ -254,7 +260,7 @@
     var pool = el('div', 'lb-pool'), karten = [];
     mischen(sp.karten, sp.karten.length * 13).forEach(function (k) {
       var c = de('button', 'lb-kaertchen', k[0]); c.type = 'button';
-      c.addEventListener('click', function () { if (c.parentNode === pool) { ziele[k[1]].appendChild(c); c.className = 'lb-kaertchen fertig s' + k[1]; } });
+      c.addEventListener('click', function () { if (c.parentNode === pool) { ziele[k[1]].appendChild(c); c.className = 'lb-kaertchen fertig s' + k[1] + (/^(der|das|die)$/.test(sp.kategorien[k[1]]) ? ' k-' + sp.kategorien[k[1]] : ''); } });
       karten.push(c); pool.appendChild(c);
     });
     b.appendChild(pool); b.appendChild(spalten);
@@ -335,7 +341,8 @@
     var t = el('div', 'lb-lesetext');
     sp.text.split('\n').forEach(function (p) { t.appendChild(de('p', '', p)); });
     b.appendChild(t);
-    b.appendChild(el('h3', 'lb-unter', 'صواب أم خطأ؟ اضغط على الجملة لإظهار الحل.'));
+    var nurRF = sp.aufgaben.every(function (a) { return a[1] === 'R' || a[1] === 'F'; });
+    b.appendChild(el('h3', 'lb-unter', nurRF ? 'صواب أم خطأ؟ اضغط على الجملة لإظهار الحل.' : 'الأسئلة: اضغط على السؤال لإظهار الحل.'));
     aufgaben(b, sp.aufgaben);
   }
 
@@ -381,11 +388,11 @@
         markiere(i);
         var z = sp.skript[i], fertig = function () { i++; setTimeout(naechste, 450); };
         if (sp.aufnahme) {
-          var a = new Audio('assets/lehrer-audio/' + sp.audio + '/' + ('0' + (i + 1)).slice(-2) + '.mp3');
+          var a = new Audio('assets/lehrer-audio/' + sp.audio + '/' + ('0' + (i + 1)).slice(-2) + '.m4a');
           lauf.audio = a; a.onended = fertig; a.onerror = fertig; a.play().catch(fertig);
         } else {
           try {
-            var u = new SpeechSynthesisUtterance(z[1]); u.lang = 'de-DE'; u.rate = 0.88;
+            var u = new SpeechSynthesisUtterance(z[2] || z[1]); u.lang = 'de-DE'; u.rate = 0.88;
             var v = stimme((sp.sprecher || {})[z[0]] || 'w'); if (v) u.voice = v;
             u.onend = fertig; u.onerror = fertig;
             window.speechSynthesis.speak(u);
@@ -394,6 +401,170 @@
       }
       naechste();
     }
+  }
+
+  // ---------------------------------------------------------------- Vorsprechen: eigene Aufnahme (assets/es-audio), sonst Gerätestimme
+  function einmal(f) { var d = false; return function () { if (d) return; d = true; f(); }; }
+  function slug(t) { return t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, ''); }
+  function tts(text, fertig, g) {
+    try {
+      var u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.85;
+      var v = stimme(g || 'w'); if (v) u.voice = v;
+      if (fertig) { u.onend = fertig; u.onerror = fertig; }
+      window.speechSynthesis.speak(u);
+    } catch (x) { if (fertig) fertig(); }
+  }
+  function datei(url, lauf, ersatz, fertig) {
+    var a = new Audio(url); lauf.audio = a;
+    ersatz = einmal(ersatz);
+    a.onended = function () { if (!lauf.stop && fertig) fertig(); };
+    a.onerror = function () { if (!lauf.stop) ersatz(); };
+    var p = a.play(); if (p && p.catch) p.catch(function () { if (!lauf.stop) ersatz(); });
+  }
+  function sag(text, fertig) {
+    stopTon();
+    var lauf = tonAktiv = { stop: false };
+    var t = String(text).split(' / ')[0].replace(/\(.*?\)/g, '').replace(/[^A-Za-z0-9äöüÄÖÜß\s.,!?'’:–-]/g, '').trim();
+    var weiter = function () { if (!lauf.stop && fertig) fertig(); };
+    var s = slug(t);
+    if (!s) return;
+    if (s.length > 40) { tts(t, weiter); return; }
+    datei('assets/es-audio/' + s + '.m4a', lauf, function () { tts(t, weiter); }, weiter);
+  }
+  var BST = { A: 'A', B: 'Be', C: 'Ce', D: 'De', E: 'E', F: 'Eff', G: 'Ge', H: 'Ha', I: 'I', J: 'Jott', K: 'Ka', L: 'Ell', M: 'Emm', N: 'Enn', O: 'O', P: 'Pe', Q: 'Ku', R: 'Err', S: 'Ess', T: 'Te', U: 'U', V: 'Vau', W: 'We', X: 'Iks', Y: 'Ypsilon', Z: 'Zett', 'Ä': 'Ä', 'Ö': 'Ö', 'Ü': 'Ü', 'ß': 'Eszett' };
+  function buchstabenVon(w) { return w.split('').filter(function (c) { return /[A-Za-zÄÖÜäöüß]/.test(c); }).map(function (c) { return c === 'ß' ? c : c.toUpperCase(); }); }
+  function buchstabierenTon(w, markiere) {
+    stopTon();
+    var lauf = tonAktiv = { stop: false }, L = buchstabenVon(w), i = 0;
+    function naechste() {
+      if (lauf.stop || i >= L.length) { if (markiere) markiere(-1); return; }
+      if (markiere) markiere(i);
+      var c = L[i], f = einmal(function () { i++; setTimeout(naechste, 380); });
+      datei('assets/es-audio/bst-' + slug(c) + '.m4a', lauf, function () { tts(BST[c] || c, f); }, f);
+    }
+    naechste();
+  }
+  var EINS = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
+  var ZEHN = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
+  function zahlWort(n) {
+    if (n < 20) return EINS[n];
+    if (n < 100) { var e = n % 10, z = Math.floor(n / 10); return e ? (e === 1 ? 'ein' : EINS[e]) + 'und' + ZEHN[z] : ZEHN[z]; }
+    if (n < 1000) { var h = Math.floor(n / 100), r = n % 100; return (h === 1 ? 'ein' : EINS[h]) + 'hundert' + (r ? zahlWort(r) : ''); }
+    var t = Math.floor(n / 1000), r2 = n % 1000; return (t === 1 ? 'ein' : zahlWort(t)) + 'tausend' + (r2 ? zahlWort(r2) : '');
+  }
+
+  // ---------------------------------------------------------------- Zahlen (lesen ↔ hören)
+  function zahlen(b, sp) {
+    var items, n = 0, offen = false, hoermodus = sp.modus === 'hoeren';
+    function erzeugen() {
+      if (sp.items) { items = sp.items; return; }
+      var von = sp.von || 0, bis = sp.bis || 20, anz = Math.min(sp.anzahl || 12, bis - von + 1), pool = [];
+      for (var k = von; k <= bis; k++) pool.push(k);
+      items = mischen(pool, Math.floor(Math.random() * 9000) + 1).slice(0, anz).map(function (x) { return [String(x), zahlWort(x)]; });
+    }
+    var karte = el('div', 'lb-frage'), zahl = el('p', 'lb-zaehler'), gross = de('p', 'lb-zahl-gross'), wort = de('p', 'lb-antwort');
+    karte.appendChild(zahl); karte.appendChild(gross); karte.appendChild(wort);
+    var modus = btn('', 'lb-leise', function () { hoermodus = !hoermodus; zeige(); });
+    var r = el('div', 'lb-reihe lb-mitte');
+    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
+    var hoer = btn('🔊 استمع', '', function () { sag(items[n][1]); });
+    var auf = btn('إظهار الحل', 'lb-haupt', function () { aufdecken(); });
+    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    r.appendChild(zurueck); r.appendChild(hoer); r.appendChild(auf); r.appendChild(weiter);
+    var r2 = el('div', 'lb-reihe lb-mitte'); r2.appendChild(modus);
+    if (!sp.items) r2.appendChild(btn('🔀 أرقام جديدة', 'lb-leise', function () { erzeugen(); n = 0; zeige(); }));
+    b.appendChild(r2); b.appendChild(karte); b.appendChild(r);
+    function zeige() {
+      offen = false; zahl.textContent = (n + 1) + ' / ' + items.length;
+      modus.textContent = hoermodus ? '👂 وضع الاستماع: الطلاب يكتبون الرقم (اضغط للتبديل)' : '👀 وضع القراءة: الطلاب يقولون الرقم (اضغط للتبديل)';
+      gross.textContent = hoermodus ? '?' : items[n][0];
+      wort.textContent = ''; wort.className = 'lb-antwort';
+      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'إظهار الحل';
+      if (hoermodus) sag(items[n][1]);
+    }
+    function aufdecken() {
+      if (offen) { if (n < items.length - 1) { n++; zeige(); } return; }
+      offen = true; gross.textContent = items[n][0];
+      wort.textContent = items[n][1]; wort.className = 'lb-antwort sichtbar';
+      if (!hoermodus) sag(items[n][1]);
+      auf.textContent = n < items.length - 1 ? 'التالي ←' : 'إظهار الحل';
+    }
+    aktion = aufdecken;
+    erzeugen(); zeige();
+  }
+
+  // ---------------------------------------------------------------- Buchstabieren
+  function buchstabieren(b, sp) {
+    var n = 0, offen = false, hoermodus = sp.modus === 'hoeren', items = sp.items;
+    var karte = el('div', 'lb-frage'), zahl = el('p', 'lb-zaehler'), gross = de('p', 'lb-gross'), reihe = de('div', 'lb-buchstaben'), hin = el('p', 'lb-ziel');
+    karte.appendChild(zahl); karte.appendChild(hin); karte.appendChild(gross); karte.appendChild(reihe);
+    var modus = btn('', 'lb-leise', function () { hoermodus = !hoermodus; zeige(); });
+    var r = el('div', 'lb-reihe lb-mitte');
+    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
+    var hoer = btn('🔊 تهجئة', '', function () { buchstabierenTon(items[n][0], markiere); });
+    var auf = btn('إظهار الحل', 'lb-haupt', function () { aufdecken(); });
+    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    r.appendChild(zurueck); r.appendChild(hoer); r.appendChild(auf); r.appendChild(weiter);
+    var r2 = el('div', 'lb-reihe lb-mitte'); r2.appendChild(modus);
+    b.appendChild(r2); b.appendChild(karte); b.appendChild(r);
+    function markiere(i) { Array.prototype.forEach.call(reihe.children, function (s, k) { s.classList.toggle('jetzt', k === i); }); }
+    function zeige() {
+      offen = false; stopTon(); zahl.textContent = (n + 1) + ' / ' + items.length;
+      modus.textContent = hoermodus ? '👂 إملاء: الجهاز يتهجّى والطلاب يكتبون (اضغط للتبديل)' : '👀 الطلاب يتهجّون الكلمة بصوت عالٍ (اضغط للتبديل)';
+      hin.textContent = items[n][1] || '';
+      gross.textContent = hoermodus ? '? ? ?' : items[n][0];
+      reihe.innerHTML = '';
+      buchstabenVon(items[n][0]).forEach(function (c) { reihe.appendChild(el('span', '', c)); });
+      reihe.className = 'lb-buchstaben';
+      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'إظهار الحل';
+      if (hoermodus) buchstabierenTon(items[n][0], markiere);
+    }
+    function aufdecken() {
+      if (offen) { if (n < items.length - 1) { n++; zeige(); } return; }
+      offen = true; gross.textContent = items[n][0]; reihe.className = 'lb-buchstaben sichtbar';
+      if (!hoermodus) buchstabierenTon(items[n][0], markiere);
+      auf.textContent = n < items.length - 1 ? 'التالي ←' : 'إظهار الحل';
+    }
+    aktion = aufdecken;
+    zeige();
+  }
+
+  // ---------------------------------------------------------------- Memory (Paare finden, Teams abwechselnd)
+  function memory(b, sp) {
+    var karten = [], offen = [], team = 0, gefunden = 0, warten = false;
+    var zug = el('p', 'lb-zug');
+    var g = el('div', 'lb-memory');
+    var alle = [];
+    sp.paare.forEach(function (p, i) { alle.push([p[0], i]); alle.push([p[1], i]); });
+    alle = mischen(alle, Math.floor(Math.random() * 9000) + 1);
+    alle.forEach(function (x, k) {
+      var c = el('button', 'lb-mkarte'); c.type = 'button';
+      c.appendChild(el('span', 'lb-mnr', String(k + 1)));
+      c.appendChild(de('span', 'lb-mtext', x[0]));
+      c.addEventListener('click', function () { waehle(c, x); });
+      karten.push(c); g.appendChild(c);
+    });
+    function zeigeZug() { zug.textContent = gefunden === sp.paare.length ? '🎉 انتهت اللعبة!' : 'الدور على: Team ' + (team ? 'B' : 'A'); zug.className = 'lb-zug t' + team; }
+    function waehle(c, x) {
+      if (warten || c.classList.contains('offen')) return;
+      c.classList.add('offen'); offen.push([c, x]);
+      if (/^[A-Za-zÄÖÜäöüß]/.test(x[0]) && sp.ton !== false) sag(x[0]);
+      if (offen.length < 2) return;
+      var a = offen[0], z = offen[1]; offen = [];
+      if (a[1][1] === z[1][1]) {
+        a[0].classList.add('paar', 'p' + team); z[0].classList.add('paar', 'p' + team);
+        gefunden++; punktPlus(team); zeigeZug();
+      } else {
+        warten = true;
+        setTimeout(function () { a[0].classList.remove('offen'); z[0].classList.remove('offen'); warten = false; team = 1 - team; zeigeZug(); }, 1600);
+      }
+    }
+    b.appendChild(zug); b.appendChild(g);
+    var r = el('div', 'lb-reihe lb-mitte');
+    r.appendChild(btn('إظهار الكل', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
+    r.appendChild(btn('من جديد', '', function () { spiel(S.nr); }));
+    b.appendChild(r);
+    zeigeZug();
   }
 
   // ---------------------------------------------------------------- Werkzeuge
