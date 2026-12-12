@@ -6,6 +6,8 @@
   var CFG = window.HA_CONFIG || {}, ES = window.ES, AUD = window.ES_AUDIO || {};
   var ziel = document.getElementById('es');
   if (!ES || !ziel) return;
+  // Dieselbe Maschine für mehrere Bereiche (Erste Schritte, Aussprache): Name, Speicher-Schlüssel und Texte aus den Daten
+  var BEREICH = ES.bereich || 'ابدأ من الصفر', PREF = ES.speicher || 'ha_erste_schritte_';
 
   // ---------- Hilfen ----------
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -15,7 +17,7 @@
   // Dateiname: Kleinbuchstaben, ä→ae ö→oe ü→ue ß→ss (gleiche Regel in tools/erste-schritte-audio.ps1)
   function slug(w) { return String(w).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, ''); }
   // Ton-Schlüssel: 'Wort', '§X' (Name des Buchstabens X) oder '♪Laut' (nur der Laut, z. B. ♪Ei → laut-ei)
-  function tonText(k) { var c = k.charAt(0); return c === '§' ? ES.namen[k.slice(1)][0] : c === '♪' ? k.slice(1) : k; }
+  function tonText(k) { var c = k.charAt(0); return c === '§' ? ES.namen[k.slice(1)][0] : c === '♪' ? k.slice(1) : k.replace(/[{}]/g, ''); }
   function tonDatei(k) { var c = k.charAt(0), s = c === '§' ? 'bst-' + slug(k.slice(1)) : c === '♪' ? 'laut-' + slug(k.slice(1)) : slug(k); return AUD[s] ? 'assets/es-audio/' + s + '.m4a?v=' + AUD[s] : null; }
   function bst(k) { return '§' + k; }
   function kleinAnzeige(b) { return b === 'ß' ? 'ß' : b + ' ' + b.toLowerCase(); }
@@ -23,11 +25,11 @@
   var L = null, S = null, KEY = '';
   function laden(nr) {
     L = ES.lektionen.filter(function (x) { return x.nr === nr; })[0] || null; if (!L) return;
-    KEY = 'ha_erste_schritte_' + nr; S = { schritt: 0, weit: 0, gehoert: {}, name: '', nummer: '', fertig: false };
+    KEY = PREF + nr; S = { schritt: 0, weit: 0, gehoert: {}, name: '', nummer: '', fertig: false };
     try { var alt = JSON.parse(localStorage.getItem(KEY) || 'null'); if (alt && typeof alt.schritt === 'number') for (var k in S) if (alt[k] != null) S[k] = alt[k]; } catch (e) {}
   }
   function merken() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  function fertig(nr) { try { var x = JSON.parse(localStorage.getItem('ha_erste_schritte_' + nr) || 'null'); return x && x.fertig ? 2 : x ? 1 : 0; } catch (e) { return 0; } }
+  function fertig(nr) { try { var x = JSON.parse(localStorage.getItem(PREF + nr) || 'null'); return x && x.fertig ? 2 : x ? 1 : 0; } catch (e) { return 0; } }
 
   // ---------- Ton ----------
   var synth = window.speechSynthesis, stimme = null, lauf = 0, player = null;
@@ -73,10 +75,17 @@
   window.addEventListener('pagehide', still);
 
   // deutscher Text; Artikel am Anfang (der/die/das/ein/eine) farbig
+  // {…} im Text = Ziel-Laut farbig markieren (z. B. B{r}ot); für Ton und Datei werden die Klammern entfernt
+  function markiert(e, s) {
+    String(s).split(/(\{[^}]*\})/).forEach(function (t) {
+      if (!t) return;
+      if (t.charAt(0) === '{') e.appendChild(el('mark', 'es-ziel', t.slice(1, -1))); else e.appendChild(document.createTextNode(t));
+    });
+  }
   function deText(tag, cls, w) {
     var e = de(tag, cls), m = /^(der|die|das|ein|eine) (.+)$/.exec(w);
-    if (m) { var s = el('span', 'art-' + (m[1] === 'eine' ? 'die' : m[1] === 'ein' ? 'ein' : m[1]), m[1]); e.appendChild(s); e.appendChild(document.createTextNode(' ' + m[2])); }
-    else e.textContent = w;
+    if (m) { var s = el('span', 'art-' + (m[1] === 'eine' ? 'die' : m[1] === 'ein' ? 'ein' : m[1]), m[1]); e.appendChild(s); markiert(e, ' ' + m[2]); }
+    else markiert(e, w);
     return e;
   }
   function hoerKnopf(w, ar) { var b = btn('es-hoer', null, function () { sprich(w, b); }); b.appendChild(el('span', null, '🔊 ')); b.appendChild(deText('span', null, w)); b.appendChild(el('small', null, ' ' + ar)); return b; }
@@ -187,7 +196,7 @@
       feld.innerHTML = '';
       feld.appendChild(el('p', null, 'السؤال ' + (nr + 1) + ' من ' + fragen.length + ': ' + x.frage));
       if (!x.zeigen) { var laut = btn('es-laut', '🔊', function () { sprich(ton(f), laut); }); laut.setAttribute('aria-label', 'اسمع'); feld.appendChild(laut); }
-      if (!x.buchstaben && f[4]) feld.appendChild(de('p', 'es-luecke', f[4]));
+      if (!x.buchstaben && f[4]) { var lu = de('p', 'es-luecke'); markiert(lu, f[4]); feld.appendChild(lu); }
       var lang = wahl.some(function (c) { return c.length > 3; }), w = el('div', 'es-wahl' + (wahl.length === 2 ? ' zwei' : wahl.length === 3 ? ' drei' : '') + (lang ? ' lang' : '')), urteil = el('div', 'es-urteil'); urteil.setAttribute('aria-live', 'polite');
       mischen(wahl).forEach(function (c) {
         var b = btn(/[\u0600-\u06ff]/.test(c) ? 'ar' : 'es-de', c, function () {
@@ -270,6 +279,26 @@
     k.appendChild(m); k.appendChild(box); tipp(k, x.tipp);
   };
 
+  // Lesetext: Sätze als Knöpfe (einzeln hören), ganzen Text hören, Übersetzung ein-/ausblenden
+  TYP.lesen = function (k, x) {
+    k.appendChild(el('p', null, x.text));
+    var box = el('div', 'es-lesetext'), kn = [], ue = [];
+    if (x.ueberschrift) box.appendChild(deText('h2', null, x.ueberschrift));
+    var p = de('p');
+    x.saetze.forEach(function (s) {
+      var b = btn('es-satzknopf', null, function () { sprich(s[0], b); });
+      markiert(b, s[0]); p.appendChild(b); p.appendChild(document.createTextNode(' ')); kn.push(b);
+    });
+    box.appendChild(p);
+    var u = el('div', 'es-uebersetzung'); u.hidden = true;
+    x.saetze.forEach(function (s) { u.appendChild(el('p', null, s[1])); });
+    var m = el('p', 'es-mitte es-knoepfe');
+    m.appendChild(btn('es-btn', '▶ اسمع النص كلّه', function () { sprich(x.saetze.map(function (s) { return s[0]; }), kn); }));
+    var t = btn('es-btn leise', 'اعرض الترجمة', function () { u.hidden = !u.hidden; t.textContent = u.hidden ? 'اعرض الترجمة' : 'أخفِ الترجمة'; });
+    m.appendChild(t);
+    k.appendChild(m); k.appendChild(box); k.appendChild(u); tipp(k, x.tipp);
+  };
+
   // Satzbau: Wörter in die richtige Reihenfolge bringen
   TYP.satzbau = function (k, x) {
     k.appendChild(el('p', null, x.text));
@@ -323,7 +352,7 @@
       feld.innerHTML = '';
       feld.appendChild(el('p', 'es-schritt', 'الجملة ' + (nr + 1) + ' من ' + x.saetze.length));
       var zeile = de('p', 'es-sprechsatz'); feld.appendChild(zeile);
-      var woerter = s[0].split(' ').map(function (w) { var sp = el('span', null, w); zeile.appendChild(sp); zeile.appendChild(document.createTextNode(' ')); return sp; });
+      var woerter = s[0].split(' ').map(function (w) { var sp = el('span'); markiert(sp, w); zeile.appendChild(sp); zeile.appendChild(document.createTextNode(' ')); return sp; });
       feld.appendChild(el('p', 'es-sprech-ar', s[1]));
       var knoepfe = el('div', 'es-mitte es-knoepfe'); feld.appendChild(knoepfe);
       var hoer = btn('es-btn leise', '🔊 اسمع الجملة', function () { stop(); sprich(s[0], hoer); }); knoepfe.appendChild(hoer);
@@ -386,14 +415,13 @@
     var m = el('p', 'es-mitte es-knoepfe'), naechste = ES.lektionen.filter(function (y) { return y.nr === L.nr + 1; })[0];
     if (naechste) { var a = el('a', 'es-btn weiter', 'المحاضرة التالية: ' + naechste.titel); a.href = '#l' + naechste.nr; m.appendChild(a); }
     else if (ES.bald && ES.bald[0]) k.appendChild(el('p', null, 'المحاضرة القادمة قريبًا: ' + ES.bald[0][0] + '.'));
-    else {
-      var kurs = el('a', 'es-btn weiter', 'ابدأ المستوى A1 معنا'); kurs.href = 'kurse.html'; m.appendChild(kurs);
-      var ueb = el('a', 'es-btn leise', 'تمارين مجّانية'); ueb.href = 'uebungen.html'; m.appendChild(ueb);
-    }
+    else (ES.danach || [['ابدأ المستوى A1 معنا', 'kurse.html', 'weiter'], ['تمارين مجّانية', 'uebungen.html', 'leise']]).forEach(function (d) {
+      var a2 = el('a', 'es-btn ' + d[2], d[0]); a2.href = d[1]; m.appendChild(a2);
+    });
     var z = el('a', 'es-btn leise', 'كل المحاضرات'); z.href = '#'; m.appendChild(z);
     if (CFG.whatsapp) {
       var w = el('a', 'es-btn wa', 'اسأل المحاضر على واتساب'); w.target = '_blank'; w.rel = 'noopener';
-      w.href = 'https://wa.me/' + String(CFG.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent('مرحبًا، أنهيت محاضرة «' + L.titel + '» في قسم «ابدأ من الصفر»، وأريد أن أتعلّم الألمانية من البداية.');
+      w.href = 'https://wa.me/' + String(CFG.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent('مرحبًا، أنهيت محاضرة «' + L.titel + '» في قسم «' + BEREICH + '»، ' + (ES.waZusatz || 'وأريد أن أتعلّم الألمانية من البداية.'));
       m.appendChild(w);
     }
     k.appendChild(m);
@@ -402,7 +430,7 @@
   // ---------- Übersicht ----------
   function uebersicht() {
     still(); ziel.innerHTML = ''; L = null; kopf(null);
-    ziel.appendChild(el('p', 'es-einl', 'محاضرات قصيرة بالصوت والصور، خطوة بخطوة. ابدأ بالمحاضرة الأولى، وخذ وقتك: لا يوجد امتحان ولا تسجيل.'));
+    ziel.appendChild(el('p', 'es-einl', ES.einl || 'محاضرات قصيرة بالصوت والصور، خطوة بخطوة. ابدأ بالمحاضرة الأولى، وخذ وقتك: لا يوجد امتحان ولا تسجيل.'));
     var g = el('div', 'es-lektionen');
     ES.lektionen.forEach(function (x) {
       var st = fertig(x.nr), a = el('a', 'es-lektion' + (st === 2 ? ' fertig' : '')); a.href = '#l' + x.nr;
@@ -417,12 +445,19 @@
       d.appendChild(el('span', 'stand', 'قريبًا')); g.appendChild(d);
     });
     ziel.appendChild(g);
+    // Hinweis auf den anderen Bereich (z. B. „Erste Schritte“ ↔ „Aussprache“)
+    if (ES.weiter) {
+      var wk = el('a', 'es-lektion es-weiterkarte'); wk.href = ES.weiter.href;
+      wk.appendChild(el('span', 'bild', ES.weiter.bild));
+      var wt = el('span', 'txt'); wt.appendChild(el('small', null, ES.weiter.klein)); wt.appendChild(el('b', null, ES.weiter.titel)); wt.appendChild(el('span', 'ar-klein', ES.weiter.text)); wk.appendChild(wt);
+      wk.appendChild(el('span', 'stand', 'افتح')); ziel.appendChild(wk);
+    }
   }
 
   var kopfH1 = document.querySelector('.s-seitenkopf h1'), kopfP = document.querySelector('.s-seitenkopf h1 + p'), kopfText = kopfP ? kopfP.textContent : '';
   function kopf(l) {
-    if (kopfP) kopfP.textContent = l ? 'المحاضرة ' + l.nr + ': ' + l.titel + '. لا تحتاج إلى أيّ معرفة سابقة بالألمانية.' : kopfText;
-    document.title = (l ? l.titel + ' | ' : '') + 'ابدأ من الصفر | أكاديمية هانوفر';
+    if (kopfP) kopfP.textContent = l ? 'المحاضرة ' + l.nr + ': ' + l.titel + '. ' + (ES.kopfZusatz || 'لا تحتاج إلى أيّ معرفة سابقة بالألمانية.') : kopfText;
+    document.title = (l ? l.titel + ' | ' : '') + BEREICH + ' | أكاديمية هانوفر';
   }
 
   // ---------- Lektion ----------

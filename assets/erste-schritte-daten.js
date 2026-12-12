@@ -3,6 +3,9 @@
    Ton: jedes deutsche Wort = Schlüssel. Datei pruefung/audio/es-<slug>.m4a (Wörter) bzw. es-bst-<slug>.m4a (Buchstabennamen).
    Fehlt die Datei → Stimme des Geräts. Aufnahmeskripte erzeugt tools\erste-schritte-skripte.ps1. */
 window.ES = {
+  // Karte in der Übersicht und Knöpfe am Ende der letzten Lektion
+  weiter: { href: 'aussprache.html', bild: '🗣️', klein: 'الخطوة التالية', titel: 'أسرار النطق', text: 'حسّن نطقك: حرف R، وحروف العلّة الطويلة والقصيرة، وصوت ch، مع تقييم بالميكروفون.' },
+  danach: [['حسّن نطقك: أسرار النطق', 'aussprache.html', 'weiter'], ['ابدأ المستوى A1 معنا', 'kurse.html', 'leise'], ['تمارين مجّانية', 'uebungen.html', 'leise']],
   // Buchstabe → [Name, wie er gesprochen wird (Aufnahme), Name in arabischer Schrift]
   namen: {
     A: ['A', 'آ'], B: ['Be', 'بيه'], C: ['Ze', 'تسيه'], D: ['De', 'ديه'], E: ['E', 'إيه'], F: ['Ef', 'إف'], G: ['Ge', 'جيه'],
@@ -98,7 +101,8 @@ window.ES = {
           ['sp', 'في أوّل الكلمة: «شپ».', [['Sport', 'رياضة'], ['Spiel', 'لعبة']], '♪Schp'],
           ['st', 'في أوّل الكلمة: «شت».', [['Stuhl', 'كرسي'], ['Stadt', 'مدينة']], '♪Scht'],
           ['tsch', 'مثل «تش».', [['Deutsch', 'اللغة الألمانية'], ['Tschüss', 'مع السلامة']], '♪Tsch'],
-          ['pf', 'الحرفان معًا بسرعة: «پف».', [['Apfel', 'تفّاحة'], ['Kopf', 'رأس']], '♪Pf']] },
+          ['pf', 'الحرفان معًا بسرعة: «پف».', [['Apfel', 'تفّاحة'], ['Kopf', 'رأس']], '♪Pf']],
+        tipp: 'هل تريد أن تنطق ch و R مثل الألمان؟ بعد هذه المحاضرات افتح قسم «أسرار النطق» من القائمة.' },
       { typ: 'paare', titel: 'انتبه للفرق',
         text: 'هذه الكلمات قريبة جدًّا في الكتابة، لكنّ معانيها مختلفة. اسمع الكلمتين وقارن بينهما.',
         paare: [['ie و ei', 'Lied = أغنية، و Leid = حزن.', [['Lied', 'أغنية'], ['Leid', 'حزن']]],
