@@ -134,8 +134,8 @@
     var r = el('div', 'es-regeln');
     x.regeln.forEach(function (z) {
       var d = el('div', 'es-regel'), zc;
-      if (z[3]) { zc = btn('zeichen knopf es-de' + (z[0].length > 3 ? ' lang' : ''), null, function () { sprich(z[3], zc); }); zc.lang = 'de'; zc.appendChild(el('span', null, z[0])); zc.appendChild(el('small', null, '🔊')); zc.setAttribute('aria-label', 'اسمع صوت ' + z[0]); if (/^(der|die|das|ein|eine)$/.test(z[0])) zc.classList.add('art-' + (z[0] === 'eine' ? 'die' : z[0])); }
-      else zc = de('div', 'zeichen' + (z[0].length > 3 ? ' lang' : ''), z[0]);
+      if (z[3]) { zc = btn('zeichen knopf es-de' + (z[0].length > 2 ? ' lang' : ''), null, function () { sprich(z[3], zc); }); zc.lang = 'de'; zc.appendChild(el('span', null, z[0])); zc.appendChild(el('small', null, '🔊')); zc.setAttribute('aria-label', 'اسمع صوت ' + z[0]); if (/^(der|die|das|ein|eine)$/.test(z[0])) zc.classList.add('art-' + (z[0] === 'eine' ? 'die' : z[0])); }
+      else zc = de('div', 'zeichen' + (z[0].length > 2 ? ' lang' : ''), z[0]);
       d.appendChild(zc);
       var t = el('div'); t.appendChild(el('p', null, z[1])); z[2].forEach(function (w) { t.appendChild(hoerKnopf(w[0], w[1])); }); d.appendChild(t); r.appendChild(d);
     });
