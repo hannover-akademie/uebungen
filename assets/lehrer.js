@@ -444,7 +444,7 @@
       clearInterval(g.iv);
       if (g.strom) g.strom.stop();
       g.stroeme.forEach(function (s) { s.stop(); });
-      H.del('antworten/' + g.pin).then(function () { return H.del('spieler/' + g.pin); }).then(function () { return H.del('spiele/' + g.pin); }).catch(function () {});
+      H.patch('spiele/' + g.pin, { status: 'ende' }).then(function () { return H.del('antworten/' + g.pin); }).then(function () { return H.del('spieler/' + g.pin); }).then(function () { return H.del('spiele/' + g.pin); }).catch(function () {});
     }
     if (zurueck) stunde();
   }

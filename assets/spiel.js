@@ -87,7 +87,7 @@
   function zeigen() {
     if (!Z.beigetreten || Z.spiel === undefined || (Z.spiel && !Z.spielerDa)) return;
     var s = Z.spiel, ich = Z.spieler[H.uid()];
-    if (!s) { stoppen(); merken(false); Z.beigetreten = false; leeren('ende'); root.appendChild(el('p', 'ls-gross', 'انتهت اللعبة')); root.appendChild(el('p', 'ls-info', 'شكرًا لمشاركتك!')); nochmal(); return; }
+    if (!s || (!ich && s.status === 'ende')) { stoppen(); merken(false); Z.beigetreten = false; leeren('ende'); root.appendChild(el('p', 'ls-gross', 'انتهت اللعبة')); root.appendChild(el('p', 'ls-info', 'شكرًا لمشاركتك!')); nochmal(); return; }
     if (!ich) {
       merken(false); beitretenSeite('أخرجك المحاضر من اللعبة. يمكنك الدخول باسم آخر.');
       return;
