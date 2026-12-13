@@ -36,7 +36,7 @@
     { id: 'b2', lv: 'B2', ar: 'فوق المتوسط', pruef: [
       { anb: 'Goethe', name: 'Goethe-Zertifikat B2' },
       { anb: 'telc', name: 'telc Deutsch B2' },
-      { anb: 'ÖSD', name: 'ÖSD Zertifikat B2' }
+      { anb: 'ÖSD', name: 'ÖSD Zertifikat B2', seite: 'pruefung-b2-oesd.html', stand: 'oesd-b2-voll-', voll: 8 }
     ] },
     { id: 'c1', lv: 'C1', ar: 'المستوى المتقدم', pruef: [
       { anb: 'Goethe', name: 'Goethe-Zertifikat C1' },

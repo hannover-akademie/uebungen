@@ -274,7 +274,7 @@
     if (A.anweisung) anweisungen(b, A);
     A.wahl.forEach(function (o) {
       var k = el('div', 'pr-blatt-kasten'); k.lang = 'de'; k.dir = 'ltr';
-      k.appendChild(el('b', null, 'Aufgabe ' + o.buchstabe));
+      k.appendChild(el('b', null, (A.wahlWort || 'Aufgabe') + ' ' + o.buchstabe));
       o.situation.split('\n').forEach(function (p) { k.appendChild(el('p', null, p)); });
       if (o.zitate) k.appendChild(zitatBoxen(o.zitate));
       if (o.auftrag) k.appendChild(el('p', null, o.auftrag));
@@ -287,7 +287,7 @@
     c.appendChild(ar('p', 'pr-klein', A.wahl_ar || 'في الامتحان تختار مهمة واحدة فقط من المهمتين (A أو B) وتكتب عنها. اقرأ المهمتين بسرعة، ثم اختر التي تعرف كلماتها أكثر.'));
     var leiste = el('div', 'pr-leiste'), slot = el('div'), knoepfe = [], gesperrt = false;
     A.wahl.forEach(function (o, i) {
-      var kb = knopf('✍️ Ich schreibe Aufgabe ' + o.buchstabe + ' · أكتب المهمة ' + o.buchstabe, 'ghost', function () { waehle(i); });
+      var kb = knopf('✍️ Ich schreibe ' + (A.wahlWort || 'Aufgabe') + ' ' + o.buchstabe + ' · أكتب ' + (A.wahlWort ? 'الصيغة ' : 'المهمة ') + o.buchstabe, 'ghost', function () { waehle(i); });
       knoepfe.push(kb); leiste.appendChild(kb);
     });
     c.appendChild(leiste);
@@ -299,7 +299,7 @@
       for (k in T) X[k] = T[k];
       for (k in A) if (k !== 'wahl') a[k] = A[k];
       for (k in o) if (k !== 'muster') a[k] = o[k];
-      X.aufgabe = a; X.muster = o.muster; X.wahlTitel = o.buchstabe;
+      X.aufgabe = a; X.muster = o.muster; X.wahlTitel = o.buchstabe; X.wahlWort = A.wahlWort;
       knoepfe.forEach(function (x, j) { x.classList.toggle('ghost', j !== i); });
       if (S) S.texte = S.texte.filter(function (x) { return x.basisT !== T; });
       slot.innerHTML = '';
@@ -313,7 +313,7 @@
     return box;
   }
   function uebungSchreiben(T) {
-    var A = T.aufgabe, c = T.wahlTitel ? karte('Aufgabe ' + T.wahlTitel, '✍️ نصّك: المهمة ' + T.wahlTitel) : karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
+    var A = T.aufgabe, c = T.wahlTitel ? karte((T.wahlWort || 'Aufgabe') + ' ' + T.wahlTitel, '✍️ نصّك: ' + (T.wahlWort ? 'الصيغة ' : 'المهمة ') + T.wahlTitel) : karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
     var min = A.minuten || 20, ziel = A.woerter || 80, unten = Math.round(ziel * 0.75), oben = Math.round(ziel * 1.6);
     var b = blatt(T, 'Arbeitszeit: ' + min + ' Minuten');
     A.situation.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-sit', p)); });
