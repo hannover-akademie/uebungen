@@ -33,7 +33,7 @@
   if (!H || !H.bereit) { leeren(); root.appendChild(el('p', 'ls-info', 'متصفّحك لا يدعم هذه المسابقة. استخدم Chrome أو Safari حديثًا.')); return; }
 
   // ---------------------------------------------------------------- Beitreten
-  var AV_FARBEN = ['#FF5A6E', '#3D8BFF', '#FFB020', '#19C99A', '#A779FF', '#FF7EB6', '#00C2E0', '#FF8A3D'];
+  var AV_FARBEN = ['#CF4F45', '#2D66C4', '#C98A16', '#1E8C69', '#7A5BC7', '#B8527A', '#1F8FA8', '#D06A2E'];
   function avFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 9973; return AV_FARBEN[h % AV_FARBEN.length]; }
   function avatar(name, cls) {
     var a = el('span', 'ls-av' + (cls ? ' ' + cls : ''), (String(name).trim().charAt(0) || '?').toUpperCase());
@@ -193,7 +193,7 @@
     })();
   }
   function konfetti() {
-    var k = el('div', 'ls-konfetti'), farben = ['#FFB020', '#F4F2FF', '#3D8BFF', '#FF5A6E', '#15112E'];
+    var k = el('div', 'ls-konfetti'), farben = ['#E2C27A', '#FFFFFF', '#2D66C4', '#D4961C', '#10294A'];
     for (var i = 0; i < 28; i++) {
       var c = el('i'); c.style.left = (Math.random() * 100) + '%'; c.style.background = farben[i % farben.length];
       c.style.animationDelay = (Math.random() * .4) + 's'; c.style.animationDuration = (1.2 + Math.random()) + 's';

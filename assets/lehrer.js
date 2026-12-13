@@ -224,7 +224,7 @@
   }
   function liveCode(pin, nr) { return (Number(pin) * 7 + nr * 13) % 97; }
   // Avatar: Initiale + feste Farbe je Name (gleiche Formel in spiel.js)
-  var AV_FARBEN = ['#FF5A6E', '#3D8BFF', '#FFB020', '#19C99A', '#A779FF', '#FF7EB6', '#00C2E0', '#FF8A3D'];
+  var AV_FARBEN = ['#CF4F45', '#2D66C4', '#C98A16', '#1E8C69', '#7A5BC7', '#B8527A', '#1F8FA8', '#D06A2E'];
   function avFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 9973; return AV_FARBEN[h % AV_FARBEN.length]; }
   function avatar(name, cls) {
     var a = el('span', 'lv-av' + (cls ? ' ' + cls : ''), (name.trim().charAt(0) || '?').toUpperCase());
@@ -302,7 +302,7 @@
       var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + ges + ' ' + ges); svg.setAttribute('shape-rendering', 'crispEdges');
       var bg = document.createElementNS(NS, 'rect'); bg.setAttribute('width', ges); bg.setAttribute('height', ges); bg.setAttribute('fill', '#fff'); svg.appendChild(bg);
       for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + r) + ' ' + (y + r) + 'h1v1h-1z';
-      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', '#15112E'); svg.appendChild(p);
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', '#10294A'); svg.appendChild(p);
       box.appendChild(svg);
     } catch (x) {}
     return box;
