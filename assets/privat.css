@@ -345,3 +345,7 @@ body.pv *, body.pv *::before, body.pv *::after { box-sizing: border-box; }
 }
 
 .pv [hidden] { display: none !important; }
+.pv-avatar.mit-foto { background: #DCE3EC !important; }
+.pv-avatar.mit-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.pv-avatar.mit-foto::after { background: linear-gradient(180deg, rgba(255,255,255,.12), transparent 40%); }
+.pv-zahl-zeile b[dir] { overflow-wrap: anywhere; }

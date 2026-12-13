@@ -59,9 +59,14 @@
   function avatar(l, gross) {
     var a = el('div', 'pv-avatar' + (gross ? ' gross' : ''));
     a.style.background = 'linear-gradient(145deg,' + l.farbe[0] + ',' + l.farbe[1] + ')';
-    var n = l.name.replace(/^أ\.\s*/, '');
-    a.appendChild(el('span', 'pv-avatar-b', n.charAt(0)));
-    a.appendChild(el('span', 'pv-avatar-de', l.nameDe));
+    if (l.foto) {
+      a.classList.add('mit-foto');
+      var im = el('img'); im.src = l.foto; im.alt = l.name; im.loading = 'lazy'; im.decoding = 'async'; a.appendChild(im);
+    } else {
+      var n = l.name.replace(/^أ\.\s*/, '');
+      a.appendChild(el('span', 'pv-avatar-b', n.charAt(0)));
+      a.appendChild(el('span', 'pv-avatar-de', l.nameDe));
+    }
     var h = el('span', 'pv-haken'); h.title = 'معتمد من الأكاديمية'; h.textContent = '✓'; a.appendChild(h);
     return a;
   }
@@ -566,10 +571,16 @@
       }
       zeile('رقم الحجز', nr, nr, true);
       zeile('المبلغ', geld(betrag), String(Math.round(betrag * 100) / 100));
-      zeile('إنستاباي', P.instapay || 'يظهر هنا عنوان الأكاديمية الرسمي', P.instapay || '');
+      var K = P.konto || {};
+      if (K.nummer) {
+        if (K.bank) zeile('البنك', K.bank);
+        if (K.inhaber) zeile('اسم الحساب', K.inhaber);
+        zeile('رقم الحساب', K.nummer, K.nummer.replace(/\s/g, ''));
+        if (K.iban) zeile('IBAN', K.iban, K.iban.replace(/\s/g, ''));
+      } else zeile('رقم الحساب', 'يظهر هنا رقم حساب الأكاديمية البنكي الرسمي');
       body.appendChild(box);
       var ol = el('ol', 'pv-zahl-schritte');
-      ['افتح تطبيق إنستاباي وحوّل المبلغ إلى عنوان الأكاديمية أعلاه.', 'اكتب رقم الحجز ' + nr + ' في ملاحظة التحويل.', 'ارفع صورة الإيصال هنا أو أرسلها على واتساب الأكاديمية.', 'نراجع الدفع ونرسل لك رابط الحصة على واتساب.'].forEach(function (s) { ol.appendChild(el('li', null, s)); });
+      ['حوّل المبلغ إلى رقم الحساب أعلاه، من تطبيق إنستاباي («تحويل إلى حساب بنكي») أو من تطبيق البنك.', 'اكتب رقم الحجز ' + nr + ' في ملاحظة التحويل.', 'ارفع صورة الإيصال هنا أو أرسلها على واتساب الأكاديمية.', 'نراجع الدفع ونرسل لك رابط الحصة على واتساب.'].forEach(function (s) { ol.appendChild(el('li', null, s)); });
       body.appendChild(ol);
       var up = el('button', 'pv-btn hell voll', 'رفع صورة الإيصال'); up.type = 'button'; up.disabled = !!P.vorschau;
       body.appendChild(up);
