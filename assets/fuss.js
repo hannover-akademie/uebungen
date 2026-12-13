@@ -42,6 +42,7 @@
   var unten = el('div', 'sf-unten');
   unten.appendChild(el('span', null, '© ' + new Date().getFullYear() + ' Hannover Sprachakademie · أكاديمية هانوفر'));
   unten.appendChild(link('datenschutz.html', 'الخصوصية · Datenschutz'));
+  var lk = link('lehrer.html', '🔒 أعضاء هيئة التدريس · Lehrkräfte'); lk.title = 'للمحاضرين فقط · الدخول برمز'; unten.appendChild(lk);
   f.appendChild(unten);
 
   var s = document.currentScript;
