@@ -126,7 +126,7 @@
     root.appendChild(kopf);
     root.appendChild(de('h2', 'lb-titel', st.titel));
     root.appendChild(de('p', 'lb-buch', st.buch));
-    var g = el('div', 'lb-raster');
+    var g = el('div', 'lb-raster lb-liste');
     st.spiele.forEach(function (sp, i) {
       var c = el('button', 'lb-spielkarte t-' + sp.typ); c.type = 'button';
       var t = TYP[sp.typ] || ['•', ''];

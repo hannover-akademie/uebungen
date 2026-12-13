@@ -469,3 +469,19 @@ body.lk-kompakt .lk-marke { margin-bottom: 4px; font-size: 13px; }
 body.lk-kompakt .lk-lead, body.lk-kompakt .lk-credit { display: none; }
 body.lk-kompakt .lk-bild { background-position: center 22%; }
 body.lk-kompakt .lb-main.lk:not(.lv) { margin-top: 0; }
+
+/* Aktivitäten einer Lektion: kompakte Liste statt großer Kacheln (Wunsch 13.12.2026) */
+.lb-raster.lb-liste { display: flex; flex-direction: column; gap: 8px; counter-reset: akt; }
+.lb-liste .lb-spielkarte { counter-increment: akt; display: grid; grid-template-columns: 26px 40px 130px minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 4px 14px;
+  padding: 9px 18px 9px 12px; border-radius: 14px; min-height: 60px; }
+.lb-liste .lb-spielkarte::before { content: counter(akt); color: #8494A9; font-size: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.lb-liste .lb-spielkarte:hover { transform: translateX(3px); box-shadow: 0 10px 24px -16px rgba(15,42,71,.45); }
+.lb-liste .lb-icon { width: 40px; height: 40px; border-radius: 11px; font-size: 21px; margin: 0; }
+.lb-liste .lb-typ { font-size: 13px; }
+.lb-main.lk .lb-liste .lb-spielkarte strong { font-size: 18px; line-height: 1.25; }
+.lb-liste .lb-ziel { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) {
+  .lb-liste .lb-spielkarte { grid-template-columns: 26px 40px minmax(0, 1fr); }
+  .lb-liste .lb-typ { display: none; }
+  .lb-liste .lb-ziel { grid-column: 3; white-space: normal; }
+}
