@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://dry-star-a8f3hanna.ragap7lnaghy66.workers.dev; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+  <title>حصص خاصة مع أساتذة معتمدين | أكاديمية هانوفر</title>
+  <meta name="description" content="احجز حصة ألمانية خاصة أونلاين مع أستاذ معتمد من أكاديمية هانوفر: من A1 حتى C1، وتحضير DTZ و Goethe و telc و ÖSD.">
+  <meta name="theme-color" content="#0E2440">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/menue.css">
+  <link rel="stylesheet" href="assets/seiten.css">
+  <link rel="stylesheet" href="assets/privat.css?v=20261213a">
+</head>
+<body class="s pv">
+  <script src="assets/menue.js"></script>
+  <div class="pv-vorschau" id="vorschau" hidden></div>
+
+  <header class="pv-hero">
+    <div class="pv-hero-in">
+      <div class="pv-hero-text">
+        <h1>حصّة ألمانية خاصة<br>مع أستاذ يعرف طريقك إلى ألمانيا</h1>
+        <p class="pv-lead">كل أساتذتنا اجتازوا مقابلة واختبار تدريس في الأكاديمية. اختر أستاذك، واحجز الموعد الذي يناسبك بتوقيت القاهرة أو ألمانيا، وادفع لحساب الأكاديمية الرسمي فقط.</p>
+        <div class="pv-hero-knoepfe">
+          <a class="pv-btn gold gross" href="#lehrer">ابحث عن أستاذك</a>
+          <a class="pv-btn hell gross" href="#ablauf">كيف يعمل الحجز؟</a>
+        </div>
+        <ul class="pv-vertrauen">
+          <li><span class="pv-ic" aria-hidden="true">✓</span>مقابلة واختبار تدريس لكل أستاذ</li>
+          <li><span class="pv-ic" aria-hidden="true">✓</span>الدفع لحساب الأكاديمية فقط، مع حق الاسترداد</li>
+          <li><span class="pv-ic" aria-hidden="true">✓</span>حصة تجريبية 30 دقيقة بـ150 جنيهًا</li>
+        </ul>
+      </div>
+      <div class="pv-tafel" aria-label="مواعيد متاحة قريبًا">
+        <div class="pv-tafel-kopf">
+          <span class="pv-tafel-titel"><b>Abfahrt</b> · مواعيد متاحة</span>
+          <span class="pv-tafel-uhr" id="uhr"></span>
+        </div>
+        <div class="pv-tafel-spalten" aria-hidden="true"><span>الموعد</span><span>الأستاذ</span><span>الحصة</span><span>المستوى</span></div>
+        <ol class="pv-tafel-liste" id="tafel"></ol>
+        <p class="pv-tafel-fuss">المواعيد بتوقيت القاهرة · ألمانيا أقل بساعة</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="pv-suche-wrap" id="lehrer">
+      <div class="pv-suche" role="search">
+        <div class="pv-feld">
+          <span class="pv-feld-t">المستوى أو الامتحان</span>
+          <div class="pv-chips" id="f-kurs" role="radiogroup" aria-label="المستوى أو الامتحان"></div>
+        </div>
+        <div class="pv-feld">
+          <span class="pv-feld-t">وقت الحصة</span>
+          <div class="pv-chips" id="f-zeit" role="radiogroup" aria-label="وقت الحصة"></div>
+        </div>
+        <div class="pv-feld pv-feld-klein">
+          <label class="pv-feld-t" for="f-sort">الترتيب</label>
+          <select id="f-sort" class="pv-select">
+            <option value="passend">الأنسب</option>
+            <option value="preis">السعر: الأقل أولًا</option>
+            <option value="erfahrung">الخبرة: الأكثر أولًا</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-ergebnis">
+      <p class="pv-anzahl" id="anzahl" aria-live="polite"></p>
+      <div class="pv-liste" id="liste"></div>
+    </section>
+
+    <section class="pv-ablauf" id="ablauf">
+      <h2>من الاختيار إلى أول حصة في أربع خطوات</h2>
+      <ol class="pv-schritte">
+        <li><b>اختر أستاذك</b><span>شاهد ملفه وخبرته ومواعيده الفارغة.</span></li>
+        <li><b>احجز الموعد</b><span>بتوقيت القاهرة أو ألمانيا، وتحصل فورًا على رقم حجز.</span></li>
+        <li><b>ادفع بإنستاباي</b><span>لحساب الأكاديمية الرسمي، مع رقم الحجز في ملاحظة التحويل.</span></li>
+        <li><b>احضر الحصة</b><span>يصلك رابط الحصة على واتساب من رقم الأكاديمية.</span></li>
+      </ol>
+    </section>
+
+    <section class="pv-preise" id="preise">
+      <div class="pv-preise-kopf">
+        <h2>الأسعار واضحة من البداية</h2>
+        <p>الحصة 60 دقيقة. وفّر مع الباقات.</p>
+        <div class="pv-umschalter" id="paket-wahl" role="radiogroup" aria-label="نوع الحجز"></div>
+      </div>
+      <div class="pv-preis-gitter" id="preis-gitter"></div>
+      <p class="pv-preis-fuss">الحصة التجريبية: 30 دقيقة بـ150 جنيهًا، مرة واحدة لكل طالب. كل الأسعار بالجنيه المصري.</p>
+    </section>
+
+    <section class="pv-fragen">
+      <h2>أسئلة يطرحها الطلاب قبل الحجز</h2>
+      <div id="fragen"></div>
+    </section>
+
+    <section class="pv-lehrkraft-cta">
+      <div>
+        <h2>أنت أستاذ ألمانية؟</h2>
+        <p>انضم إلى أساتذة الأكاديمية: نتولى التسويق والحجز والدفع، وأنت تركّز على التدريس.</p>
+      </div>
+      <a class="pv-btn gold gross" id="bewerben" href="kontakt.html">قدّم طلب انضمام</a>
+    </section>
+  </main>
+
+  <script src="assets/privat-daten.js?v=20261213a"></script>
+  <script src="assets/privat.js?v=20261213a"></script>
+  <script src="assets/fuss.js"></script>
+</body>
+</html>

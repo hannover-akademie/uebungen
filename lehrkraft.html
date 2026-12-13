@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com https://dry-star-a8f3hanna.ragap7lnaghy66.workers.dev; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+  <title>ملف الأستاذ | حصص خاصة | أكاديمية هانوفر</title>
+  <meta name="theme-color" content="#0E2440">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/menue.css">
+  <link rel="stylesheet" href="assets/seiten.css">
+  <link rel="stylesheet" href="assets/privat.css?v=20261213a">
+</head>
+<body class="s pv pv-profilseite">
+  <script src="assets/menue.js"></script>
+  <div class="pv-vorschau" id="vorschau" hidden></div>
+  <main id="profil" class="pv-profil"></main>
+
+  <dialog class="pv-dialog" id="buchung" aria-labelledby="b-titel">
+    <form method="dialog" class="pv-dialog-in" id="b-form" novalidate>
+      <header class="pv-dialog-kopf">
+        <div>
+          <h2 id="b-titel">احجز حصتك</h2>
+          <p id="b-unter"></p>
+        </div>
+        <button type="button" class="pv-x" id="b-zu" aria-label="إغلاق">×</button>
+      </header>
+      <ol class="pv-stepper" id="b-stepper" aria-label="خطوات الحجز">
+        <li>الحصة</li><li>الموعد</li><li>بياناتك</li><li>الدفع</li>
+      </ol>
+      <div class="pv-dialog-body" id="b-body"></div>
+      <footer class="pv-dialog-fuss">
+        <button type="button" class="pv-btn hell" id="b-zurueck">رجوع</button>
+        <span class="pv-dialog-summe" id="b-summe"></span>
+        <button type="button" class="pv-btn gold" id="b-weiter">متابعة</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="pv-dialog pv-dialog-text" id="bedingungen" aria-labelledby="t-titel">
+    <div class="pv-dialog-in">
+      <header class="pv-dialog-kopf">
+        <h2 id="t-titel">شروط الحجز</h2>
+        <button type="button" class="pv-x" id="t-zu" aria-label="إغلاق">×</button>
+      </header>
+      <div class="pv-dialog-body pv-bedingungen" id="t-body"></div>
+    </div>
+  </dialog>
+
+  <script src="assets/privat-daten.js?v=20261213a"></script>
+  <script src="assets/privat-bedingungen.js?v=20261213a"></script>
+  <script src="assets/privat.js?v=20261213a"></script>
+  <script src="assets/fuss.js"></script>
+</body>
+</html>
