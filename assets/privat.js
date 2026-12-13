@@ -577,6 +577,7 @@
         if (K.inhaber) zeile('اسم الحساب', K.inhaber);
         zeile('رقم الحساب', K.nummer, K.nummer.replace(/\s/g, ''));
         if (K.iban) zeile('IBAN', K.iban, K.iban.replace(/\s/g, ''));
+        if (K.swift) zeile('SWIFT', K.swift + ' (للتحويل من خارج مصر)', K.swift);
       } else zeile('رقم الحساب', 'يظهر هنا رقم حساب الأكاديمية البنكي الرسمي');
       body.appendChild(box);
       var ol = el('ol', 'pv-zahl-schritte');

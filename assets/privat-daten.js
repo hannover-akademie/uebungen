@@ -6,7 +6,7 @@ window.PRIVAT = {
   vorschau: true,
   name: 'حصص خاصة',
   /* offizielles Bankkonto der Akademie (kommt vom Nutzer). Zahlung per Banküberweisung oder InstaPay an die Kontonummer. */
-  konto: { bank: '', inhaber: '', nummer: '', iban: '' },
+  konto: { bank: 'CIB – البنك التجاري الدولي', inhaber: 'Hannover for Training', nummer: '100049889237', iban: 'EG830010005400000100049889237', swift: 'CIBEEGCX054' },
   whatsapp: '201118833314',
   probe: { preis: 150, dauer: 30 },
   pakete: [
