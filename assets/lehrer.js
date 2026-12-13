@@ -10,26 +10,30 @@
   if (!root) return;
   var S = { code: '', name: '', liste: [], stunde: null, nr: 0, teams: [0, 0], ansicht: '' };
   var TYP = {
-    hoeren: ['🎧', 'استماع'], lesen: ['📖', 'قراءة'], sprechen: ['🗣️', 'محادثة'], quiz: ['❓', 'أسئلة'],
-    luecken: ['✏️', 'أكمل الفراغ'], bilder: ['🖼️', 'صور'], sortieren: ['🗂️', 'تصنيف'], puzzle: ['🧩', 'ترتيب الجمل'],
-    zahlen: ['🔢', 'أرقام'], memory: ['🃏', 'لعبة الذاكرة'], buchstabieren: ['🔤', 'تهجئة'],
-    gespraech: ['💬', 'محادثة موجّهة'], rollenspiel: ['🎭', 'تمثيل أدوار'], umfrage: ['👥', 'استطلاع في الفصل'], uhr: ['🕒', 'الساعة']
+    hoeren: ['🎧', 'Hören'], lesen: ['📖', 'Lesen'], sprechen: ['🗣️', 'Sprechen'], quiz: ['❓', 'Fragen'],
+    luecken: ['✏️', 'Lückentext'], bilder: ['🖼️', 'Bilder'], sortieren: ['🗂️', 'Sortieren'], puzzle: ['🧩', 'Satzpuzzle'],
+    zahlen: ['🔢', 'Zahlen'], memory: ['🃏', 'Memory'], buchstabieren: ['🔤', 'Buchstabieren'],
+    gespraech: ['💬', 'Gelenktes Gespräch'], rollenspiel: ['🎭', 'Rollenspiel'], umfrage: ['👥', 'Umfrage in der Klasse'], uhr: ['🕒', 'Uhrzeit']
   };
   var FEHLER = {
-    CODE: 'الرمز غير صحيح. تأكّد منه أو اطلبه من إدارة الأكاديمية.',
-    GESPERRT: 'هذا الرمز موقوف. تواصل مع إدارة الأكاديمية.',
-    LIMIT: 'محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.',
-    NIVEAU: 'هذا المستوى غير مفعّل لرمزك.',
-    NETZ: 'لا يوجد اتصال بالخادم. تحقّق من الإنترنت.',
-    OFFLINE: 'الخادم غير مضبوط.',
-    ALT: 'الخادم لم يُحدَّث بعد لقسم المحاضرين.'
+    CODE: 'Der Code ist nicht korrekt. Bitte prüfen Sie ihn oder fragen Sie die Akademieleitung.',
+    GESPERRT: 'Dieser Code ist gesperrt. Bitte wenden Sie sich an die Akademieleitung.',
+    LIMIT: 'Zu viele Versuche. Bitte warten Sie einige Minuten und versuchen Sie es dann erneut.',
+    NIVEAU: 'Dieses Niveau ist für Ihren Code nicht freigeschaltet.',
+    NETZ: 'Keine Verbindung zum Server. Bitte prüfen Sie Ihre Internetverbindung.',
+    OFFLINE: 'Der Server ist nicht eingerichtet.',
+    ALT: 'Der Server ist für den Bereich für Lehrkräfte noch nicht aktualisiert.'
   };
 
   // ---------------------------------------------------------------- Hilfen
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function de(tag, cls, text) { var e = el(tag, cls, text); e.lang = 'de'; e.dir = 'ltr'; return e; }
+  function de(tag, cls, text) { var e = el(tag, cls, text); e.lang = 'de'; e.dir = 'ltr'; return e; } function ar(tag, cls, text) { var e = el(tag, cls, text); e.lang = 'ar'; e.dir = 'rtl'; return e; }
   function btn(text, cls, fn) { var b = el('button', 'lb-btn ' + (cls || ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
-  function leeren() { root.innerHTML = ''; root.classList.remove('lv'); window.scrollTo(0, 0); }
+  function leeren() {
+    root.innerHTML = ''; root.classList.remove('lv'); window.scrollTo(0, 0);
+    // Großer Kopf nur bei Anmeldung und Übersicht; in Lektionen und Aktivitäten eine schmale Leiste (mehr Platz am Beamer)
+    setTimeout(function () { document.body.classList.toggle('lk-kompakt', S.ansicht !== 'login' && S.ansicht !== 'liste'); }, 0);
+  }
   function mischen(a, seed) {
     a = a.slice(); var s = seed || 7;
     for (var i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -43,20 +47,20 @@
       .then(function (r) { return r.json(); })
       .catch(function () { return { ok: false, fehler: 'NETZ' }; });
   }
-  function meldung(j) { return FEHLER[j && j.fehler] || 'حدث خطأ. حاول مرة أخرى.'; }
-  function laden(text) { leeren(); root.appendChild(el('p', 'lb-laden', text || 'جارٍ التحميل …')); }
+  function meldung(j) { return FEHLER[j && j.fehler] || 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.'; }
+  function laden(text) { leeren(); root.appendChild(el('p', 'lb-laden', text || 'Wird geladen …')); }
 
   // ---------------------------------------------------------------- Anmeldung
   function anmelden() {
     leeren(); S.ansicht = 'login';
     var k = el('section', 'lb-karte lb-login');
-    k.appendChild(el('h2', '', 'دخول المحاضرين'));
-    k.appendChild(el('p', '', 'هذا القسم مخصّص لمحاضري أكاديمية هانوفر فقط: ألعاب وأنشطة جاهزة للمحاضرة، مع الحلول. أدخل رمزك الشخصي.'));
+    k.appendChild(el('h2', '', 'Anmeldung für Lehrkräfte'));
+    k.appendChild(el('p', '', 'Geben Sie Ihren persönlichen Code ein. Sie erhalten ihn von der Akademieleitung.'));
     var inp = el('input', 'lb-code'); inp.type = 'text'; inp.placeholder = 'XXXX-XXXX'; inp.autocomplete = 'off'; inp.dir = 'ltr'; inp.maxLength = 12;
     var fehl = el('p', 'lb-fehler');
-    var los = btn('دخول', 'lb-haupt', function () {
+    var los = btn('Anmelden','lb-haupt', function () {
       var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (c.length !== 8) { fehl.textContent = 'الرمز يتكوّن من 8 حروف وأرقام.'; return; }
+      if (c.length !== 8) { fehl.textContent = 'Der Code besteht aus 8 Buchstaben und Ziffern.'; return; }
       los.disabled = true; fehl.textContent = '';
       api({ code: c }).then(function (j) {
         los.disabled = false;
@@ -77,14 +81,14 @@
   function uebersicht() {
     leeren(); S.ansicht = 'liste';
     var kopf = el('div', 'lb-kopf');
-    kopf.appendChild(el('h2', '', 'مرحبًا، ' + S.name));
-    kopf.appendChild(btn('خروج', 'lb-leise', abmelden));
+    kopf.appendChild(el('h2', '', 'Willkommen, ' + S.name));
+    kopf.appendChild(btn('Abmelden','lb-leise', abmelden));
     root.appendChild(kopf);
     var w = el('section', 'lb-werkzeuge');
-    w.appendChild(el('h3', '', 'أدوات الفصل'));
+    w.appendChild(el('h3', '', 'Werkzeuge für den Unterricht'));
     var r = el('div', 'lb-reihe');
-    r.appendChild(btn('🎡 عجلة الأسماء', 'lb-werkzeug', namensrad));
-    r.appendChild(btn('⏱️ المؤقّت', 'lb-werkzeug', timer));
+    r.appendChild(btn('🎡 Namensrad', 'lb-werkzeug', namensrad));
+    r.appendChild(btn('⏱️ Timer', 'lb-werkzeug', timer));
     w.appendChild(r); root.appendChild(w);
     var gruppen = {};
     S.liste.forEach(function (x) { (gruppen[x.kurs] = gruppen[x.kurs] || []).push(x); });
@@ -94,15 +98,16 @@
       var g = el('div', 'lb-raster');
       gruppen[kurs].sort(function (a, b) { return a.nr - b.nr; }).forEach(function (x) {
         var c = el('button', 'lb-stunde'); c.type = 'button';
+        if (x.nr != null && !/^Lektion/i.test(x.titel)) c.appendChild(el('span', 'lb-nr', 'Lektion ' + x.nr));
         c.appendChild(de('strong', '', x.titel));
         c.appendChild(de('span', 'lb-buch', x.buch));
-        c.appendChild(el('span', 'lb-zahl', x.spiele + ' نشاطًا'));
+        c.appendChild(el('span', 'lb-zahl', x.spiele + ' Aktivitäten'));
         c.addEventListener('click', function () { stundeLaden(x.id); });
         g.appendChild(c);
       });
       sec.appendChild(g); root.appendChild(sec);
     });
-    if (!S.liste.length) root.appendChild(el('p', 'lb-hinweis', 'لا توجد محاضرات مفعّلة لرمزك بعد.'));
+    if (!S.liste.length) root.appendChild(el('p', 'lb-hinweis', 'Für Ihren Code sind noch keine Lektionen freigeschaltet.'));
   }
   function stundeLaden(id) {
     laden();
@@ -117,7 +122,7 @@
     leeren(); S.ansicht = 'stunde'; stopTon();
     var st = S.stunde;
     var kopf = el('div', 'lb-kopf');
-    kopf.appendChild(btn('→ كل المحاضرات', 'lb-leise', uebersicht));
+    kopf.appendChild(btn('← Alle Lektionen', 'lb-leise', uebersicht));
     root.appendChild(kopf);
     root.appendChild(de('h2', 'lb-titel', st.titel));
     root.appendChild(de('p', 'lb-buch', st.buch));
@@ -135,9 +140,9 @@
     root.appendChild(g);
     if (window.HA_LIVE && window.HA_LIVE.bereit && liveFragen(st).length >= 5) {
       var lv = el('section', 'lb-live-start');
-      lv.appendChild(el('h3', '', '🎮 مسابقة مباشرة'));
-      lv.appendChild(el('p', '', 'يمسح الطلاب رمز QR ويجيبون من هواتفهم عن أسئلة هذه المحاضرة، كلٌّ بسرعته. تتابع التقدّم على الشاشة، وتظهر النتائج في النهاية.'));
-      lv.appendChild(btn('ابدأ المسابقة', 'lb-haupt', liveEinstellungen));
+      lv.appendChild(el('h3', '', '🎮 Live-Quiz'));
+      lv.appendChild(el('p', '', 'Die Lernenden scannen den QR-Code und beantworten die Fragen dieser Lektion auf dem Handy, alle im eigenen Tempo. Sie verfolgen den Fortschritt auf dem Bildschirm, am Ende erscheinen die Ergebnisse.'));
+      lv.appendChild(btn('Quiz starten', 'lb-haupt', liveEinstellungen));
       root.appendChild(lv);
     }
   }
@@ -229,12 +234,12 @@
     leeren(); stopTon(); S.ansicht = 'live'; aktion = null;
     root.classList.add('lv');
     var l = el('div', 'lv-leiste');
-    l.appendChild(btn('✕ إلغاء', 'lv-leise', function () { if (!L || confirm('إلغاء المسابقة وحذف بياناتها؟')) liveEnde(true); }));
+    l.appendChild(btn('✕ Abbrechen', 'lv-leise', function () { if (!L || confirm('Quiz abbrechen und alle Daten löschen?')) liveEnde(true); }));
     var mitte = el('div', 'lv-marke');
     mitte.appendChild(el('span', 'lv-punkt'));
     mitte.appendChild(de('strong', '', titel || ''));
     l.appendChild(mitte);
-    l.appendChild(btn('⛶ ملء الشاشة', 'lv-leise', vollbild));
+    l.appendChild(btn('⛶ Vollbild', 'lv-leise', vollbild));
     root.appendChild(l);
   }
   function liveEinstellungen() {
@@ -242,12 +247,12 @@
     leeren(); S.ansicht = 'live'; aktion = null;
     root.classList.add('lv');
     var l = el('div', 'lv-leiste');
-    l.appendChild(btn('→ الأنشطة', 'lv-leise', function () { root.classList.remove('lv'); stunde(); }));
+    l.appendChild(btn('← Aktivitäten', 'lv-leise', function () { root.classList.remove('lv'); stunde(); }));
     root.appendChild(l);
     var box = el('section', 'lv-einst');
-    box.appendChild(el('h2', '', 'مسابقة مباشرة'));
+    box.appendChild(el('h2', '', 'Live-Quiz'));
     box.appendChild(de('p', 'lv-einst-titel', S.stunde.titel));
-    box.appendChild(el('p', 'lv-einst-erkl', 'يمسح كل طالب رمز QR ويجيب من هاتفه بسرعته الخاصة، وترتيب الأسئلة مختلف عند كل طالب. تتابع السباق على الشاشة، ثم تعرض النتائج.'));
+    box.appendChild(el('p', 'lv-einst-erkl', 'Alle scannen den QR-Code und antworten auf dem eigenen Handy im eigenen Tempo; die Reihenfolge der Fragen ist bei allen verschieden. Sie verfolgen das Rennen auf dem Bildschirm und zeigen danach die Ergebnisse.'));
     var wahl = { anzahl: Math.min(10, fragen.length), dauer: 30 };
     function gruppe(titel, werte, schluessel, text) {
       var g = el('div', 'lv-gruppe');
@@ -259,12 +264,12 @@
       });
       g.appendChild(r); box.appendChild(g);
     }
-    gruppe('عدد الأسئلة', [5, 10, 15, 20].filter(function (n) { return n <= fragen.length; }), 'anzahl', function (n) { return String(n); });
-    gruppe('الوقت لكل سؤال', [20, 30, 60, 0], 'dauer', function (n) { return n ? n + ' ث' : 'بلا حدّ'; });
+    gruppe('Anzahl der Fragen', [5, 10, 15, 20].filter(function (n) { return n <= fragen.length; }), 'anzahl', function (n) { return String(n); });
+    gruppe('Zeit pro Frage', [20, 30, 60, 0], 'dauer', function (n) { return n ? n + ' s' : 'ohne Limit'; });
     var fehl = el('p', 'lv-fehler');
-    var los = btn('إنشاء المسابقة', 'lv-haupt', function () {
+    var los = btn('Quiz erstellen', 'lv-haupt', function () {
       los.disabled = true; fehl.textContent = '';
-      liveAnlegen(fragen.slice(0, wahl.anzahl), wahl.dauer, 0).catch(function () { los.disabled = false; fehl.textContent = 'تعذّر إنشاء المسابقة. تحقّق من الإنترنت وحاول مرة أخرى.'; });
+      liveAnlegen(fragen.slice(0, wahl.anzahl), wahl.dauer, 0).catch(function () { los.disabled = false; fehl.textContent = 'Das Quiz konnte nicht erstellt werden. Bitte prüfen Sie die Internetverbindung und versuchen Sie es erneut.'; });
     });
     box.appendChild(los); box.appendChild(fehl);
     root.appendChild(box);
@@ -327,32 +332,32 @@
     var buehne = el('div', 'lv-buehne');
     var seite = el('aside', 'lv-beitritt');
     seite.appendChild(liveQr(liveLink() + '?pin=' + L.pin));
-    seite.appendChild(el('p', 'lv-b-hinweis', 'امسح الرمز بكاميرا الهاتف'));
-    seite.appendChild(el('p', 'lv-b-oder', 'أو افتح'));
+    seite.appendChild(ar('p', 'lv-b-hinweis', 'امسح الرمز بكاميرا الهاتف'));
+    seite.appendChild(ar('p', 'lv-b-oder', 'أو افتح'));
     seite.appendChild(de('p', 'lv-b-url', liveLink().replace(/^https?:\/\//, '')));
-    seite.appendChild(el('p', 'lv-b-oder', 'وأدخل الرمز'));
+    seite.appendChild(ar('p', 'lv-b-oder', 'وأدخل الرمز'));
     seite.appendChild(de('p', 'lv-b-pin', L.pin.slice(0, 3) + ' ' + L.pin.slice(3)));
     var zahlen = el('div', 'lv-zahlen');
     seite.appendChild(zahlen);
     buehne.appendChild(seite);
     var rennen = el('section', 'lv-rennen');
     var kopf = el('div', 'lv-rennen-kopf');
-    kopf.appendChild(el('h2', '', 'السباق'));
-    kopf.appendChild(el('span', 'lv-ziel', '🏁 ' + L.fragen.length + ' سؤالًا'));
+    kopf.appendChild(el('h2', '', 'Das Rennen'));
+    kopf.appendChild(el('span', 'lv-ziel', '🏁 ' + L.fragen.length + ' Fragen'));
     rennen.appendChild(kopf);
     var bahnen = el('div', 'lv-bahnen');
     var leer = el('div', 'lv-leer');
     leer.appendChild(el('span', 'lv-leer-puls'));
-    leer.appendChild(el('p', '', 'في انتظار أول طالب …'));
+    leer.appendChild(el('p', '', 'Warten auf die ersten Teilnehmenden …'));
     bahnen.appendChild(leer);
     rennen.appendChild(bahnen);
-    rennen.appendChild(el('p', 'lv-tipp', 'اضغط على اسم لإخراج صاحبه من المسابقة.'));
+    rennen.appendChild(el('p', 'lv-tipp', 'Klicken Sie auf einen Namen, um die Person aus dem Quiz zu entfernen.'));
     buehne.appendChild(rennen);
     root.appendChild(buehne);
     var fuss = el('div', 'lv-fuss');
-    var ende = btn('عرض النتائج', 'lv-haupt', function () {
+    var ende = btn('Ergebnisse zeigen', 'lv-haupt', function () {
       var st = liveStand(), offen = st.liste.filter(function (s) { return !s.fertig; }).length;
-      if (offen && !confirm(offen + ' من الطلاب لم ينهوا بعد. إنهاء المسابقة الآن؟')) return;
+      if (offen && !confirm(offen + ' Lernende sind noch nicht fertig. Quiz jetzt beenden?')) return;
       liveErgebnis();
     });
     var endeInfo = el('span', 'lv-fuss-info', '');
@@ -367,7 +372,7 @@
     var wer = el('button', 'lv-wer'); wer.type = 'button';
     wer.appendChild(el('span', 'lv-platz', ''));
     wer.appendChild(de('span', 'lv-name', s.name));
-    wer.addEventListener('click', function () { if (confirm('إخراج «' + s.name + '» من المسابقة؟')) window.HA_LIVE.del('spieler/' + L.pin + '/' + s.id); });
+    wer.addEventListener('click', function () { if (confirm('„' + s.name + '“ aus dem Quiz entfernen?')) window.HA_LIVE.del('spieler/' + L.pin + '/' + s.id); });
     b.appendChild(wer);
     var spur = el('div', 'lv-spur');
     for (var i = 1; i < n; i++) { var m = el('i', 'lv-marke-q'); m.style.insetInlineStart = (i / n * 100) + '%'; spur.appendChild(m); }
@@ -393,13 +398,13 @@
       var fertig = st.liste.filter(function (s) { return s.fertig; }).length;
       var gesB = 0, gesR = 0; st.liste.forEach(function (s) { gesB += s.beantwortet; gesR += s.richtig; });
       A.zahlen.innerHTML = '';
-      [[String(st.liste.length), 'طالبًا'], [fertig + '/' + st.liste.length, 'أنهوا'], [gesB ? Math.round(gesR / gesB * 100) + '%' : '–', 'صحيحة']].forEach(function (z) {
+      [[String(st.liste.length), 'Lernende'], [fertig + '/' + st.liste.length, 'fertig'], [gesB ? Math.round(gesR / gesB * 100) + '%' : '–', 'richtig']].forEach(function (z) {
         var b = el('div', 'lv-zahl'), zb = el('b', '', z[0]); zb.dir = 'ltr';
         b.appendChild(zb); b.appendChild(el('span', '', z[1])); A.zahlen.appendChild(b);
       });
       var alle = st.liste.length > 0 && fertig === st.liste.length;
       A.ende.classList.toggle('bereit', alle);
-      A.endeInfo.textContent = alle ? 'أنهى جميع الطلاب ✓' : (st.liste.length ? (st.liste.length - fertig) + ' ما زالوا يلعبون' : '');
+      A.endeInfo.textContent = alle ? 'Alle sind fertig ✓' : (st.liste.length ? (st.liste.length - fertig) + ' spielen noch' : '');
       if (alle && !L.alleFertig) liveTon('fertig');
       L.alleFertig = alle;
       A.leer.style.display = st.liste.length ? 'none' : '';
@@ -435,7 +440,7 @@
       var kopf = el('div', 'lv-stufe-kopf');
       kopf.appendChild(avatar(s.name, 'gross'));
       kopf.appendChild(de('span', 'n', s.name));
-      kopf.appendChild(el('span', 'p', s.punkte + ' نقطة'));
+      kopf.appendChild(el('span', 'p', s.punkte + ' Punkte'));
       platz.appendChild(kopf);
       platz.appendChild(el('div', 'lv-sockel', String(i + 1)));
       t.appendChild(platz);
@@ -443,13 +448,13 @@
     root.appendChild(t);
     var unten = el('div', 'lv-unten');
     var rl = el('section', 'lv-karte');
-    rl.appendChild(el('h3', '', 'الترتيب الكامل'));
+    rl.appendChild(el('h3', '', 'Gesamtrangliste'));
     liste.forEach(function (s, i) {
       var z = el('div', 'lv-rz');
       z.appendChild(el('span', 'lv-rz-pl', String(i + 1)));
       z.appendChild(avatar(s.name));
       z.appendChild(de('span', 'lv-rz-n', s.name));
-      z.appendChild(el('span', 'lv-rz-ok', s.richtig + ' من ' + n));
+      z.appendChild(el('span', 'lv-rz-ok', s.richtig + ' von ' + n));
       z.appendChild(el('span', 'lv-rz-p', String(s.punkte)));
       rl.appendChild(z);
     });
@@ -459,7 +464,7 @@
       .filter(function (x) { return x.p.gesamt; }).sort(function (a, b) { return a.q - b.q; });
     if (fr.length) {
       var box = el('section', 'lv-karte');
-      box.appendChild(el('h3', '', 'راجِعوا هذه الأسئلة معًا'));
+      box.appendChild(el('h3', '', 'Diese Fragen gemeinsam besprechen'));
       fr.slice(0, 5).forEach(function (x) {
         var pz = Math.round(x.q * 100);
         var z = el('div', 'lv-sz');
@@ -478,7 +483,7 @@
     root.appendChild(unten);
     liveTon('sieg');
     var fuss = el('div', 'lv-fuss');
-    fuss.appendChild(btn('إنهاء وحذف بيانات المسابقة', 'lv-haupt', function () { liveEnde(true); }));
+    fuss.appendChild(btn('Quiz beenden und Daten löschen', 'lv-haupt', function () { liveEnde(true); }));
     root.appendChild(fuss);
   }
   function liveEnde(zurueck) {
@@ -498,14 +503,14 @@
     leeren(); stopTon(); S.ansicht = 'spiel'; S.nr = i; aktion = null;
     var st = S.stunde, sp = st.spiele[i];
     var leiste = el('div', 'lb-leiste');
-    leiste.appendChild(btn('→ الأنشطة', 'lb-leise', stunde));
+    leiste.appendChild(btn('← Aktivitäten', 'lb-leise', stunde));
     var nav = el('div', 'lb-nav');
-    var z = btn('النشاط السابق', 'lb-leise', function () { spiel(i - 1); }); z.disabled = i === 0; nav.appendChild(z);
+    var z = btn('← Vorherige Aktivität', 'lb-leise', function () { spiel(i - 1); }); z.disabled = i === 0; nav.appendChild(z);
     nav.appendChild(el('span', 'lb-zaehler', (i + 1) + ' / ' + st.spiele.length));
-    var v = btn('النشاط التالي', 'lb-leise', function () { spiel(i + 1); }); v.disabled = i === st.spiele.length - 1; nav.appendChild(v);
+    var v = btn('Nächste Aktivität →', 'lb-leise', function () { spiel(i + 1); }); v.disabled = i === st.spiele.length - 1; nav.appendChild(v);
     leiste.appendChild(nav);
     leiste.appendChild(punkte());
-    leiste.appendChild(btn('⛶ ملء الشاشة', 'lb-leise', vollbild));
+    leiste.appendChild(btn('⛶ Vollbild', 'lb-leise', vollbild));
     root.appendChild(leiste);
     var t = TYP[sp.typ] || ['', ''];
     var h = el('div', 'lb-spielkopf');
@@ -515,7 +520,7 @@
     root.appendChild(h);
     if (sp.anleitung) {
       var d = el('details', 'lb-anleitung');
-      d.appendChild(el('summary', '', 'تعليمات للمحاضر'));
+      d.appendChild(el('summary', '', 'Hinweise für die Lehrkraft'));
       d.appendChild(el('p', '', sp.anleitung));
       root.appendChild(d);
     }
@@ -523,7 +528,7 @@
     root.appendChild(buehne);
     var f = { quiz: frageKarten, sprechen: frageKarten, luecken: frageKarten, bilder: bilder, sortieren: sortieren, puzzle: puzzle, lesen: lesen, hoeren: hoeren,
       zahlen: zahlen, memory: memory, buchstabieren: buchstabieren, gespraech: gespraech, rollenspiel: rollenspiel, umfrage: umfrage, uhr: uhr }[sp.typ];
-    if (f) f(buehne, sp); else buehne.appendChild(el('p', '', 'نوع غير معروف'));
+    if (f) f(buehne, sp); else buehne.appendChild(el('p', '', 'Unbekannter Typ'));
   }
   var teamZahlen = [];
   function punktPlus(k) { S.teams[k]++; if (teamZahlen[k]) teamZahlen[k].textContent = S.teams[k]; }
@@ -553,9 +558,9 @@
     var karte = el('div', 'lb-frage'), zahl = el('p', 'lb-zaehler'), frage = de('p', 'lb-gross'), antwort = de('p', 'lb-antwort');
     karte.appendChild(zahl); karte.appendChild(frage); karte.appendChild(antwort);
     var r = el('div', 'lb-reihe lb-mitte');
-    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
-    var auf = btn('إظهار الحل', 'lb-haupt', function () { aufdecken(); });
-    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    var zurueck = btn('← Zurück','', function () { if (n > 0) { n--; zeige(); } });
+    var auf = btn('Lösung zeigen', 'lb-haupt', function () { aufdecken(); });
+    var weiter = btn('Weiter →','', function () { if (n < items.length - 1) { n++; zeige(); } });
     r.appendChild(zurueck); r.appendChild(auf); r.appendChild(weiter);
     b.appendChild(karte); b.appendChild(r);
     function zeige() {
@@ -569,9 +574,9 @@
         frage.appendChild(document.createTextNode(teile.slice(1).join('___')));
       } else frage.textContent = f;
       antwort.textContent = ''; antwort.className = 'lb-antwort';
-      if (sp.typ === 'sprechen') antwort.setAttribute('data-label', 'إجابة نموذجية');
+      if (sp.typ === 'sprechen') antwort.setAttribute('data-label', 'Musterantwort');
       zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1;
-      auf.textContent = 'إظهار الحل';
+      auf.textContent = 'Lösung zeigen';
     }
     function aufdecken() {
       if (offen) { if (n < items.length - 1) { n++; zeige(); } return; }
@@ -579,7 +584,7 @@
       var l = frage.querySelector('.lb-luecke');
       if (l) { l.textContent = items[n][1]; l.className = 'lb-luecke voll'; }
       else { antwort.textContent = items[n][1]; antwort.className = 'lb-antwort sichtbar'; }
-      auf.textContent = n < items.length - 1 ? 'التالي ←' : 'إظهار الحل';
+      auf.textContent = n < items.length - 1 ? 'Weiter →' : 'Lösung zeigen';
     }
     aktion = aufdecken;
     zeige();
@@ -599,10 +604,10 @@
       karten.push(c); g.appendChild(c);
     });
     b.appendChild(g);
-    if (sp.ton !== false) b.appendChild(el('p', 'lb-hinweis', '🔊 عند فتح البطاقة تُنطق الكلمة.'));
+    if (sp.ton !== false) b.appendChild(el('p', 'lb-hinweis', '🔊 Beim Aufdecken wird das Wort vorgesprochen.'));
     var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('إظهار الكل', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
-    r.appendChild(btn('إخفاء الكل', '', function () { karten.forEach(function (c) { c.classList.remove('offen'); }); }));
+    r.appendChild(btn('Alle zeigen', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
+    r.appendChild(btn('Alle verdecken', '', function () { karten.forEach(function (c) { c.classList.remove('offen'); }); }));
     b.appendChild(r);
     aktion = function () { for (var i = 0; i < karten.length; i++) if (!karten[i].classList.contains('offen')) { karten[i].click(); return; } };
   }
@@ -624,8 +629,8 @@
     });
     b.appendChild(pool); b.appendChild(spalten);
     var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('إظهار الكل', '', function () { karten.forEach(function (c) { if (c.parentNode === pool) c.click(); }); }));
-    r.appendChild(btn('من جديد', '', function () { spiel(S.nr); }));
+    r.appendChild(btn('Alle zeigen', '', function () { karten.forEach(function (c) { if (c.parentNode === pool) c.click(); }); }));
+    r.appendChild(btn('Neu starten', '', function () { spiel(S.nr); }));
     b.appendChild(r);
     aktion = function () { var c = pool.querySelector('.lb-kaertchen'); if (c) c.click(); };
   }
@@ -636,9 +641,9 @@
     var zahl = el('p', 'lb-zaehler'), zeile = el('div', 'lb-satzzeile'), kacheln = el('div', 'lb-kacheln'), status = el('p', 'lb-status');
     b.appendChild(zahl); b.appendChild(zeile); b.appendChild(kacheln); b.appendChild(status);
     var r = el('div', 'lb-reihe lb-mitte');
-    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
-    var loes = btn('الحل', 'lb-haupt', function () { loesung(); });
-    var weiter = btn('التالي', '', function () { if (n < sp.saetze.length - 1) { n++; zeige(); } });
+    var zurueck = btn('← Zurück','', function () { if (n > 0) { n--; zeige(); } });
+    var loes = btn('Lösung','lb-haupt', function () { loesung(); });
+    var weiter = btn('Weiter →','', function () { if (n < sp.saetze.length - 1) { n++; zeige(); } });
     r.appendChild(zurueck); r.appendChild(loes); r.appendChild(weiter); b.appendChild(r);
     function woerter(s) { var m = /^(.*?)([.?!])$/.exec(s); var w = (m ? m[1] : s).split(/\s+/); if (m) w[w.length - 1] += m[2]; return w; }
     function zeige() {
@@ -661,7 +666,7 @@
       if (kacheln.children.length) return;
       var gebaut = Array.prototype.map.call(zeile.children, function (k) { return k.getAttribute('data-w'); }).join(' ');
       var ok = gebaut.replace(/[.?!]$/, '').toLowerCase() === sp.saetze[n].replace(/[.?!]$/, '').toLowerCase();
-      status.textContent = ok ? '✓ صحيح!' : '✗ ليس صحيحًا بعد. اضغط على كلمة لإرجاعها.';
+      status.textContent = ok ? '✓ Richtig!' : '✗ Noch nicht richtig. Klicken Sie auf ein Wort, um es zurückzulegen.';
       status.className = 'lb-status ' + (ok ? 'gut' : 'schlecht');
       if (ok) zeile.lastChild.textContent = zeile.lastChild.getAttribute('data-w');
     }
@@ -691,8 +696,8 @@
     });
     b.appendChild(ol);
     var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('إظهار كل الحلول', '', function () { zeilen.forEach(function (z) { z.classList.add('offen'); }); }));
-    r.appendChild(btn('إخفاء الحلول', '', function () { zeilen.forEach(function (z) { z.classList.remove('offen'); }); }));
+    r.appendChild(btn('Alle Lösungen zeigen', '', function () { zeilen.forEach(function (z) { z.classList.add('offen'); }); }));
+    r.appendChild(btn('Lösungen verdecken', '', function () { zeilen.forEach(function (z) { z.classList.remove('offen'); }); }));
     b.appendChild(r);
     aktion = function () { for (var i = 0; i < zeilen.length; i++) if (!zeilen[i].classList.contains('offen')) { zeilen[i].classList.add('offen'); return; } };
   }
@@ -701,7 +706,7 @@
     sp.text.split('\n').forEach(function (p) { t.appendChild(de('p', '', p)); });
     b.appendChild(t);
     var nurRF = sp.aufgaben.every(function (a) { return a[1] === 'R' || a[1] === 'F'; });
-    b.appendChild(el('h3', 'lb-unter', nurRF ? 'صواب أم خطأ؟ اضغط على الجملة لإظهار الحل.' : 'الأسئلة: اضغط على السؤال لإظهار الحل.'));
+    b.appendChild(el('h3', 'lb-unter', nurRF ? 'Richtig oder falsch? Klicken Sie auf einen Satz, um die Lösung zu zeigen.' : 'Fragen: Klicken Sie auf eine Frage, um die Lösung zu zeigen.'));
     aufgaben(b, sp.aufgaben);
   }
 
@@ -722,12 +727,12 @@
   }
   function hoeren(b, sp) {
     var r = el('div', 'lb-reihe lb-mitte');
-    var spielen = btn('▶ تشغيل الحوار', 'lb-haupt', function () { abspielen(); });
-    var stop = btn('⏹ إيقاف', '', function () { stopTon(); markiere(-1); });
-    var skriptBtn = btn('📄 النص', '', function () { skript.classList.toggle('offen'); });
+    var spielen = btn('▶ Dialog abspielen', 'lb-haupt', function () { abspielen(); });
+    var stop = btn('⏹ Stopp', '', function () { stopTon(); markiere(-1); });
+    var skriptBtn = btn('📄 Transkript', '', function () { skript.classList.toggle('offen'); });
     r.appendChild(spielen); r.appendChild(stop); r.appendChild(skriptBtn);
     b.appendChild(r);
-    if (!sp.aufnahme) b.appendChild(el('p', 'lb-hinweis', 'لم يُسجَّل هذا الحوار بعد، لذلك يُقرأ الآن بصوت الجهاز.'));
+    if (!sp.aufnahme) b.appendChild(el('p', 'lb-hinweis', 'Dieser Dialog ist noch nicht aufgenommen; er wird mit der Gerätestimme vorgelesen.'));
     var skript = el('div', 'lb-skript'), zeilen = [];
     sp.skript.forEach(function (z) {
       var p = de('p', 'lb-skriptzeile');
@@ -735,7 +740,7 @@
       zeilen.push(p); skript.appendChild(p);
     });
     b.appendChild(skript);
-    b.appendChild(el('h3', 'lb-unter', 'الأسئلة: اضغط على السؤال لإظهار الحل.'));
+    b.appendChild(el('h3', 'lb-unter', 'Fragen: Klicken Sie auf eine Frage, um die Lösung zu zeigen.'));
     aufgaben(b, sp.aufgaben);
     function markiere(i) { zeilen.forEach(function (p, k) { p.classList.toggle('jetzt', k === i); }); }
     function abspielen() {
@@ -825,20 +830,20 @@
     karte.appendChild(zahl); karte.appendChild(gross); karte.appendChild(wort);
     var modus = btn('', 'lb-leise', function () { hoermodus = !hoermodus; zeige(); });
     var r = el('div', 'lb-reihe lb-mitte');
-    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
-    var hoer = btn('🔊 استمع', '', function () { sag(items[n][1]); });
-    var auf = btn('إظهار الحل', 'lb-haupt', function () { aufdecken(); });
-    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    var zurueck = btn('← Zurück','', function () { if (n > 0) { n--; zeige(); } });
+    var hoer = btn('🔊 Anhören', '', function () { sag(items[n][1]); });
+    var auf = btn('Lösung zeigen', 'lb-haupt', function () { aufdecken(); });
+    var weiter = btn('Weiter →','', function () { if (n < items.length - 1) { n++; zeige(); } });
     r.appendChild(zurueck); r.appendChild(hoer); r.appendChild(auf); r.appendChild(weiter);
     var r2 = el('div', 'lb-reihe lb-mitte'); r2.appendChild(modus);
-    if (!sp.items) r2.appendChild(btn('🔀 أرقام جديدة', 'lb-leise', function () { erzeugen(); n = 0; zeige(); }));
+    if (!sp.items) r2.appendChild(btn('🔀 Neue Zahlen', 'lb-leise', function () { erzeugen(); n = 0; zeige(); }));
     b.appendChild(r2); b.appendChild(karte); b.appendChild(r);
     function zeige() {
       offen = false; zahl.textContent = (n + 1) + ' / ' + items.length;
-      modus.textContent = hoermodus ? '👂 وضع الاستماع: الطلاب يكتبون الرقم (اضغط للتبديل)' : '👀 وضع القراءة: الطلاب يقولون الرقم (اضغط للتبديل)';
+      modus.textContent = hoermodus ? '👂 Hörmodus: Die Lernenden schreiben die Zahl (klicken zum Wechseln)' : '👀 Lesemodus: Die Lernenden sagen die Zahl (klicken zum Wechseln)';
       gross.textContent = hoermodus ? '?' : items[n][0];
       wort.textContent = ''; wort.className = 'lb-antwort';
-      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'إظهار الحل';
+      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'Lösung zeigen';
       if (hoermodus) sag(items[n][1]);
     }
     function aufdecken() {
@@ -846,7 +851,7 @@
       offen = true; gross.textContent = items[n][0];
       wort.textContent = items[n][1]; wort.className = 'lb-antwort sichtbar';
       if (!hoermodus) sag(items[n][1]);
-      auf.textContent = n < items.length - 1 ? 'التالي ←' : 'إظهار الحل';
+      auf.textContent = n < items.length - 1 ? 'Weiter →' : 'Lösung zeigen';
     }
     aktion = aufdecken;
     erzeugen(); zeige();
@@ -859,30 +864,30 @@
     karte.appendChild(zahl); karte.appendChild(hin); karte.appendChild(gross); karte.appendChild(reihe);
     var modus = btn('', 'lb-leise', function () { hoermodus = !hoermodus; zeige(); });
     var r = el('div', 'lb-reihe lb-mitte');
-    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
-    var hoer = btn('🔊 تهجئة', '', function () { buchstabierenTon(items[n][0], markiere); });
-    var auf = btn('إظهار الحل', 'lb-haupt', function () { aufdecken(); });
-    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    var zurueck = btn('← Zurück','', function () { if (n > 0) { n--; zeige(); } });
+    var hoer = btn('🔊 Buchstabieren', '', function () { buchstabierenTon(items[n][0], markiere); });
+    var auf = btn('Lösung zeigen', 'lb-haupt', function () { aufdecken(); });
+    var weiter = btn('Weiter →','', function () { if (n < items.length - 1) { n++; zeige(); } });
     r.appendChild(zurueck); r.appendChild(hoer); r.appendChild(auf); r.appendChild(weiter);
     var r2 = el('div', 'lb-reihe lb-mitte'); r2.appendChild(modus);
     b.appendChild(r2); b.appendChild(karte); b.appendChild(r);
     function markiere(i) { Array.prototype.forEach.call(reihe.children, function (s, k) { s.classList.toggle('jetzt', k === i); }); }
     function zeige() {
       offen = false; stopTon(); zahl.textContent = (n + 1) + ' / ' + items.length;
-      modus.textContent = hoermodus ? '👂 إملاء: الجهاز يتهجّى والطلاب يكتبون (اضغط للتبديل)' : '👀 الطلاب يتهجّون الكلمة بصوت عالٍ (اضغط للتبديل)';
+      modus.textContent = hoermodus ? '👂 Diktat: Das Gerät buchstabiert, die Lernenden schreiben (klicken zum Wechseln)' : '👀 Die Lernenden buchstabieren das Wort laut (klicken zum Wechseln)';
       hin.textContent = items[n][1] || '';
       gross.textContent = hoermodus ? '? ? ?' : items[n][0];
       reihe.innerHTML = '';
       buchstabenVon(items[n][0]).forEach(function (c) { reihe.appendChild(el('span', '', c)); });
       reihe.className = 'lb-buchstaben';
-      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'إظهار الحل';
+      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'Lösung zeigen';
       if (hoermodus) buchstabierenTon(items[n][0], markiere);
     }
     function aufdecken() {
       if (offen) { if (n < items.length - 1) { n++; zeige(); } return; }
       offen = true; gross.textContent = items[n][0]; reihe.className = 'lb-buchstaben sichtbar';
       if (!hoermodus) buchstabierenTon(items[n][0], markiere);
-      auf.textContent = n < items.length - 1 ? 'التالي ←' : 'إظهار الحل';
+      auf.textContent = n < items.length - 1 ? 'Weiter →' : 'Lösung zeigen';
     }
     aktion = aufdecken;
     zeige();
@@ -903,7 +908,7 @@
       c.addEventListener('click', function () { waehle(c, x); });
       karten.push(c); g.appendChild(c);
     });
-    function zeigeZug() { zug.textContent = gefunden === sp.paare.length ? '🎉 انتهت اللعبة!' : 'الدور على: Team ' + (team ? 'B' : 'A'); zug.className = 'lb-zug t' + team; }
+    function zeigeZug() { zug.textContent = gefunden === sp.paare.length ? '🎉 Spiel beendet!' : 'Am Zug: Team ' + (team ? 'B' : 'A'); zug.className = 'lb-zug t' + team; }
     function waehle(c, x) {
       if (warten || c.classList.contains('offen')) return;
       c.classList.add('offen'); offen.push([c, x]);
@@ -920,8 +925,8 @@
     }
     b.appendChild(zug); b.appendChild(g);
     var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('إظهار الكل', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
-    r.appendChild(btn('من جديد', '', function () { spiel(S.nr); }));
+    r.appendChild(btn('Alle zeigen', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
+    r.appendChild(btn('Neu starten', '', function () { spiel(S.nr); }));
     b.appendChild(r);
     zeigeZug();
   }
@@ -930,7 +935,7 @@
   function redemittelBox(b, liste, titel) {
     if (!liste || !liste.length) return null;
     var box = el('div', 'lb-redemittel');
-    box.appendChild(btn('💡 ' + (titel || 'تعبيرات مفيدة'), 'lb-leise', function () { box.classList.toggle('offen'); }));
+    box.appendChild(btn('💡 ' + (titel || 'Nützliche Redemittel'), 'lb-leise', function () { box.classList.toggle('offen'); }));
     var ul = el('ul', '');
     liste.forEach(function (r) { ul.appendChild(de('li', '', r)); });
     box.appendChild(ul); b.appendChild(box);
@@ -944,24 +949,24 @@
     var n = 0, schritt = 0, items = sp.items, zuletzt = '';
     var karte = el('div', 'lb-frage lb-gespraech'), zahl = el('p', 'lb-zaehler'), frage = de('p', 'lb-gross'),
       hilfe = de('p', 'lb-hilfe'), antwort = de('p', 'lb-antwort'), nach = el('div', 'lb-nachfragen');
-    antwort.setAttribute('data-label', 'إجابة نموذجية');
+    antwort.setAttribute('data-label', 'Musterantwort');
     [zahl, frage, hilfe, antwort, nach].forEach(function (x) { karte.appendChild(x); });
     var r = el('div', 'lb-reihe lb-mitte');
-    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
-    var hilfeBtn = btn('💡 بداية الجملة', '', function () { hilfe.classList.add('sichtbar'); });
+    var zurueck = btn('← Zurück','', function () { if (n > 0) { n--; zeige(); } });
+    var hilfeBtn = btn('💡 Satzanfang', '', function () { hilfe.classList.add('sichtbar'); });
     var auf = btn('', 'lb-haupt', function () { schrittWeiter(); });
     var ton = btn('🔊', '', function () { if (zuletzt) sprich(zuletzt); });
-    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    var weiter = btn('Weiter →','', function () { if (n < items.length - 1) { n++; zeige(); } });
     [zurueck, hilfeBtn, auf, ton, weiter].forEach(function (x) { r.appendChild(x); });
     b.appendChild(karte); b.appendChild(r);
-    b.appendChild(el('p', 'lb-hinweis', '👥 بعد كل إجابة: يطرح الطالب السؤال نفسه على زميله، ثم يسأله سؤال متابعة من عنده.'));
+    b.appendChild(ar('p', 'lb-hinweis', '👥 بعد كل إجابة: اطرح السؤال نفسه على زميلك، ثم اسأله سؤال متابعة من عندك.'));
     function schritte(it) { var s = ['antwort']; (it.nach || []).forEach(function (x, k) { s.push('f' + k, 'a' + k); }); return s; }
     function beschriften() {
       var k = schritte(items[n])[schritt];
-      if (!k) auf.textContent = n < items.length - 1 ? 'السؤال التالي ←' : '✓ انتهت الأسئلة';
-      else if (k === 'antwort') auf.textContent = 'إظهار الإجابة النموذجية';
-      else if (k.charAt(0) === 'f') auf.textContent = '↪ سؤال متابعة';
-      else auf.textContent = 'إظهار الإجابة';
+      if (!k) auf.textContent = n < items.length - 1 ? 'Nächste Frage →' : '✓ Alle Fragen erledigt';
+      else if (k === 'antwort') auf.textContent = 'Musterantwort zeigen';
+      else if (k.charAt(0) === 'f') auf.textContent = '↪ Nachfrage';
+      else auf.textContent = 'Antwort zeigen';
     }
     function zeige() {
       var it = items[n]; schritt = 0; stopTon();
@@ -999,7 +1004,7 @@
   function rollenspiel(b, sp) {
     var sit = el('div', 'lb-situation');
     sit.appendChild(de('p', 'lb-sit-de', sp.situation));
-    if (sp.situation_ar) sit.appendChild(el('p', 'lb-sit-ar', sp.situation_ar));
+    if (sp.situation_ar) sit.appendChild(ar('p', 'lb-sit-ar', sp.situation_ar));
     b.appendChild(sit);
     if (sp.info) {
       var inf = de('div', 'lb-info');
@@ -1013,11 +1018,11 @@
       var ul = el('ul', 'lb-rollen-aufgaben');
       ro.aufgaben.forEach(function (a) { ul.appendChild(de('li', '', a)); });
       c.appendChild(ul);
-      redemittelBox(c, ro.redemittel, 'تعبيرات مساعدة');
+      redemittelBox(c, ro.redemittel, 'Hilfreiche Redemittel');
       rollen.appendChild(c);
     });
     b.appendChild(rollen);
-    b.appendChild(el('h3', 'lb-unter', 'حوار نموذجي: بعد أن يمثّل الطلاب الموقف، يظهر سطرًا سطرًا.'));
+    b.appendChild(el('h3', 'lb-unter', 'Musterdialog: Nachdem die Lernenden die Situation gespielt haben, erscheint er Zeile für Zeile.'));
     var dlg = el('div', 'lb-skript offen'), zeilen = [];
     sp.dialog.forEach(function (z) {
       var p = de('p', 'lb-skriptzeile verdeckt');
@@ -1026,10 +1031,10 @@
     });
     b.appendChild(dlg);
     var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('السطر التالي', 'lb-haupt', function () { naechste(); }));
-    r.appendChild(btn('إظهار الكل', '', function () { zeilen.forEach(function (p) { p.classList.remove('verdeckt'); }); }));
-    r.appendChild(btn('إخفاء', '', function () { stopTon(); markiere(-1); zeilen.forEach(function (p) { p.classList.add('verdeckt'); }); }));
-    r.appendChild(btn('▶ استمع للحوار', '', function () { abspielen(); }));
+    r.appendChild(btn('Nächste Zeile', 'lb-haupt', function () { naechste(); }));
+    r.appendChild(btn('Alle zeigen', '', function () { zeilen.forEach(function (p) { p.classList.remove('verdeckt'); }); }));
+    r.appendChild(btn('Verdecken','', function () { stopTon(); markiere(-1); zeilen.forEach(function (p) { p.classList.add('verdeckt'); }); }));
+    r.appendChild(btn('▶ Dialog anhören', '', function () { abspielen(); }));
     r.appendChild(btn('⏹', '', function () { stopTon(); markiere(-1); }));
     b.appendChild(r);
     function g(z) { return (sp.sprecher || {})[z[0]] || 'w'; }
@@ -1065,11 +1070,11 @@
       c.addEventListener('click', function () { c.classList.toggle('offen'); if (c.classList.contains('offen')) sprich(it[1]); });
       karten.push(c); g.appendChild(c);
     });
-    b.appendChild(el('p', 'lb-hinweis', 'يكوّن الطلاب السؤال بأنفسهم، ثم يتجوّلون في الفصل ويكتبون اسم من يجيب بـ «Ja». اضغط على البطاقة لإظهار السؤال الصحيح وسؤال المتابعة.'));
+    b.appendChild(ar('p', 'lb-hinweis', 'كوِّنوا السؤال بأنفسكم، ثم تجوّلوا في الفصل واكتبوا اسم من يجيب بـ «Ja».')); b.appendChild(el('p', 'lb-hinweis', 'Klicken Sie auf eine Karte, um die richtige Frage und die Nachfrage zu zeigen.'));
     b.appendChild(g);
     var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('إظهار كل الأسئلة', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
-    r.appendChild(btn('إخفاء الأسئلة', '', function () { karten.forEach(function (c) { c.classList.remove('offen'); }); }));
+    r.appendChild(btn('Alle Fragen zeigen', '', function () { karten.forEach(function (c) { c.classList.add('offen'); }); }));
+    r.appendChild(btn('Fragen verdecken', '', function () { karten.forEach(function (c) { c.classList.remove('offen'); }); }));
     b.appendChild(r);
     aktion = function () { for (var i = 0; i < karten.length; i++) if (!karten[i].classList.contains('offen')) { karten[i].click(); return; } };
   }
@@ -1120,12 +1125,12 @@
     var modus = btn('', 'lb-leise', function () { hoermodus = !hoermodus; zeige(); });
     var anzeige = btn('', 'lb-leise', function () { digital = !digital; zeige(); });
     r2.appendChild(modus); r2.appendChild(anzeige);
-    if (!sp.items) r2.appendChild(btn('🔀 أوقات جديدة', 'lb-leise', function () { erzeugen(); n = 0; zeige(); }));
+    if (!sp.items) r2.appendChild(btn('🔀 Neue Uhrzeiten', 'lb-leise', function () { erzeugen(); n = 0; zeige(); }));
     var r = el('div', 'lb-reihe lb-mitte');
-    var zurueck = btn('السابق', '', function () { if (n > 0) { n--; zeige(); } });
-    var hoer = btn('🔊 استمع', '', function () { sprich(sprechText()); });
-    var auf = btn('إظهار الحل', 'lb-haupt', function () { aufdecken(); });
-    var weiter = btn('التالي', '', function () { if (n < items.length - 1) { n++; zeige(); } });
+    var zurueck = btn('← Zurück','', function () { if (n > 0) { n--; zeige(); } });
+    var hoer = btn('🔊 Anhören', '', function () { sprich(sprechText()); });
+    var auf = btn('Lösung zeigen', 'lb-haupt', function () { aufdecken(); });
+    var weiter = btn('Weiter →','', function () { if (n < items.length - 1) { n++; zeige(); } });
     [zurueck, hoer, auf, weiter].forEach(function (x) { r.appendChild(x); });
     b.appendChild(r2); b.appendChild(karte); b.appendChild(r);
     function sprechText() { var it = items[n]; return digital ? uhrOffiziell(it[0], it[1]) : uhrText(it[0], it[1]); }
@@ -1137,11 +1142,11 @@
     }
     function zeige() {
       offen = false; stopTon(); zahl.textContent = (n + 1) + ' / ' + items.length;
-      modus.textContent = hoermodus ? '👂 وضع الاستماع: الطلاب يرسمون الساعة أو يكتبونها (اضغط للتبديل)' : '👀 وضع القراءة: الطلاب يقولون الوقت (اضغط للتبديل)';
-      anzeige.textContent = digital ? '🔢 ساعة رقمية: الصيغة الرسمية (اضغط للتبديل)' : '🕒 ساعة بعقارب: الصيغة اليومية (اضغط للتبديل)';
+      modus.textContent = hoermodus ? '👂 Hörmodus: Die Lernenden zeichnen oder schreiben die Uhrzeit (klicken zum Wechseln)' : '👀 Lesemodus: Die Lernenden sagen die Uhrzeit (klicken zum Wechseln)';
+      anzeige.textContent = digital ? '🔢 Digitaluhr: offizielle Form (klicken zum Wechseln)' : '🕒 Zeigeruhr: inoffizielle Form (klicken zum Wechseln)';
       zeichne(!hoermodus);
       text.textContent = ''; text.className = 'lb-antwort'; klein.textContent = '';
-      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'إظهار الحل';
+      zurueck.disabled = n === 0; weiter.disabled = n === items.length - 1; auf.textContent = 'Lösung zeigen';
       if (hoermodus) sprich(sprechText());
     }
     function aufdecken() {
@@ -1152,7 +1157,7 @@
       klein.textContent = digital ? 'im Alltag: ' + uhrText(it[0], it[1])
         : uhrDigital(h12, it[1]) + ' = ' + uhrOffiziell(h12, it[1]) + '  ·  ' + uhrDigital(h12 + 12, it[1]) + ' = ' + uhrOffiziell(h12 + 12, it[1]);
       if (!hoermodus) sprich(sprechText());
-      auf.textContent = n < items.length - 1 ? 'التالي ←' : 'إظهار الحل';
+      auf.textContent = n < items.length - 1 ? 'Weiter →' : 'Lösung zeigen';
     }
     aktion = aufdecken;
     erzeugen(); zeige();
@@ -1162,22 +1167,22 @@
   function werkzeugKopf(titel) {
     leeren(); stopTon(); S.ansicht = 'werkzeug'; aktion = null;
     var l = el('div', 'lb-leiste');
-    l.appendChild(btn('→ رجوع', 'lb-leise', function () { if (S.stunde) stunde(); else uebersicht(); }));
-    l.appendChild(btn('⛶ ملء الشاشة', 'lb-leise', vollbild));
+    l.appendChild(btn('← Zurück', 'lb-leise', function () { if (S.stunde) stunde(); else uebersicht(); }));
+    l.appendChild(btn('⛶ Vollbild', 'lb-leise', vollbild));
     root.appendChild(l);
     root.appendChild(el('h2', 'lb-titel', titel));
   }
   function namensrad() {
-    werkzeugKopf('🎡 عجلة الأسماء');
+    werkzeugKopf('🎡 Namensrad');
     var gespeichert = ''; try { gespeichert = localStorage.getItem('ha_lehrer_namen') || ''; } catch (x) {}
-    var ta = el('textarea', 'lb-namen'); ta.value = gespeichert; ta.dir = 'auto'; ta.placeholder = 'اكتب اسم كل طالب في سطر';
+    var ta = el('textarea', 'lb-namen'); ta.value = gespeichert; ta.dir = 'auto'; ta.placeholder = 'Einen Namen pro Zeile eingeben';
     ta.addEventListener('input', function () { try { localStorage.setItem('ha_lehrer_namen', ta.value); } catch (x) {} });
     var anzeige = el('p', 'lb-rad', '?');
-    var ohne = el('label', 'lb-check'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = true; ohne.appendChild(cb); ohne.appendChild(document.createTextNode(' بدون تكرار حتى يُختار الجميع'));
+    var ohne = el('label', 'lb-check'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = true; ohne.appendChild(cb); ohne.appendChild(document.createTextNode(' Ohne Wiederholung, bis alle dran waren'));
     var schon = [];
-    var dreh = btn('اختر طالبًا', 'lb-haupt', function () {
+    var dreh = btn('Person auswählen', 'lb-haupt', function () {
       var namen = ta.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-      if (!namen.length) { anzeige.textContent = 'أضف الأسماء أولًا'; return; }
+      if (!namen.length) { anzeige.textContent = 'Bitte zuerst Namen eingeben'; return; }
       var frei = cb.checked ? namen.filter(function (x) { return schon.indexOf(x) < 0; }) : namen;
       if (!frei.length) { schon = []; frei = namen; }
       var ziel = frei[Math.floor(Math.random() * frei.length)], t = 0;
@@ -1193,7 +1198,7 @@
     aktion = function () { if (!dreh.disabled) dreh.click(); };
   }
   function timer() {
-    werkzeugKopf('⏱️ المؤقّت');
+    werkzeugKopf('⏱️ Timer');
     var rest = 120, laeuft = null;
     var anzeige = el('p', 'lb-uhr', '02:00');
     function zeigen() { anzeige.textContent = ('0' + Math.floor(rest / 60)).slice(-2) + ':' + ('0' + rest % 60).slice(-2); anzeige.classList.toggle('ende', rest === 0); }
@@ -1210,11 +1215,11 @@
     function pause() { clearInterval(laeuft); laeuft = null; }
     root.appendChild(anzeige);
     var w = el('div', 'lb-reihe lb-mitte');
-    [1, 2, 3, 5, 10].forEach(function (m) { w.appendChild(btn(m + ' د', '', function () { pause(); rest = m * 60; zeigen(); })); });
+    [1, 2, 3, 5, 10].forEach(function (m) { w.appendChild(btn(m + ' min', '', function () { pause(); rest = m * 60; zeigen(); })); });
     root.appendChild(w);
     var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('▶ ابدأ', 'lb-haupt', start)); r.appendChild(btn('⏸ إيقاف مؤقت', '', pause));
-    r.appendChild(btn('↺ من جديد', '', function () { pause(); rest = 120; zeigen(); }));
+    r.appendChild(btn('▶ Start', 'lb-haupt', start)); r.appendChild(btn('⏸ Pause', '', pause));
+    r.appendChild(btn('↺ Zurücksetzen', '', function () { pause(); rest = 120; zeigen(); }));
     root.appendChild(r);
     aktion = function () { if (laeuft) pause(); else start(); };
   }
