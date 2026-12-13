@@ -34,7 +34,7 @@
       { anb: 'DTZ', name: 'Deutsch-Test für Zuwanderer (A2–B1)', hinweis: 'امتحان واحد لمستويَي A2 و B1', seite: 'pruefung-b1-dtz.html', stand: 'dtz-b1-voll-', voll: 12 }
     ] },
     { id: 'b2', lv: 'B2', ar: 'فوق المتوسط', pruef: [
-      { anb: 'Goethe', name: 'Goethe-Zertifikat B2' },
+      { anb: 'Goethe', name: 'Goethe-Zertifikat B2', seite: 'pruefung-b2-goethe.html', stand: 'goethe-b2-voll-', voll: 16 },
       { anb: 'telc', name: 'telc Deutsch B2' },
       { anb: 'ÖSD', name: 'ÖSD Zertifikat B2', seite: 'pruefung-b2-oesd.html', stand: 'oesd-b2-voll-', voll: 8 }
     ] },

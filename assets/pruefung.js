@@ -606,7 +606,7 @@
     var b = blatt(T, 'Arbeitszeit: 10 Minuten'); A.anweisung.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-anw', p)); });
     if (A.kontext) b.appendChild(de('p', 'pr-blatt-sit', A.kontext));
     // Goethe: a–j + 0 mit Beispiel · telc: a–l + x · DTZ: a–h + X (ohne Beispiel)
-    var KEINE = A.keine || '0', werte = (A.buchstaben || 'abcdefghij').split('').concat([KEINE]), alle = [], BSP = A.beispiel || { l: null };
+    var KEINE = A.keine || '0', werte = (A.buchstaben || 'abcdefghij').split('').concat(A.ohneKeine ? [] : [KEINE]), alle = [], BSP = A.beispiel || { l: null };
     var liste = el('div', 'pr-items pr-situationen');
     function belegt() {
       var genutzt = {};
@@ -635,7 +635,7 @@
     });
     b.appendChild(g);
     c.appendChild(b);
-    c.appendChild(ar('p', 'pr-klein', '💡 الحرف المستخدم في موقف آخر يظهر باهتًا، لأن كل إعلان يُستخدم مرة واحدة فقط.'));
+    c.appendChild(ar('p', 'pr-klein', A.hinweis_ar || '💡 الحرف المستخدم في موقف آخر يظهر باهتًا، لأن كل إعلان يُستخدم مرة واحدة فقط.'));
     c.appendChild(timer(T.minuten || 10));
     pruefLeiste(c, alle, T);
     return c;
@@ -700,16 +700,27 @@
     var ul = el('div', 'pr-ueberschriften'); ul.lang = 'de'; ul.dir = 'ltr';
     A.ueberschriften.forEach(function (u, i) { ul.appendChild(h('div', 'pr-ueb', [el('span', 'pr-anzeige-b', werte[i]), el('span', null, u)])); });
     b.appendChild(ul);
-    var belegt = belegtFuer(alle);
+    var belegt = belegtFuer(alle), frage = A.frage || 'Welche Überschrift passt?';
+    // Goethe B2 Lesen Teil 5: Beispiel-Paragraf mit Lösung; dieser Buchstabe ist danach gesperrt
+    if (A.beispiel) {
+      var ba = el('article', 'pr-zeitung pr-kurztext'); ba.lang = 'de'; ba.dir = 'ltr';
+      if (A.beispiel.titel) ba.appendChild(de('h4', null, A.beispiel.titel));
+      absaetze(ba, A.beispiel.text); b.appendChild(ba);
+      var bw = chipWahl(werte, 'pr-wahl pr-buchst'); bw.setze(A.beispiel.l);
+      b.appendChild(zeile('Beispiel', frage, bw, 'pr-item-buchst pr-bsp'));
+    }
     A.items.forEach(function (it) {
       var art = el('article', 'pr-zeitung pr-kurztext'); art.lang = 'de'; art.dir = 'ltr';
+      if (it.titel) art.appendChild(de('h4', null, it.titel));
       absaetze(art, it.text);
       b.appendChild(art);
-      var z = zeile(it.nr, 'Welche Überschrift passt?', chipWahl(werte, 'pr-wahl pr-buchst', belegt), 'pr-item-buchst'); z._it = it;
+      var w = chipWahl(werte, 'pr-wahl pr-buchst', belegt);
+      if (A.beispiel) Array.prototype.forEach.call(w.children, function (x) { if (x.getAttribute('data-v') === A.beispiel.l) { x.disabled = true; x.classList.add('bsp'); } });
+      var z = zeile(it.nr, frage, w, 'pr-item-buchst'); z._it = it;
       b.appendChild(z); alle.push(z);
     });
     c.appendChild(b); c.appendChild(timer(T.minuten || 15));
-    c.appendChild(ar('p', 'pr-klein', '💡 عشرة عناوين لخمسة نصوص: خمسة عناوين لا تناسب أي نص. العنوان المستخدم يظهر باهتًا.'));
+    c.appendChild(ar('p', 'pr-klein', A.hinweis_ar || '💡 عشرة عناوين لخمسة نصوص: خمسة عناوين لا تناسب أي نص. العنوان المستخدم يظهر باهتًا.'));
     pruefLeiste(c, alle, T);
     return c;
   }
@@ -751,7 +762,8 @@
     });
     b.appendChild(liste);
     c.appendChild(b); c.appendChild(timer(T.minuten || 15));
-    if (bank) c.appendChild(ar('p', 'pr-klein', '💡 خمس عشرة كلمة لعشر فجوات: كل كلمة تُستخدم مرة واحدة، وخمس كلمات تبقى. الكلمة التي تختارها تظهر في النص مباشرة.'));
+    if (A.hinweis_ar) c.appendChild(ar('p', 'pr-klein', A.hinweis_ar));
+    else if (bank) c.appendChild(ar('p', 'pr-klein', '💡 خمس عشرة كلمة لعشر فجوات: كل كلمة تُستخدم مرة واحدة، وخمس كلمات تبقى. الكلمة التي تختارها تظهر في النص مباشرة.'));
     else c.appendChild(ar('p', 'pr-klein', '💡 الكلمة التي تختارها تظهر في النص مباشرة، فاقرأ الجملة كاملة مرة أخرى قبل أن تنتقل.'));
     pruefLeiste(c, alle, T);
     return c;
@@ -831,7 +843,29 @@
     return c;
   }
 
+  // Goethe B2 Lesen Teil 1: vier Personen (Texte a–d), Aussagen zuordnen; Personen können mehrmals gewählt werden
+  function lesenPersonen(T) {
+    var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
+    var b = blatt(T, 'Arbeitszeit: ' + (T.minuten || 15) + ' Minuten'); anweisungen(b, A);
+    var werte = A.personen.map(function (p) { return p.b; }), alle = [], liste = el('div', 'pr-items');
+    if (A.beispiel) { var bw = chipWahl(werte, 'pr-wahl pr-buchst'); bw.setze(A.beispiel.l); liste.appendChild(zeile('Beispiel ' + A.beispiel.nr, A.beispiel.t, bw, 'pr-item-buchst pr-bsp')); }
+    A.items.forEach(function (it) { var z = zeile(it.nr, it.t, chipWahl(werte, 'pr-wahl pr-buchst'), 'pr-item-buchst'); z._it = it; liste.appendChild(z); alle.push(z); });
+    b.appendChild(liste);
+    var g = el('div', 'pr-anzeigen');
+    A.personen.forEach(function (p) {
+      var k = el('div', 'pr-anzeige'); k.lang = 'de'; k.dir = 'ltr';
+      k.appendChild(h('div', 'pr-anzeige-kopf', [el('span', 'pr-anzeige-b', p.b), el('b', null, p.name)]));
+      absaetze(k, p.text); g.appendChild(k);
+    });
+    b.appendChild(g);
+    c.appendChild(b);
+    c.appendChild(ar('p', 'pr-klein', A.hinweis_ar || '💡 يمكن أن تختار الشخص نفسه لأكثر من عبارة، وقد لا يُختار شخص ما أبدًا.'));
+    c.appendChild(timer(T.minuten || 15));
+    pruefLeiste(c, alle, T);
+    return c;
+  }
   function uebungLesen(T) {
+    if (T.typ === 'personen') return lesenPersonen(T);
     if (T.typ === 'rand') return lesenRand(T);
     if (T.typ === 'offen') return lesenOffen(T);
     if (T.typ === 'ueberschriften') return lesenUeberschriften(T);
@@ -1371,6 +1405,51 @@
     return c;
   }
 
+  // Goethe B2 Sprechen Teil 1: Vortrag (Thema 1 oder 2 wählen), danach Fragen; eine Frage zum Vortrag des Partners
+  function uebungVortrag(T) {
+    var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
+    var b = blatt(T, 'Dauer: ' + T.dauer);
+    if (A.anweisung) A.anweisung.split('\n').forEach(function (p) { b.appendChild(de('p', 'pr-blatt-anw', p)); });
+    var wahl = el('div', 'pr-themenwahl'), buehne = el('div', 'pr-thema-buehne');
+    A.themen.forEach(function (th) {
+      var k = el('button', 'pr-thema-karte'); k.type = 'button';
+      k.appendChild(de('small', null, 'Thema ' + th.nr));
+      k.appendChild(de('b', null, th.titel));
+      var ul = el('ul', 'pr-blatt-punkte'); ul.lang = 'de'; th.punkte.forEach(function (p) { ul.appendChild(el('li', null, p)); }); k.appendChild(ul);
+      k.onclick = function () { Array.prototype.forEach.call(wahl.children, function (x) { x.classList.toggle('an', x === k); }); zeige(th); };
+      wahl.appendChild(k);
+    });
+    b.appendChild(wahl);
+    c.appendChild(b);
+    if (A.situation_ar) c.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + A.situation_ar));
+    c.appendChild(ar('p', 'pr-klein', '👆 اختر موضوعًا بالضغط عليه، فيظهر التحضير والعرض النموذجي والأسئلة.'));
+    c.appendChild(buehne);
+    function zeige(th) {
+      if (synth) try { synth.cancel(); } catch (e) {}
+      buehne.innerHTML = '';
+      if (th.punkte_ar) buehne.appendChild(ar('p', 'pr-uebersetzung', '🌐 ' + th.punkte_ar));
+      buehne.appendChild(ar('h3', null, '🕒 التحضير: اكتب كلمات مفتاحية لكل نقطة'));
+      var notiz = el('textarea', 'pr-text pr-notiz'); notiz.rows = 6; notiz.lang = 'de'; notiz.dir = 'ltr';
+      notiz.placeholder = th.punkte.map(function (p) { return p + ': …'; }).join('\n');
+      var key = P.id + '-' + T.id + '-' + (T.modell || 1) + '-' + th.nr;
+      notiz.value = entwurf(key); notiz.addEventListener('input', function () { entwurf(key, notiz.value); });
+      buehne.appendChild(notiz);
+      buehne.appendChild(timer(T.minuten || 4));
+      buehne.appendChild(ar('h3', null, '١) قدّم عرضك: نحو 4 دقائق'));
+      buehne.appendChild(ar('p', 'pr-klein', 'تكلّم بصوت عالٍ أو سجّل نفسك، ثم قارن بالعرض النموذجي. لاحظ أن النموذج يذكر النقاط بترتيب ورقة الامتحان.'));
+      buehne.appendChild(musterBox('Mustervortrag · Thema ' + th.nr, th.muster, 'العرض النموذجي'));
+      if (th.fragen) buehne.appendChild(fragenBox(th.fragen, '٢) أسئلة الشريك والممتحِن بعد عرضك', 'بعد العرض يسألك شريكك سؤالًا، وقد يسألك الممتحِن أيضًا. أجب بجملتين أو ثلاث مع سبب أو مثال.', T.id));
+      if (A.partner_frage) {
+        buehne.appendChild(ar('h3', null, '٣) بعد عرض شريكك: اطرح سؤالًا'));
+        buehne.appendChild(ar('p', 'pr-klein', A.partner_frage_ar || 'استمع إلى عرض شريكك، ثم اطرح عليه سؤالًا واحدًا عن تفصيل في عرضه.'));
+        buehne.appendChild(musterBox('Musterfrage', A.partner_frage, 'السؤال النموذجي'));
+      }
+      buehne.appendChild(aufnahme('تكلّم نحو 4 دقائق دون أن تقرأ، ثم استمع: هل ذكرت النقاط كلها بالترتيب؟ هل لكل جزء جملة انتقال؟ هل قلت رأيك وقيّمت المزايا والعيوب؟'));
+      buehne.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return c;
+  }
+
   // ÖSD B2 Sprechen Aufgabe 2: drei Bilder, eines wählen, begründen, beschreiben, interpretieren; danach Fragen der Prüferin
   function uebungBildwahl(T) {
     var A = T.aufgabe, c = karte('Prüfungsaufgabe', '٥ · التمرين بصيغة الامتحان');
@@ -1451,6 +1530,7 @@
     if (T.typ === 'fragen') return uebungFragen(T);
     if (T.typ === 'thema') return uebungThema(T);
     if (T.typ === 'bildwahl') return uebungBildwahl(T);
+    if (T.typ === 'vortrag') return uebungVortrag(T);
     return uebungSprechen(T);
   }
   function zeigeTeil(hid) {
