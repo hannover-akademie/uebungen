@@ -1,49 +1,103 @@
-/* Hannover Sprachakademie – Live-Quiz, Handy-Seite der Lernenden */
+/* Hannover Sprachakademie – Live-Quiz, Handy-Seite der Lernenden („Nachtrennen“, 13.12.2026)
+   Night #15112E · Panel #211B4A · Linie #312A6B · Coral #FF5A6E · Electric #3D8BFF · Amber #FFB020 · Mint #19C99A */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font-family: 'Cairo', sans-serif; background: #46178f; color: #fff; -webkit-tap-highlight-color: transparent; }
-[lang="de"] { font-family: 'Nunito', 'Segoe UI', sans-serif; }
-.ls { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); text-align: center; transition: background .3s; }
-.ls.richtig { background: #26890c; } .ls.falsch { background: #c0182f; } .ls.frage { justify-content: flex-start; background: #f2f0f5; color: #1d2b33; }
-.ls-karte { background: #fff; color: #1d2b33; border-radius: 16px; padding: 24px 20px; width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
-.ls-logo { width: 64px; height: 64px; object-fit: contain; }
-.ls-karte h1 { margin: 4px 0 14px; color: #46178f; font-size: 26px; }
-.ls-eingabe { display: block; width: 100%; font: 800 22px 'Nunito', 'Cairo', sans-serif; text-align: center; padding: 12px; border: 2px solid #d5cde3; border-radius: 10px; margin: 10px 0; }
-.ls-eingabe:focus { outline: none; border-color: #46178f; }
-.ls-los { display: block; width: 100%; font: 800 22px 'Cairo', sans-serif; padding: 12px; border: 0; border-radius: 10px; background: #333; color: #fff; cursor: pointer; margin-top: 6px; }
-.ls .ls-los { max-width: 380px; }
-.ls-los:disabled { opacity: .5; }
-.ls-fehler { color: #c0182f; font-weight: 700; min-height: 1.4em; margin: 8px 0 0; }
-.ls-klein { font-size: 12px; color: #6b7a83; margin: 10px 0 0; }
-.ls-info { font-size: 18px; margin: 4px 0; opacity: .95; }
-.ls-gross { font-size: 30px; font-weight: 800; margin: 6px 0; }
-.ls-riesig { font-size: 96px; line-height: 1; margin: 0; }
-.ls-plus { font: 800 40px 'Nunito', sans-serif; margin: 0; background: rgba(0, 0, 0, .2); border-radius: 12px; padding: 2px 20px; }
-.ls-rang { font-size: 20px; font-weight: 700; background: rgba(255, 255, 255, .15); border-radius: 12px; padding: 6px 16px; }
-.ls-loesung { font-size: 22px; font-weight: 800; background: #fff; color: #1d2b33; border-radius: 10px; padding: 6px 14px; margin: 0; }
-.ls-kopf { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: rgba(0, 0, 0, .25); color: #fff; font-weight: 800; z-index: 2; }
-.ls.frage .ls-kopf { position: static; width: calc(100% + 28px); margin: -16px -14px 4px; background: #46178f; }
-.ls-nr { margin: 0; color: #864cbf; font-weight: 800; }
-.ls-art { margin: 0; color: #46178f; font-weight: 800; font-size: 18px; }
-.ls-text { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
-.ls-text.gross { font-size: 40px; }
-.ls-knoepfe { direction: ltr; flex: 1; width: 100%; max-width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ls-knoepfe.n2 { grid-template-columns: 1fr; }
-.ls-btn { border: 0; border-radius: 12px; color: #fff; font: 800 20px 'Nunito', 'Cairo', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px; min-height: 120px; cursor: pointer; box-shadow: 0 5px 0 rgba(0, 0, 0, .25); word-break: break-word; }
-.ls-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
-.ls-btn.f0, .ls-gewaehlt.f0 { background: #e21b3c; } .ls-btn.f1, .ls-gewaehlt.f1 { background: #1368ce; }
-.ls-btn.f2, .ls-gewaehlt.f2 { background: #d89e00; } .ls-btn.f3, .ls-gewaehlt.f3 { background: #26890c; }
-.ls-form { font-size: 34px; line-height: 1; }
-.ls-gewaehlt { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 12px 20px; font-size: 22px; font-weight: 800; }
-.ls-punkte-warten { width: 46px; height: 46px; border: 5px solid rgba(255, 255, 255, .3); border-top-color: #fff; border-radius: 50%; animation: ls-dreh 1s linear infinite; margin-top: 10px; }
-@keyframes ls-dreh { to { transform: rotate(360deg); } }
-@media (max-height: 560px) { .ls-btn { min-height: 80px; } }
+body { font-family: 'Readex Pro', 'Segoe UI', sans-serif; color: #F4F2FF; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(600px 400px at 100% -10%, #3a2a8f 0%, transparent 65%), radial-gradient(500px 400px at -10% 110%, #12406e 0%, transparent 65%), #15112E; background-attachment: fixed; }
+button { font-family: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid #3D8BFF; outline-offset: 2px; }
+.ls { min-height: 100vh; min-height: 100dvh; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); text-align: center; position: relative; overflow: hidden; }
+.ls-info { font-size: 17px; margin: 0; color: #A9A3D6; line-height: 1.7; }
 
-/* Live-Quiz im eigenen Tempo (13.12.2026) */
-.ls-fortschritt { width: 100%; max-width: 640px; height: 8px; background: #ddd5ea; border-radius: 4px; overflow: hidden; }
-.ls-fortschritt i { display: block; height: 100%; background: #46178f; border-radius: 4px; transition: width .4s; }
-.ls-zeit { width: 100%; max-width: 640px; height: 10px; background: #ddd5ea; border-radius: 5px; overflow: hidden; margin: 0 0 6px; }
-.ls-zeit i { display: block; height: 100%; width: 100%; background: #26890c; border-radius: 5px; }
-.ls-zeit.knapp i { background: #e21b3c; }
-.ls .ls-weiter { background: rgba(0, 0, 0, .3); margin-top: 18px; }
-.ls.frage .ls-text { color: #1d2b33; }
+/* Beitreten */
+.ls.start, .ls.warten, .ls.ende { justify-content: center; }
+.ls-marke { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ls-logo { width: 56px; height: 56px; object-fit: contain; border-radius: 16px; background: #fff; padding: 6px; }
+.ls-marke h1 { margin: 6px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
+.ls-pin-chip { align-self: center; font-size: 15px; color: #FFB020; background: rgba(255,176,32,.12); border-radius: 999px; padding: 4px 14px; font-variant-numeric: tabular-nums; }
+.ls-vorschau { align-self: center; margin: 8px 0 2px; }
+.ls-eingabe { display: block; width: 100%; font: 600 24px 'Readex Pro', sans-serif; text-align: center; padding: 16px; color: #F4F2FF; background: #211B4A; border: 2px solid #312A6B; border-radius: 18px; }
+.ls-eingabe::placeholder { color: #6E67A8; }
+.ls-eingabe:focus { outline: none; border-color: #3D8BFF; box-shadow: 0 0 0 4px rgba(61,139,255,.2); }
+.ls-los { display: block; width: 100%; font: 700 22px 'Readex Pro', sans-serif; padding: 16px; border: 0; border-radius: 18px; background: #F4F2FF; color: #15112E; cursor: pointer; box-shadow: 0 6px 0 #8F86D9; transition: transform .1s, box-shadow .1s; }
+.ls-los:active { transform: translateY(4px); box-shadow: 0 2px 0 #8F86D9; }
+.ls-los:disabled { opacity: .5; }
+.ls-fehler { color: #FF5A6E; font-weight: 600; min-height: 1.4em; margin: 0; }
+.ls-klein { font-size: 12px; color: #6E67A8; margin: 4px 0 0; }
+
+/* Avatar */
+.ls-av { --av: #3D8BFF; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--av); color: #15112E; font-weight: 700; font-size: 16px; flex: none; }
+.ls-av.gross { width: 84px; height: 84px; font-size: 38px; box-shadow: 0 0 0 5px #15112E, 0 0 40px var(--av); transition: background .3s, box-shadow .3s; }
+
+/* Kopf + Fortschritt */
+.ls-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ls-ich { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
+.ls-ich span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ls-punkte { font-weight: 700; font-variant-numeric: tabular-nums; background: rgba(255,255,255,.08); border-radius: 999px; padding: 5px 14px; }
+.ls-segmente { display: flex; gap: 4px; direction: rtl; }
+.ls-segmente i { flex: 1; height: 6px; border-radius: 3px; background: #312A6B; }
+.ls-segmente i.ok { background: #19C99A; } .ls-segmente i.nein { background: #FF5A6E; }
+.ls-segmente i.jetzt { background: #F4F2FF; animation: ls-blink 1.4s infinite; }
+@keyframes ls-blink { 50% { opacity: .4; } }
+
+/* Frage */
+.ls.frage { gap: 12px; }
+.ls-fragekarte { position: relative; background: #211B4A; border: 1px solid #312A6B; border-radius: 26px; padding: 34px 18px 22px; margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 180px; justify-content: center; }
+.ls-ring { position: absolute; top: -24px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #F4F2FF;
+  background: conic-gradient(var(--ring, #19C99A) calc(var(--rest, 1) * 360deg), #312A6B 0); }
+.ls-ring::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: #211B4A; }
+.ls-ring b { position: relative; font-variant-numeric: tabular-nums; }
+.ls-ring.knapp { --ring: #FF5A6E; }
+.ls-nr { margin: 0; font-size: 14px; color: #A9A3D6; }
+.ls-art { margin: 0; font-size: 15px; font-weight: 600; color: #FFB020; }
+.ls-text { margin: 4px 0 0; font-size: 26px; font-weight: 600; line-height: 1.35; }
+.ls-text.gross { font-size: 64px; line-height: 1.1; }
+.ls-knoepfe { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10px; direction: ltr; min-height: 230px; }
+.ls-knoepfe.lang { grid-template-columns: 1fr; }
+.ls-btn { position: relative; border: 0; border-radius: 20px; color: #fff; font: 600 21px 'Readex Pro', sans-serif; display: flex; align-items: center; justify-content: center; padding: 14px 16px; cursor: pointer; word-break: break-word; line-height: 1.3;
+  box-shadow: inset 0 -6px 0 rgba(0,0,0,.22); transition: transform .08s, filter .2s; }
+.ls-btn:active { transform: scale(.97); }
+.ls-btn .ls-form { position: absolute; top: 8px; left: 12px; font-size: 14px; opacity: .65; }
+.ls-btn.f0 { background: linear-gradient(160deg, #FF7284, #FF5A6E); } .ls-btn.f1 { background: linear-gradient(160deg, #5C9DFF, #3D8BFF); }
+.ls-btn.f2 { background: linear-gradient(160deg, #FFC14D, #FFB020); color: #3A2600; } .ls-btn.f3 { background: linear-gradient(160deg, #3BD8AE, #19C99A); color: #04392B; }
+.ls-knoepfe.gewaehlt .ls-btn:not(.gewaehlt) { filter: grayscale(.8) brightness(.5); }
+
+/* Rückmeldung */
+.ls.richtig, .ls.falsch { justify-content: center; max-width: none; }
+.ls.richtig { background: radial-gradient(500px 400px at 50% 30%, #2be0b0 0%, #0E8A69 80%); }
+.ls.falsch { background: radial-gradient(500px 400px at 50% 30%, #ff7a8a 0%, #B3243A 80%); }
+.ls.richtig .ls-kopf, .ls.falsch .ls-kopf { position: absolute; top: 14px; left: 16px; right: 16px; }
+.ls.richtig .ls-punkte, .ls.falsch .ls-punkte { background: rgba(0,0,0,.2); }
+.ls-zeichen { align-self: center; width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; font-size: 60px; font-weight: 700; background: rgba(255,255,255,.18); animation: ls-pop .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes ls-pop { from { transform: scale(.3); opacity: 0; } }
+.ls-gross { font-size: 32px; font-weight: 700; margin: 0; }
+.ls-plus { font-size: 44px; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
+.ls-serie { align-self: center; background: rgba(0,0,0,.2); border-radius: 999px; padding: 6px 16px; font-weight: 600; }
+.ls-loesung-box { align-self: center; min-width: 70%; background: rgba(0,0,0,.22); border-radius: 18px; padding: 12px 16px; }
+.ls-loesung-box small { display: block; font-size: 14px; opacity: .85; }
+.ls-loesung { font-size: 24px; font-weight: 700; margin: 2px 0 0; }
+.ls .ls-weiter { align-self: center; width: auto; min-width: 70%; background: rgba(255,255,255,.95); color: #15112E; box-shadow: 0 6px 0 rgba(0,0,0,.25); margin-top: 8px; }
+.ls-konfetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ls-konfetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: ls-fall 1.6s ease-in forwards; }
+@keyframes ls-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .2; } }
+
+/* Fertig + Ende */
+.ls-quote { align-self: center; width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; align-content: center; background: conic-gradient(#19C99A calc(var(--q) * 360deg), #312A6B 0); position: relative; }
+.ls-quote::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: #15112E; }
+.ls-quote b { position: relative; font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.ls-quote small { position: relative; margin-top: 6px; font-size: 14px; color: #A9A3D6; }
+.ls-zahlenreihe { display: flex; gap: 10px; }
+.ls-zahlenreihe div { flex: 1; background: #211B4A; border: 1px solid #312A6B; border-radius: 18px; padding: 12px; }
+.ls-zahlenreihe b { display: block; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ls-zahlenreihe span { font-size: 14px; color: #A9A3D6; }
+.ls-punkte-warten { align-self: center; display: flex; gap: 8px; margin-top: 6px; }
+.ls-punkte-warten i { width: 10px; height: 10px; border-radius: 50%; background: #A9A3D6; animation: ls-hupf 1.2s infinite; }
+.ls-punkte-warten i:nth-child(2) { animation-delay: .15s; } .ls-punkte-warten i:nth-child(3) { animation-delay: .3s; }
+@keyframes ls-hupf { 40% { transform: translateY(-8px); background: #F4F2FF; } }
+.ls-rang { align-self: center; width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; font-size: 84px; font-weight: 700; color: #15112E; animation: ls-pop .6s cubic-bezier(.3,1.6,.5,1);
+  background: linear-gradient(180deg, #E4E1F5, #A9A3D6); box-shadow: 0 0 60px rgba(169,163,214,.5); }
+.ls-rang.p1 { background: linear-gradient(180deg, #FFD36E, #FFB020); box-shadow: 0 0 70px rgba(255,176,32,.6); }
+.ls-rang.p3 { background: linear-gradient(180deg, #FFB08A, #E07A45); box-shadow: 0 0 60px rgba(224,122,69,.5); }
+.ls-rang.weiter { background: #211B4A; color: #F4F2FF; box-shadow: none; border: 2px solid #312A6B; font-size: 64px; }
+@media (max-height: 640px) { .ls-text.gross { font-size: 48px; } .ls-fragekarte { min-height: 140px; } .ls-knoepfe { min-height: 180px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

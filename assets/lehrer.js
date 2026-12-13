@@ -29,7 +29,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function de(tag, cls, text) { var e = el(tag, cls, text); e.lang = 'de'; e.dir = 'ltr'; return e; }
   function btn(text, cls, fn) { var b = el('button', 'lb-btn ' + (cls || ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
-  function leeren() { root.innerHTML = ''; window.scrollTo(0, 0); }
+  function leeren() { root.innerHTML = ''; root.classList.remove('lv'); window.scrollTo(0, 0); }
   function mischen(a, seed) {
     a = a.slice(); var s = seed || 7;
     for (var i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -218,36 +218,51 @@
     return 500 + Math.round(500 * (1 - ms2 / max)) + Math.min(Math.max(serie - 1, 0), 5) * 100;
   }
   function liveCode(pin, nr) { return (Number(pin) * 7 + nr * 13) % 97; }
+  // Avatar: Initiale + feste Farbe je Name (gleiche Formel in spiel.js)
+  var AV_FARBEN = ['#FF5A6E', '#3D8BFF', '#FFB020', '#19C99A', '#A779FF', '#FF7EB6', '#00C2E0', '#FF8A3D'];
+  function avFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 9973; return AV_FARBEN[h % AV_FARBEN.length]; }
+  function avatar(name, cls) {
+    var a = el('span', 'lv-av' + (cls ? ' ' + cls : ''), (name.trim().charAt(0) || '?').toUpperCase());
+    a.style.setProperty('--av', avFarbe(name)); return a;
+  }
   function liveKopf(titel) {
     leeren(); stopTon(); S.ansicht = 'live'; aktion = null;
-    var l = el('div', 'lb-leiste');
-    l.appendChild(btn('✕ إلغاء المسابقة', 'lb-leise', function () { if (!L || confirm('إلغاء المسابقة وحذف بياناتها؟')) liveEnde(true); }));
-    if (titel) l.appendChild(de('strong', 'lb-live-titel', titel));
-    l.appendChild(btn('⛶ ملء الشاشة', 'lb-leise', vollbild));
+    root.classList.add('lv');
+    var l = el('div', 'lv-leiste');
+    l.appendChild(btn('✕ إلغاء', 'lv-leise', function () { if (!L || confirm('إلغاء المسابقة وحذف بياناتها؟')) liveEnde(true); }));
+    var mitte = el('div', 'lv-marke');
+    mitte.appendChild(el('span', 'lv-punkt'));
+    mitte.appendChild(de('strong', '', titel || ''));
+    l.appendChild(mitte);
+    l.appendChild(btn('⛶ ملء الشاشة', 'lv-leise', vollbild));
     root.appendChild(l);
   }
   function liveEinstellungen() {
     var fragen = liveFragen(S.stunde);
     leeren(); S.ansicht = 'live'; aktion = null;
-    var k = el('div', 'lb-kopf'); k.appendChild(btn('→ الأنشطة', 'lb-leise', stunde)); root.appendChild(k);
-    root.appendChild(el('h2', 'lb-titel', '🎮 مسابقة مباشرة'));
-    root.appendChild(de('p', 'lb-buch', S.stunde.titel));
-    var box = el('section', 'lb-karte lb-live-einst');
-    box.appendChild(el('p', 'lb-live-erkl', 'يمسح كل طالب رمز QR بهاتفه، ويكتب اسمه، ثم يجيب عن الأسئلة بسرعته الخاصة. ترتيب الأسئلة مختلف لكل طالب. تتابع أنت التقدّم على الشاشة، وفي النهاية تعرض النتائج بضغطة واحدة.'));
+    root.classList.add('lv');
+    var l = el('div', 'lv-leiste');
+    l.appendChild(btn('→ الأنشطة', 'lv-leise', function () { root.classList.remove('lv'); stunde(); }));
+    root.appendChild(l);
+    var box = el('section', 'lv-einst');
+    box.appendChild(el('h2', '', 'مسابقة مباشرة'));
+    box.appendChild(de('p', 'lv-einst-titel', S.stunde.titel));
+    box.appendChild(el('p', 'lv-einst-erkl', 'يمسح كل طالب رمز QR ويجيب من هاتفه بسرعته الخاصة، وترتيب الأسئلة مختلف عند كل طالب. تتابع السباق على الشاشة، ثم تعرض النتائج.'));
     var wahl = { anzahl: Math.min(10, fragen.length), dauer: 30 };
     function gruppe(titel, werte, schluessel, text) {
-      box.appendChild(el('h3', '', titel));
-      var r = el('div', 'lb-reihe lb-mitte'), knoepfe = [];
+      var g = el('div', 'lv-gruppe');
+      g.appendChild(el('span', 'lv-gruppe-t', titel));
+      var r = el('div', 'lv-seg'), knoepfe = [];
       werte.forEach(function (v) {
-        var b = btn(text(v), v === wahl[schluessel] ? 'lb-haupt' : '', function () { wahl[schluessel] = v; knoepfe.forEach(function (x) { x.className = 'lb-btn'; }); b.className = 'lb-btn lb-haupt'; });
+        var b = btn(text(v), v === wahl[schluessel] ? 'an' : '', function () { wahl[schluessel] = v; knoepfe.forEach(function (x) { x.classList.remove('an'); }); b.classList.add('an'); });
         knoepfe.push(b); r.appendChild(b);
       });
-      box.appendChild(r);
+      g.appendChild(r); box.appendChild(g);
     }
-    gruppe('عدد الأسئلة', [5, 10, 15, 20].filter(function (n) { return n <= fragen.length; }), 'anzahl', function (n) { return n + ' سؤالًا'; });
-    gruppe('الوقت لكل سؤال', [20, 30, 60, 0], 'dauer', function (n) { return n ? n + ' ثانية' : 'بلا حدّ'; });
-    var fehl = el('p', 'lb-fehler');
-    var los = btn('إنشاء المسابقة', 'lb-haupt lb-gross-btn', function () {
+    gruppe('عدد الأسئلة', [5, 10, 15, 20].filter(function (n) { return n <= fragen.length; }), 'anzahl', function (n) { return String(n); });
+    gruppe('الوقت لكل سؤال', [20, 30, 60, 0], 'dauer', function (n) { return n ? n + ' ث' : 'بلا حدّ'; });
+    var fehl = el('p', 'lv-fehler');
+    var los = btn('إنشاء المسابقة', 'lv-haupt', function () {
       los.disabled = true; fehl.textContent = '';
       liveAnlegen(fragen.slice(0, wahl.anzahl), wahl.dauer, 0).catch(function () { los.disabled = false; fehl.textContent = 'تعذّر إنشاء المسابقة. تحقّق من الإنترنت وحاول مرة أخرى.'; });
     });
@@ -263,7 +278,7 @@
     return H.anmelden().then(function (a) {
       return H.put('spiele/' + pin, { host: a.uid, status: 'laeuft', modus: 'selbst', anzahl: fragen.length, dauer: dauer, titel: S.stunde.titel, fragen: oeffentlich, erstellt: H.ZEIT });
     }).then(function () {
-      L = { pin: pin, fragen: fragen, dauer: dauer, spieler: {}, antworten: {}, stroeme: [], alleFertig: false };
+      L = { pin: pin, fragen: fragen, dauer: dauer, spieler: {}, antworten: {}, stroeme: [], alleFertig: false, bahnen: {} };
       L.stroeme.push(H.strom('spieler/' + L.pin, function (d) { if (!L) return; var alt = Object.keys(L.spieler).length; L.spieler = d || {}; if (Object.keys(L.spieler).length > alt) liveTon('neu'); liveZeichnen(); }));
       L.stroeme.push(H.strom('antworten/' + L.pin, function (d) { if (!L) return; L.antworten = d || {}; liveZeichnen(); }));
       liveUebersicht();
@@ -274,7 +289,7 @@
   }
   function liveLink() { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'spiel.html'; }
   function liveQr(text) {
-    var box = el('div', 'lb-live-qr');
+    var box = el('div', 'lv-qr');
     if (!window.qrcode) return box;
     try {
       var q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -282,7 +297,7 @@
       var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + ges + ' ' + ges); svg.setAttribute('shape-rendering', 'crispEdges');
       var bg = document.createElementNS(NS, 'rect'); bg.setAttribute('width', ges); bg.setAttribute('height', ges); bg.setAttribute('fill', '#fff'); svg.appendChild(bg);
       for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + r) + ' ' + (y + r) + 'h1v1h-1z';
-      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', '#12355b'); svg.appendChild(p);
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', '#15112E'); svg.appendChild(p);
       box.appendChild(svg);
     } catch (x) {}
     return box;
@@ -302,36 +317,70 @@
         punkte += livePunkte(ok, x.d, L.dauer, serie);
         proFrage[x.nr].gesamt++; if (ok) proFrage[x.nr].richtig++;
       });
-      return { id: id, name: L.spieler[id].name, punkte: punkte, richtig: richtig, beantwortet: alle.length, fertig: alle.length >= n };
+      return { id: id, name: L.spieler[id].name, punkte: punkte, richtig: richtig, beantwortet: alle.length, fertig: alle.length >= n, serie: serie };
     });
     liste.sort(function (a, b) { return b.punkte - a.punkte || b.richtig - a.richtig; });
     return { liste: liste, proFrage: proFrage };
   }
   function liveUebersicht() {
     liveKopf(S.stunde.titel);
-    var oben = el('div', 'lb-live-oben');
-    var pinbox = el('div', 'lb-live-pinbox');
-    pinbox.appendChild(el('p', '', 'امسح الرمز أو افتح:'));
-    pinbox.appendChild(de('p', 'lb-live-url', liveLink().replace(/^https?:\/\//, '')));
-    pinbox.appendChild(el('p', '', 'رمز المسابقة'));
-    pinbox.appendChild(de('p', 'lb-live-pin', L.pin.slice(0, 3) + ' ' + L.pin.slice(3)));
-    oben.appendChild(liveQr(liveLink() + '?pin=' + L.pin));
-    oben.appendChild(pinbox);
-    var zahlen = el('div', 'lb-live-zahlen');
-    oben.appendChild(zahlen);
-    root.appendChild(oben);
-    var tab = el('div', 'lb-live-tabelle');
-    root.appendChild(tab);
-    root.appendChild(el('p', 'lb-hinweis', 'اضغط على اسم لإخراج صاحبه من المسابقة (مثلًا اسم غير لائق).'));
-    var r = el('div', 'lb-reihe lb-mitte');
-    var ende = btn('🏁 إنهاء المسابقة وعرض النتائج', 'lb-haupt lb-gross-btn', function () {
+    var buehne = el('div', 'lv-buehne');
+    var seite = el('aside', 'lv-beitritt');
+    seite.appendChild(liveQr(liveLink() + '?pin=' + L.pin));
+    seite.appendChild(el('p', 'lv-b-hinweis', 'امسح الرمز بكاميرا الهاتف'));
+    seite.appendChild(el('p', 'lv-b-oder', 'أو افتح'));
+    seite.appendChild(de('p', 'lv-b-url', liveLink().replace(/^https?:\/\//, '')));
+    seite.appendChild(el('p', 'lv-b-oder', 'وأدخل الرمز'));
+    seite.appendChild(de('p', 'lv-b-pin', L.pin.slice(0, 3) + ' ' + L.pin.slice(3)));
+    var zahlen = el('div', 'lv-zahlen');
+    seite.appendChild(zahlen);
+    buehne.appendChild(seite);
+    var rennen = el('section', 'lv-rennen');
+    var kopf = el('div', 'lv-rennen-kopf');
+    kopf.appendChild(el('h2', '', 'السباق'));
+    kopf.appendChild(el('span', 'lv-ziel', '🏁 ' + L.fragen.length + ' سؤالًا'));
+    rennen.appendChild(kopf);
+    var bahnen = el('div', 'lv-bahnen');
+    var leer = el('div', 'lv-leer');
+    leer.appendChild(el('span', 'lv-leer-puls'));
+    leer.appendChild(el('p', '', 'في انتظار أول طالب …'));
+    bahnen.appendChild(leer);
+    rennen.appendChild(bahnen);
+    rennen.appendChild(el('p', 'lv-tipp', 'اضغط على اسم لإخراج صاحبه من المسابقة.'));
+    buehne.appendChild(rennen);
+    root.appendChild(buehne);
+    var fuss = el('div', 'lv-fuss');
+    var ende = btn('عرض النتائج', 'lv-haupt', function () {
       var st = liveStand(), offen = st.liste.filter(function (s) { return !s.fertig; }).length;
       if (offen && !confirm(offen + ' من الطلاب لم ينهوا بعد. إنهاء المسابقة الآن؟')) return;
       liveErgebnis();
     });
-    r.appendChild(ende); root.appendChild(r);
-    L.ansicht = { zahlen: zahlen, tab: tab, ende: ende };
+    var endeInfo = el('span', 'lv-fuss-info', '');
+    fuss.appendChild(endeInfo); fuss.appendChild(ende);
+    root.appendChild(fuss);
+    L.bahnen = {};
+    L.ansicht = { zahlen: zahlen, bahnen: bahnen, leer: leer, ende: ende, endeInfo: endeInfo };
     liveZeichnen();
+  }
+  function liveBahn(s) {
+    var n = L.fragen.length, b = el('div', 'lv-bahn');
+    var wer = el('button', 'lv-wer'); wer.type = 'button';
+    wer.appendChild(el('span', 'lv-platz', ''));
+    wer.appendChild(de('span', 'lv-name', s.name));
+    wer.addEventListener('click', function () { if (confirm('إخراج «' + s.name + '» من المسابقة؟')) window.HA_LIVE.del('spieler/' + L.pin + '/' + s.id); });
+    b.appendChild(wer);
+    var spur = el('div', 'lv-spur');
+    for (var i = 1; i < n; i++) { var m = el('i', 'lv-marke-q'); m.style.insetInlineStart = (i / n * 100) + '%'; spur.appendChild(m); }
+    var lauf = el('div', 'lv-lauf');
+    var av = avatar(s.name, 'lv-laeufer');
+    lauf.appendChild(av);
+    spur.appendChild(lauf);
+    b.appendChild(spur);
+    var werte = el('div', 'lv-werte');
+    var ok = el('span', 'lv-ok', ''), p = el('span', 'lv-p', '0');
+    werte.appendChild(ok); werte.appendChild(p);
+    b.appendChild(werte);
+    return { el: b, lauf: lauf, platz: wer.firstChild, ok: ok, p: p, av: av };
   }
   function liveZeichnen() {
     if (!L || !L.ansicht || S.ansicht !== 'live') return;
@@ -342,31 +391,34 @@
       L.zeichnenGeplant = false;
       var st = liveStand(), A = L.ansicht, n = L.fragen.length;
       var fertig = st.liste.filter(function (s) { return s.fertig; }).length;
+      var gesB = 0, gesR = 0; st.liste.forEach(function (s) { gesB += s.beantwortet; gesR += s.richtig; });
       A.zahlen.innerHTML = '';
-      [[st.liste.length, 'طالبًا'], [fertig + ' / ' + st.liste.length, 'أنهوا'], [n, 'سؤالًا']].forEach(function (z) {
-        var b = el('div', 'lb-live-zahl'), zb = el('b', '', String(z[0])); zb.dir = 'ltr'; b.appendChild(zb); b.appendChild(el('span', '', z[1])); A.zahlen.appendChild(b);
+      [[String(st.liste.length), 'طالبًا'], [fertig + '/' + st.liste.length, 'أنهوا'], [gesB ? Math.round(gesR / gesB * 100) + '%' : '–', 'صحيحة']].forEach(function (z) {
+        var b = el('div', 'lv-zahl'), zb = el('b', '', z[0]); zb.dir = 'ltr';
+        b.appendChild(zb); b.appendChild(el('span', '', z[1])); A.zahlen.appendChild(b);
       });
       var alle = st.liste.length > 0 && fertig === st.liste.length;
-      A.ende.classList.toggle('lb-live-bereit', alle);
+      A.ende.classList.toggle('bereit', alle);
+      A.endeInfo.textContent = alle ? 'أنهى جميع الطلاب ✓' : (st.liste.length ? (st.liste.length - fertig) + ' ما زالوا يلعبون' : '');
       if (alle && !L.alleFertig) liveTon('fertig');
       L.alleFertig = alle;
-      A.tab.innerHTML = '';
-      if (!st.liste.length) { A.tab.appendChild(el('p', 'lb-live-warten', 'في انتظار الطلاب …')); return; }
+      A.leer.style.display = st.liste.length ? 'none' : '';
+      var da = {};
       st.liste.forEach(function (s, i) {
-        var z = el('div', 'lb-live-zeile' + (s.fertig ? ' fertig' : ''));
-        z.appendChild(el('span', 'platz', String(i + 1)));
-        var name = de('button', 'name', s.name); name.type = 'button';
-        name.addEventListener('click', function () { if (confirm('إخراج «' + s.name + '» من المسابقة؟')) { window.HA_LIVE.del('spieler/' + L.pin + '/' + s.id); } });
-        z.appendChild(name);
-        var bal = el('span', 'balken'), fuell = el('i');
-        fuell.style.width = Math.round(s.beantwortet / n * 100) + '%';
-        bal.appendChild(fuell); z.appendChild(bal);
-        z.appendChild(el('span', 'stand', s.fertig ? '✓ أنهى' : s.beantwortet + ' من ' + n));
-        z.appendChild(el('span', 'richtig', '✓ ' + s.richtig));
-        z.appendChild(el('span', 'punkte', String(s.punkte)));
-        A.tab.appendChild(z);
+        da[s.id] = 1;
+        var B = L.bahnen[s.id];
+        if (!B) { B = L.bahnen[s.id] = liveBahn(s); }
+        A.bahnen.appendChild(B.el);   // Reihenfolge = Rangliste
+        B.platz.textContent = String(i + 1);
+        B.el.classList.toggle('fertig', s.fertig);
+        B.el.classList.toggle('vorn', i === 0 && s.punkte > 0);
+        B.lauf.style.insetInlineStart = 'calc((100% - 70px) * ' + (s.beantwortet / n) + ' + 4px)';
+        B.ok.textContent = s.richtig + '✓';
+        B.p.textContent = String(s.punkte);
+        if (s.serie >= 3) B.av.setAttribute('data-serie', '🔥'); else B.av.removeAttribute('data-serie');
       });
-    }, 150);
+      Object.keys(L.bahnen).forEach(function (id) { if (!da[id]) { L.bahnen[id].el.remove(); delete L.bahnen[id]; } });
+    }, 120);
   }
   function liveErgebnis() {
     var H = window.HA_LIVE, st = liveStand(), n = L.fragen.length;
@@ -374,50 +426,60 @@
     var rang = {};
     st.liste.forEach(function (s, i) { rang[s.id] = { platz: i + 1, punkte: s.punkte, richtig: s.richtig }; });
     H.patch('spiele/' + L.pin, { status: 'ende', rang: rang, von: st.liste.length }).catch(function () {});
-    liveKopf('🏆 النتيجة النهائية');
+    liveKopf(S.stunde.titel);
     var liste = st.liste;
-    var t = el('div', 'lb-live-treppe');
+    var t = el('div', 'lv-podest');
     [1, 0, 2].forEach(function (i) {
       var s = liste[i]; if (!s) return;
-      var platz = el('div', 'stufe s' + (i + 1));
-      platz.appendChild(el('span', 'medaille', ['🥇', '🥈', '🥉'][i]));
-      platz.appendChild(de('span', 'n', s.name));
-      platz.appendChild(el('span', 'p', s.punkte + ' نقطة'));
+      var platz = el('div', 'lv-stufe p' + (i + 1));
+      var kopf = el('div', 'lv-stufe-kopf');
+      kopf.appendChild(avatar(s.name, 'gross'));
+      kopf.appendChild(de('span', 'n', s.name));
+      kopf.appendChild(el('span', 'p', s.punkte + ' نقطة'));
+      platz.appendChild(kopf);
+      platz.appendChild(el('div', 'lv-sockel', String(i + 1)));
       t.appendChild(platz);
     });
     root.appendChild(t);
-    var tab = el('div', 'lb-live-tabelle ergebnis');
+    var unten = el('div', 'lv-unten');
+    var rl = el('section', 'lv-karte');
+    rl.appendChild(el('h3', '', 'الترتيب الكامل'));
     liste.forEach(function (s, i) {
-      var z = el('div', 'lb-live-zeile');
-      z.appendChild(el('span', 'platz', String(i + 1)));
-      z.appendChild(de('span', 'name', s.name));
-      z.appendChild(el('span', 'stand', s.richtig + ' من ' + n + ' صحيحة'));
-      z.appendChild(el('span', 'punkte', String(s.punkte)));
-      tab.appendChild(z);
+      var z = el('div', 'lv-rz');
+      z.appendChild(el('span', 'lv-rz-pl', String(i + 1)));
+      z.appendChild(avatar(s.name));
+      z.appendChild(de('span', 'lv-rz-n', s.name));
+      z.appendChild(el('span', 'lv-rz-ok', s.richtig + ' من ' + n));
+      z.appendChild(el('span', 'lv-rz-p', String(s.punkte)));
+      rl.appendChild(z);
     });
-    root.appendChild(tab);
+    unten.appendChild(rl);
     // Schwierigste Fragen zuerst: gut für die Besprechung im Kurs
     var fr = L.fragen.map(function (f, i) { var p = st.proFrage[i]; return { f: f, q: p.gesamt ? p.richtig / p.gesamt : 1, p: p }; })
       .filter(function (x) { return x.p.gesamt; }).sort(function (a, b) { return a.q - b.q; });
     if (fr.length) {
-      var box = el('section', 'lb-live-schwer');
-      box.appendChild(el('h3', '', '📊 الأسئلة الأصعب (للمراجعة مع الطلاب)'));
+      var box = el('section', 'lv-karte');
+      box.appendChild(el('h3', '', 'راجِعوا هذه الأسئلة معًا'));
       fr.slice(0, 5).forEach(function (x) {
-        var z = el('div', 'lb-live-szeile');
         var pz = Math.round(x.q * 100);
-        z.appendChild(el('span', 'quote' + (pz < 50 ? ' schlecht' : pz < 80 ? ' mittel' : ''), pz + '%'));
-        var tx = el('div', 'tx');
+        var z = el('div', 'lv-sz');
+        var tx = el('div', 'lv-sz-t');
         tx.appendChild(de('span', 'f', x.f.text));
-        tx.appendChild(de('span', 'l', '✓ ' + x.f.antworten[x.f.loesung]));
+        tx.appendChild(de('span', 'l', x.f.antworten[x.f.loesung]));
         z.appendChild(tx);
+        var bal = el('div', 'lv-sz-bal' + (pz < 50 ? ' schlecht' : pz < 80 ? ' mittel' : ''));
+        var fi = el('i'); fi.style.width = Math.max(pz, 3) + '%'; bal.appendChild(fi);
+        var pzt = el('span', '', pz + '%'); pzt.dir = 'ltr'; bal.appendChild(pzt);
+        z.appendChild(bal);
         box.appendChild(z);
       });
-      root.appendChild(box);
+      unten.appendChild(box);
     }
+    root.appendChild(unten);
     liveTon('sieg');
-    var r = el('div', 'lb-reihe lb-mitte');
-    r.appendChild(btn('إنهاء وحذف بيانات المسابقة', 'lb-haupt', function () { liveEnde(true); }));
-    root.appendChild(r);
+    var fuss = el('div', 'lv-fuss');
+    fuss.appendChild(btn('إنهاء وحذف بيانات المسابقة', 'lv-haupt', function () { liveEnde(true); }));
+    root.appendChild(fuss);
   }
   function liveEnde(zurueck) {
     var H = window.HA_LIVE, g = L;

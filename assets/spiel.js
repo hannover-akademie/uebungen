@@ -33,32 +33,49 @@
   if (!H || !H.bereit) { leeren(); root.appendChild(el('p', 'ls-info', 'متصفّحك لا يدعم هذه المسابقة. استخدم Chrome أو Safari حديثًا.')); return; }
 
   // ---------------------------------------------------------------- Beitreten
+  var AV_FARBEN = ['#FF5A6E', '#3D8BFF', '#FFB020', '#19C99A', '#A779FF', '#FF7EB6', '#00C2E0', '#FF8A3D'];
+  function avFarbe(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 9973; return AV_FARBEN[h % AV_FARBEN.length]; }
+  function avatar(name, cls) {
+    var a = el('span', 'ls-av' + (cls ? ' ' + cls : ''), (String(name).trim().charAt(0) || '?').toUpperCase());
+    a.style.setProperty('--av', avFarbe(String(name))); return a;
+  }
   function beitretenSeite(meldung) {
     stoppen();
     leeren('start');
-    var k = el('section', 'ls-karte');
-    k.appendChild(el('img', 'ls-logo')).src = 'assets/logo.png';
-    k.appendChild(el('h1', '', 'مسابقة مباشرة'));
+    var m = el('div', 'ls-marke');
+    m.appendChild(el('img', 'ls-logo')).src = 'assets/logo.png';
+    m.appendChild(el('h1', '', 'مسابقة مباشرة'));
+    root.appendChild(m);
     var fehl = el('p', 'ls-fehler', meldung || '');
     var pin = el('input', 'ls-eingabe'); pin.inputMode = 'numeric'; pin.maxLength = 7; pin.placeholder = 'رمز المسابقة'; pin.autocomplete = 'off'; pin.dir = 'ltr';
-    var name = el('input', 'ls-eingabe'); name.maxLength = 20; name.placeholder = 'اسمك'; name.autocomplete = 'off'; name.dir = 'auto';
+    var name = el('input', 'ls-eingabe'); name.maxLength = 20; name.placeholder = 'اكتب اسمك'; name.autocomplete = 'off'; name.dir = 'auto';
     var q = /[?&]pin=(\d{6})/.exec(location.search);
     pin.value = Z.pin || (q ? q[1] : '');
     name.value = Z.name || '';
-    if (q && !Z.pin) pin.style.display = 'none';   // über QR-Code gekommen: nur den Namen eingeben
-    var los = el('button', 'ls-los', 'ابدأ ←'); los.type = 'button';
+    var chip = null;
+    if (pin.value.length === 6) {   // über QR-Code gekommen: nur den Namen eingeben
+      pin.style.display = 'none';
+      chip = el('span', 'ls-pin-chip', 'الرمز ' + pin.value.slice(0, 3) + ' ' + pin.value.slice(3)); chip.dir = 'rtl';
+      root.appendChild(chip);
+    }
+    var vorschau = avatar(name.value || '؟', 'gross ls-vorschau');
+    root.appendChild(vorschau);
+    name.addEventListener('input', function () {
+      var v = name.value.trim() || '؟';
+      vorschau.textContent = (v.charAt(0) || '?').toUpperCase(); vorschau.style.setProperty('--av', avFarbe(v));
+    });
+    var los = el('button', 'ls-los', 'ابدأ'); los.type = 'button';
     los.addEventListener('click', function () {
       var p = pin.value.replace(/\D/g, ''), n = name.value.replace(/\s+/g, ' ').trim();
-      if (p.length !== 6) { pin.style.display = ''; fehl.textContent = 'رمز المسابقة يتكوّن من 6 أرقام. تجده على شاشة الفصل.'; return; }
-      if (!n) { fehl.textContent = 'اكتب اسمك.'; name.focus(); return; }
+      if (p.length !== 6) { pin.style.display = ''; if (chip) chip.style.display = 'none'; fehl.textContent = 'رمز المسابقة يتكوّن من 6 أرقام. تجده على شاشة الفصل.'; return; }
+      if (!n) { fehl.textContent = 'اكتب اسمك أولًا.'; name.focus(); return; }
       if (n.length > 20) n = n.slice(0, 20);
       los.disabled = true; fehl.textContent = '';
       beitreten(p, n).then(null, function (e) { los.disabled = false; fehl.textContent = e.message; });
     });
     [pin, name].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') los.click(); }); });
-    k.appendChild(pin); k.appendChild(name); k.appendChild(los); k.appendChild(fehl);
-    k.appendChild(el('p', 'ls-klein', 'يُحفظ اسمك مؤقتًا أثناء المسابقة فقط، ويُحذف عند انتهائها. لا تكتب بيانات شخصية أخرى.'));
-    root.appendChild(k);
+    root.appendChild(pin); root.appendChild(name); root.appendChild(los); root.appendChild(fehl);
+    root.appendChild(el('p', 'ls-klein', 'يُحفظ اسمك مؤقتًا أثناء المسابقة فقط، ويُحذف عند انتهائها.'));
     (pin.value.length === 6 ? name : pin).focus();
   }
 
@@ -104,9 +121,21 @@
   // ---------------------------------------------------------------- Fragen im eigenen Tempo
   function kopf() {
     var k = el('div', 'ls-kopf');
-    k.appendChild(de('span', 'ls-name', Z.name));
-    k.appendChild(el('span', 'ls-punkte', Z.fort.punkte + ' نقطة'));
+    var ich = el('div', 'ls-ich'); ich.appendChild(avatar(Z.name)); ich.appendChild(de('span', '', Z.name));
+    k.appendChild(ich);
+    var p = el('span', 'ls-punkte', String(Z.fort.punkte)); p.dir = 'ltr';
+    k.appendChild(p);
     root.appendChild(k);
+    return p;
+  }
+  function segmente(jetzt) {
+    var s = el('div', 'ls-segmente');
+    Z.reihe.forEach(function (nr, i) {
+      var a = Z.fort.erledigt[nr], c = '';
+      if (a != null) c = a === loesung(nr) ? 'ok' : 'nein'; else if (i === jetzt) c = 'jetzt';
+      s.appendChild(el('i', c));
+    });
+    root.appendChild(s);
   }
   function weiter() {
     if (Z.ende) return;
@@ -117,27 +146,34 @@
   }
   function frageSeite(pos) {
     var nr = Z.reihe[pos], f = Z.spiel.fragen[nr], dauer = Number(Z.spiel.dauer) || 0, start = Date.now(), fertig = false;
-    leeren('frage'); kopf();
-    var fort = el('div', 'ls-fortschritt'), fi = el('i'); fi.style.width = (pos / Z.reihe.length * 100) + '%'; fort.appendChild(fi); root.appendChild(fort);
-    root.appendChild(el('p', 'ls-nr', 'سؤال ' + (pos + 1) + ' من ' + Z.reihe.length));
-    if (f.art) root.appendChild(de('p', 'ls-art', f.art));
-    root.appendChild(de('p', 'ls-text' + (f.gross ? ' gross' : ''), f.text));
-    var zeit = null;
-    if (dauer) { zeit = el('div', 'ls-zeit'); var zb = el('i'); zeit.appendChild(zb); root.appendChild(zeit); }
-    var g = el('div', 'ls-knoepfe n' + f.antworten.length);
+    leeren('frage'); kopf(); segmente(pos);
+    var karte = el('section', 'ls-fragekarte');
+    var ring = el('div', 'ls-ring'); ring.appendChild(el('b', '', String(pos + 1)));
+    karte.appendChild(ring);
+    karte.appendChild(el('p', 'ls-nr', 'سؤال ' + (pos + 1) + ' من ' + Z.reihe.length));
+    if (f.art) karte.appendChild(de('p', 'ls-art', f.art));
+    karte.appendChild(de('p', 'ls-text' + (f.gross ? ' gross' : ''), f.text));
+    root.appendChild(karte);
+    var lang = f.antworten.some(function (a) { return String(a).length > 16; });
+    var g = el('div', 'ls-knoepfe n' + f.antworten.length + (lang ? ' lang' : ''));
     Z.optionen[pos].forEach(function (orig, i) {
       var b = el('button', 'ls-btn f' + i); b.type = 'button';
       b.appendChild(el('span', 'ls-form', FORM[i]));
       b.appendChild(de('span', 'ls-atext', f.antworten[orig]));
-      b.addEventListener('click', function () { if (!fertig) { fertig = true; antworten(pos, orig, Date.now() - start); } });
+      b.addEventListener('click', function () {
+        if (fertig) return; fertig = true;
+        b.classList.add('gewaehlt'); g.classList.add('gewaehlt');
+        var ms = Date.now() - start;
+        setTimeout(function () { antworten(pos, orig, ms); }, 260);
+      });
       g.appendChild(b);
     });
     root.appendChild(g);
     if (dauer) {
       Z.uhr = setInterval(function () {
         var rest = dauer * 1000 - (Date.now() - start);
-        zeit.firstChild.style.width = Math.max(0, rest / (dauer * 1000) * 100) + '%';
-        zeit.classList.toggle('knapp', rest < 5000);
+        ring.style.setProperty('--rest', Math.max(0, rest / (dauer * 1000)));
+        ring.classList.toggle('knapp', rest < 5000);
         if (rest <= 0 && !fertig) { fertig = true; clearInterval(Z.uhr); antworten(pos, -1, dauer * 1000); }
       }, 100);
     }
@@ -148,36 +184,69 @@
       else if ((!e || !e.status) && versuch < 5) setTimeout(function () { senden(nr, a, ms, versuch + 1); }, 2000);
     });
   }
+  function hochzaehlen(e, von, bis, vor) {
+    var t0 = Date.now(), d = 700;
+    (function schritt() {
+      var x = Math.min(1, (Date.now() - t0) / d), v = Math.round(von + (bis - von) * (1 - Math.pow(1 - x, 3)));
+      e.textContent = (vor || '') + v;
+      if (x < 1) requestAnimationFrame(schritt);
+    })();
+  }
+  function konfetti() {
+    var k = el('div', 'ls-konfetti'), farben = ['#FFB020', '#F4F2FF', '#3D8BFF', '#FF5A6E', '#15112E'];
+    for (var i = 0; i < 28; i++) {
+      var c = el('i'); c.style.left = (Math.random() * 100) + '%'; c.style.background = farben[i % farben.length];
+      c.style.animationDelay = (Math.random() * .4) + 's'; c.style.animationDuration = (1.2 + Math.random()) + 's';
+      k.appendChild(c);
+    }
+    root.appendChild(k);
+  }
   function antworten(pos, a, ms) {
     clearInterval(Z.uhr);
     var nr = Z.reihe[pos], f = Z.spiel.fragen[nr], l = loesung(nr), richtig = a === l;
+    var vorher = Z.fort.punkte;
     Z.fort.serie = richtig ? Z.fort.serie + 1 : 0;
     var plus = punkteFuer(richtig, ms, Number(Z.spiel.dauer) || 0, Z.fort.serie);
     Z.fort.punkte += plus; if (richtig) Z.fort.richtig++;
     Z.fort.erledigt[nr] = a; fortSpeichern();
     senden(nr, a, ms, 0);
     try { if (navigator.vibrate) navigator.vibrate(richtig ? 30 : [40, 60, 40]); } catch (x) {}
-    leeren(richtig ? 'richtig' : 'falsch'); kopf();
-    root.appendChild(el('p', 'ls-riesig', richtig ? '✓' : (a < 0 ? '⏰' : '✗')));
-    root.appendChild(el('p', 'ls-gross', richtig ? 'صحيح!' : (a < 0 ? 'انتهى الوقت' : 'خطأ')));
-    if (richtig) root.appendChild(el('p', 'ls-plus', '+' + plus));
-    if (richtig && Z.fort.serie > 1) root.appendChild(el('p', 'ls-info', '🔥 ' + Z.fort.serie + ' إجابات صحيحة متتالية'));
-    if (!richtig) {
-      root.appendChild(el('p', 'ls-info', 'الإجابة الصحيحة:'));
-      root.appendChild(de('p', 'ls-loesung', f.antworten[l]));
+    leeren(richtig ? 'richtig' : 'falsch');
+    var pkt = kopf();
+    root.appendChild(el('div', 'ls-zeichen', richtig ? '✓' : (a < 0 ? '⏱' : '✕')));
+    root.appendChild(el('p', 'ls-gross', richtig ? 'إجابة صحيحة' : (a < 0 ? 'انتهى الوقت' : 'إجابة خاطئة')));
+    if (richtig) {
+      var pl = el('p', 'ls-plus', '+0'); pl.dir = 'ltr'; root.appendChild(pl);
+      hochzaehlen(pl, 0, plus, '+'); hochzaehlen(pkt, vorher, Z.fort.punkte);
+      if (Z.fort.serie > 1) root.appendChild(el('p', 'ls-serie', '🔥 ' + Z.fort.serie + ' إجابات صحيحة متتالية'));
+      konfetti();
+    } else {
+      var box = el('div', 'ls-loesung-box');
+      box.appendChild(el('small', '', 'الإجابة الصحيحة'));
+      box.appendChild(de('p', 'ls-loesung', f.antworten[l]));
+      root.appendChild(box);
     }
-    var b = el('button', 'ls-los ls-weiter', pos + 1 < Z.reihe.length ? 'السؤال التالي ←' : 'النتيجة ←'); b.type = 'button';
-    var t = setTimeout(weiter, richtig ? 1800 : 3500);
+    var b = el('button', 'ls-los ls-weiter', pos + 1 < Z.reihe.length ? 'السؤال التالي' : 'النتيجة'); b.type = 'button';
+    var t = setTimeout(weiter, richtig ? 2000 : 3500);
     b.addEventListener('click', function () { clearTimeout(t); weiter(); });
     root.appendChild(b);
   }
+  function quoteRing(richtig, n) {
+    var r = el('div', 'ls-quote'); r.style.setProperty('--q', n ? richtig / n : 0);
+    var b = el('b', '', richtig + '/' + n); b.dir = 'ltr'; r.appendChild(b);
+    r.appendChild(el('small', '', 'صحيحة'));
+    return r;
+  }
   function fertigSeite() {
     leeren('warten'); kopf();
-    root.appendChild(el('p', 'ls-riesig', '🎉'));
-    root.appendChild(el('p', 'ls-gross', 'أنهيت المسابقة!'));
-    root.appendChild(el('p', 'ls-info', Z.fort.richtig + ' من ' + Z.reihe.length + ' إجابات صحيحة · ' + Z.fort.punkte + ' نقطة'));
-    root.appendChild(el('p', 'ls-info', 'انتظر حتى يعرض المحاضر النتيجة النهائية على شاشة الفصل.'));
-    root.appendChild(el('div', 'ls-punkte-warten'));
+    root.appendChild(el('p', 'ls-gross', 'أنهيت المسابقة'));
+    root.appendChild(quoteRing(Z.fort.richtig, Z.reihe.length));
+    var zr = el('div', 'ls-zahlenreihe'), z1 = el('div'), z2 = el('div');
+    var b1 = el('b', '', String(Z.fort.punkte)); b1.dir = 'ltr'; z1.appendChild(b1); z1.appendChild(el('span', '', 'نقطة'));
+    var b2 = el('b', '', Math.round(Z.fort.richtig / Z.reihe.length * 100) + '%'); b2.dir = 'ltr'; z2.appendChild(b2); z2.appendChild(el('span', '', 'نسبة النجاح'));
+    zr.appendChild(z1); zr.appendChild(z2); root.appendChild(zr);
+    root.appendChild(el('p', 'ls-info', 'ترتيبك يظهر هنا عندما يعرض المحاضر النتائج.'));
+    var w = el('div', 'ls-punkte-warten'); w.appendChild(el('i')); w.appendChild(el('i')); w.appendChild(el('i')); root.appendChild(w);
   }
   function endeSeite() {
     stoppen(); merken(false); clearInterval(Z.uhr);
@@ -185,12 +254,16 @@
     leeren('ende');
     if (Z.fort) kopf();
     if (mein) {
-      root.appendChild(el('p', 'ls-riesig', ['🥇', '🥈', '🥉'][mein.platz - 1] || '🎉'));
-      root.appendChild(el('p', 'ls-gross', 'ترتيبك: ' + mein.platz + (Z.spiel.von ? ' من ' + Z.spiel.von : '')));
-      root.appendChild(el('p', 'ls-info', mein.richtig + ' من ' + Z.reihe.length + ' إجابات صحيحة · ' + mein.punkte + ' نقطة · أحسنت!'));
+      root.appendChild(el('div', 'ls-rang ' + (mein.platz <= 3 ? 'p' + mein.platz : 'weiter'), String(mein.platz)));
+      root.appendChild(el('p', 'ls-gross', mein.platz === 1 ? 'المركز الأول!' : 'المركز ' + mein.platz + (Z.spiel.von ? ' من ' + Z.spiel.von : '')));
+      var zr = el('div', 'ls-zahlenreihe'), z1 = el('div'), z2 = el('div');
+      var b1 = el('b', '', String(mein.punkte)); b1.dir = 'ltr'; z1.appendChild(b1); z1.appendChild(el('span', '', 'نقطة'));
+      var b2 = el('b', '', mein.richtig + '/' + Z.reihe.length); b2.dir = 'ltr'; z2.appendChild(b2); z2.appendChild(el('span', '', 'صحيحة'));
+      zr.appendChild(z1); zr.appendChild(z2); root.appendChild(zr);
+      if (mein.platz <= 3) konfetti();
     } else {
       root.appendChild(el('p', 'ls-gross', 'انتهت المسابقة'));
-      root.appendChild(el('p', 'ls-info', 'شكرًا لمشاركتك!'));
+      root.appendChild(el('p', 'ls-info', 'شكرًا لمشاركتك.'));
     }
     var b = el('button', 'ls-los', 'مسابقة جديدة'); b.type = 'button';
     b.addEventListener('click', function () { Z.pin = ''; Z.fort = null; beitretenSeite(); });
