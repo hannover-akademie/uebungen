@@ -13,7 +13,7 @@
   var konto = lesen('ha_konto');
   if (!konto || !konto.uid || !konto.refreshToken || !konto.verified) return;
 
-  var SCHLUESSEL = ['ha_ws_v1', 'ha_gr_v1', 'ha_tag_v1', 'ha_pr_v1'];   // was gesichert wird (ha_pr_v1 = Prüfungstraining)
+  var SCHLUESSEL = ['ha_ws_v1', 'ha_gr_v1', 'ha_tag_v1', 'ha_pr_v1', 'ha_ziel_v1'];   // was gesichert wird (ha_pr_v1 = Prüfungstraining)
   var HASH = 'ha_sync_' + konto.uid;                        // Fingerabdruck des zuletzt gesicherten Stands
   var geladen = false, laeuft = false;
 
@@ -60,6 +60,10 @@
       for (k in a) if (a.hasOwnProperty(k)) r[k] = obj(a[k]);
       for (k in b) if (b.hasOwnProperty(k)) r[k] = maxMap(r[k], b[k]);
       return r;
+    },
+    ha_ziel_v1: function (a, b) {  // gewählte Prüfung + Termin: { ex, datum, t: Zeitstempel } → die neuere Wahl gilt
+      a = obj(a); b = obj(b);
+      return zahl(b.t) > zahl(a.t) ? b : a;
     },
     ha_tag_v1: function (a, b) {  // Tagesaufgabe/Serie: { tage: {Datum: 1}, ch: {Datum: richtig+1} } → Maximum je Tag
       a = obj(a); b = obj(b);

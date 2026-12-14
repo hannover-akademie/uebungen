@@ -16,7 +16,15 @@
     if (prozent != null) x.best = Math.max(Number(x.best) || 0, Math.round(prozent));
     o[k] = x;
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    lerntag();
     if (window.HA_SYNC && HA_SYNC.jetzt) setTimeout(HA_SYNC.jetzt, 500);
+  }
+  function lerntag() {   // Prüfungstraining zählt als Lerntag (Serie in "لوحتي", Woche auf pruefungen.html)
+    try {
+      var d = new Date(), k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), t = JSON.parse(localStorage.getItem('ha_tag_v1') || '{}') || {};
+      if (!t.tage || typeof t.tage !== 'object') t.tage = {};
+      t.tage[k] = 1; localStorage.setItem('ha_tag_v1', JSON.stringify(t));
+    } catch (e) {}
   }
   function stand(teil) { var x = lesen()[P.id + '-' + teil]; return x && typeof x === 'object' ? x : null; }
   function entwurf(k, v) { try { if (v == null) return localStorage.getItem('ha_pr_txt_' + k) || ''; localStorage.setItem('ha_pr_txt_' + k, v); } catch (e) { return ''; } }
