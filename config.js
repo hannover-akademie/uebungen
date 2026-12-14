@@ -5,7 +5,7 @@ window.HA_CONFIG = {
   // Anmeldung (Google Firebase, Projekt hannover-akademie-de). Der Web-API-Schlüssel ist öffentlich (kein Geheimnis).
   firebaseApiKey: 'AIzaSyCTdHqyg5wdZC6lQa3HuDCUuHhrSWRKyoE',
   // Ein Konto für beide Websites: 'https://hannover-akademie.com' = an, '' = aus (siehe assets/konto-seite.js).
-  hauptkonto: '',
+  hauptkonto: 'https://hannover-akademie.com',
   // Live-Quiz (wie Kahoot): Firebase Realtime Database (Belgien). Regeln: nur der Lehrer steuert sein Spiel, jede Antwort einmal, Zeit vom Server.
   liveDb: 'https://hannover-akademie-de-default-rtdb.europe-west1.firebasedatabase.app',
   // Zertifikat: Name unter der Unterschriftslinie (leer = nur die Funktion)
