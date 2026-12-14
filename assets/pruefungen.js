@@ -30,7 +30,7 @@
     ] },
     { id: 'b1', lv: 'B1', ar: 'المستوى المتوسط', pruef: [
       { anb: 'Goethe', anb2: 'ÖSD', name: 'Goethe-/ÖSD-Zertifikat B1', hinweis: 'امتحان واحد مشترك بين معهد جوته و ÖSD', seite: 'pruefung.html', stand: 'b1-voll-', voll: 16 },
-      { anb: 'telc', name: 'telc Deutsch B1 (Zertifikat Deutsch)', seite: 'pruefung-b1-telc.html', stand: 'telc-b1-voll-', voll: 12 },
+      { anb: 'telc', name: 'telc Deutsch B1 (Zertifikat Deutsch)', seite: 'pruefung-b1-telc.html', stand: 'telc-b1-voll-', voll: 16 },
       { anb: 'DTZ', name: 'Deutsch-Test für Zuwanderer (A2–B1)', hinweis: 'امتحان واحد لمستويَي A2 و B1', seite: 'pruefung-b1-dtz.html', stand: 'dtz-b1-voll-', voll: 12 }
     ] },
     { id: 'b2', lv: 'B2', ar: 'فوق المتوسط', pruef: [
