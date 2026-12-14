@@ -43,3 +43,11 @@
   var n = document.getElementById('anzahl-meinungen');
   if (n && window.HA_MEINUNGEN) n.textContent = window.HA_MEINUNGEN.length + '+';
 })();
+
+// Lernplan-Karte: Wer schon einen Plan hat, macht dort weiter
+(function () {
+  'use strict';
+  var b = document.getElementById('plan-knopf'), p = null;
+  try { p = JSON.parse(localStorage.getItem('ha_plan_v1') || 'null'); } catch (e) {}
+  if (b && p && p.los) b.textContent = window.HA_SPRACHE && HA_SPRACHE.nurDe ? 'Weiter mit Ihrem Plan' : 'تابع خطتك';
+})();

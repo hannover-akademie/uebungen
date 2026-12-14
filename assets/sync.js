@@ -13,7 +13,7 @@
   var konto = lesen('ha_konto');
   if (!konto || !konto.uid || !konto.refreshToken || !konto.verified) return;
 
-  var SCHLUESSEL = ['ha_ws_v1', 'ha_gr_v1', 'ha_tag_v1', 'ha_pr_v1', 'ha_ziel_v1'];   // was gesichert wird (ha_pr_v1 = Prüfungstraining)
+  var SCHLUESSEL = ['ha_ws_v1', 'ha_gr_v1', 'ha_tag_v1', 'ha_pr_v1', 'ha_ziel_v1', 'ha_plan_v1'];   // was gesichert wird (ha_pr_v1 = Prüfungstraining)
   var HASH = 'ha_sync_' + konto.uid;                        // Fingerabdruck des zuletzt gesicherten Stands
   var geladen = false, laeuft = false;
 
@@ -44,6 +44,10 @@
       r.xp = Math.max(zahl(a.xp), zahl(b.xp));
       r.tage = maxMap(a.tage, b.tage);
       r.best = maxMap(a.best, b.best);
+      var p = {}, pa = obj(a.pruef), pb = obj(b.pruef);   // Kapitelprüfungen: besseres Ergebnis gewinnt
+      for (k in pa) if (pa.hasOwnProperty(k)) p[k] = pa[k];
+      for (k in pb) if (pb.hasOwnProperty(k) && (!p[k] || zahl(obj(pb[k]).best) > zahl(obj(p[k]).best))) p[k] = pb[k];
+      if (Object.keys(p).length) r.pruef = p;
       if (a.ton != null) r.ton = a.ton;   // Einstellung des Geräts bleibt
       return r;
     },
@@ -64,6 +68,14 @@
     ha_ziel_v1: function (a, b) {  // gewählte Prüfung + Termin: { ex, datum, t: Zeitstempel } → die neuere Wahl gilt
       a = obj(a); b = obj(b);
       return zahl(b.t) > zahl(a.t) ? b : a;
+    },
+    ha_plan_v1: function (a, b) {   // Lernplan: der neuere Plan gilt; beim selben Plan kommen die Häkchen von beiden Geräten zusammen
+      a = obj(a); b = obj(b);
+      if (zahl(a.neu) !== zahl(b.neu)) { if (!a.los !== !b.los) return a.los ? a : b; return zahl(b.neu) > zahl(a.neu) ? b : a; }
+      var n = zahl(b.t) > zahl(a.t) ? b : a, r = {}, k;
+      for (k in n) if (n.hasOwnProperty(k)) r[k] = n[k];
+      r.done = maxMap(a.done, b.done); r.log = maxMap(a.log, b.log);
+      return r;
     },
     ha_tag_v1: function (a, b) {  // Tagesaufgabe/Serie: { tage: {Datum: 1}, ch: {Datum: richtig+1} } → Maximum je Tag
       a = obj(a); b = obj(b);

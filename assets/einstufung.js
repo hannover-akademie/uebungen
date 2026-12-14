@@ -358,6 +358,12 @@
       c.appendChild(start);
     }
 
+    var pl = el('div', 'anmelden');
+    pl.appendChild(el('h3', null, '🗺️ Ihr Lernplan · خطتك اليومية'));
+    pl.appendChild(el('p', 'ar', 'الآن عرفت مستواك. خذ خطة مجانية تقول لك ماذا تذاكر كل يوم، ومتى تصل إلى المستوى التالي.'));
+    var pa = el('a', 'btn', 'Meinen Plan erstellen · اصنع خطتي'); pa.href = 'lernplan.html'; pl.appendChild(pa);
+    c.appendChild(pl);
+
     var tab = el('div', 'stufen');
     E.stufen.forEach(function (st, i) {
       var s = r.stufen[i];

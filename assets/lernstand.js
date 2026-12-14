@@ -125,6 +125,7 @@
     hero.appendChild(kacheln);
     hero.appendChild(woche());
     app.appendChild(hero);
+    var plan = el('a', 'btn ghost', 'Mein Lernplan: Was lerne ich heute? · خطتي: ماذا أذاكر اليوم؟'); plan.href = 'lernplan.html'; hero.appendChild(plan);
 
     // Tagesaufgabe
     var c1 = el('section', 'card ls-card ls-tages');

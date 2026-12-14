@@ -3,6 +3,31 @@
    Wert = deutscher Text; beginnt der Wert mit „<“, wird er als HTML eingesetzt (nur eigene, feste Texte).
    Muss VOR assets/sprache.js im <head> geladen werden. Neue Texte auf den öffentlichen Seiten hier ergänzen. */
 window.HA_SPRACHE_DE = {
+  // ---------- Lernplan (lernplan.html + Karte auf der Startseite) ----------
+  'خطتك لتعلّم الألمانية يومًا بيوم | أكاديمية هانوفر': 'Ihr Lernplan für Deutsch, Tag für Tag | Hannover Sprachakademie',
+  'تائه ولا تعرف من أين تبدأ؟': 'Sie wissen nicht, wo Sie anfangen sollen?',
+  'أجب عن أربعة أسئلة، وخذ خطة يومية تمشي عليها خطوة بخطوة. مجانًا ومن دون تسجيل.': 'Beantworten Sie vier Fragen und bekommen Sie einen Tagesplan, Schritt für Schritt. Kostenlos und ohne Anmeldung.',
+  'اصنع خطتك الآن': 'Jetzt Plan erstellen',
+  'أجب عن أربعة أسئلة، وخذ خطتك: ماذا تذاكر اليوم، وماذا بعده، ومتى تصل إلى المستوى الذي تريده.': 'Beantworten Sie vier Fragen und bekommen Sie Ihren Plan: was Sie heute lernen, was danach kommt und wann Sie Ihr Niveau erreichen.',
+  'غيّر وقت الدراسة': 'Lernzeit ändern',
+  'خمس قواعد تجعل الخطة تنجح': 'Fünf Regeln, mit denen der Plan klappt',
+  'كل يوم قليل أفضل من يوم طويل': 'Lieber jeden Tag ein wenig',
+  'عشرون دقيقة يوميًا أفضل من ثلاث ساعات يوم الجمعة.': 'Zwanzig Minuten am Tag sind besser als drei Stunden am Wochenende.',
+  'راجع قبل أن تتعلّم الجديد': 'Erst wiederholen, dann Neues',
+  'الموقع يعيد لك كل كلمة قبل أن تنساها.': 'Die Website zeigt Ihnen jedes Wort wieder, bevor Sie es vergessen.',
+  'تكلّم من اليوم الأول': 'Vom ersten Tag an sprechen',
+  'بصوت مسموع، ولو كنت وحدك.': 'Laut, auch wenn Sie allein sind.',
+  'لا تنتقل قبل 80٪': 'Erst mit 80 % weitergehen',
+  'إن حصلت على أقل، فأعد التدريب يومين ثم أعد الاختبار.': 'Bei weniger üben Sie noch zwei Tage und machen den Test noch einmal.',
+  'فاتك يوم؟ أكمل من حيث توقّفت': 'Einen Tag verpasst? Einfach weitermachen',
+  'لا تتراكم عليك المهام، ويتحرّك الموعد معك.': 'Die Aufgaben sammeln sich nicht an, das Datum verschiebt sich mit.',
+  'أسبوعك القادم': 'Ihre nächste Woche',
+  'ما لا تستطيع الخطة أن تفعله وحدها': 'Was der Plan allein nicht kann',
+  'الكلمات والقواعد والاستماع تتعلّمها وحدك. أمّا الكلام بطلاقة فيحتاج إلى من يسمعك ويصحّح لك. ساعة أو ساعتان في الأسبوع مع محاضر تصنعان الفرق.': 'Wörter, Grammatik und Hören lernen Sie allein. Für fließendes Sprechen brauchen Sie jemanden, der zuhört und korrigiert. Ein bis zwei Stunden pro Woche mit einer Lehrkraft machen den Unterschied.',
+  'هل تريد من يمشي معك؟': 'Möchten Sie Begleitung?',
+  'في دورات الأكاديمية تسير على الطريق نفسه مع محاضر ومجموعة صغيرة.': 'In unseren Kursen gehen Sie denselben Weg mit einer Lehrkraft und einer kleinen Gruppe.',
+  'الموعد تقديري، وقد حُسب وفق أرقام معهد جوته لعدد الساعات في كل مستوى. سرعتك قد تختلف.': 'Das Datum ist eine Schätzung nach den Stundenangaben des Goethe-Instituts. Ihr Tempo kann anders sein.',
+  'ابدأ خطة جديدة': 'Neuen Plan beginnen',
   // ---------- Seitentitel ----------
   'أكاديمية هانوفر لتعليم اللغة الألمانية | Hannover Sprachakademie': 'Hannover Sprachakademie – Deutschkurse online A1–C1',
   'من نحن | أكاديمية هانوفر': 'Über uns | Hannover Sprachakademie',

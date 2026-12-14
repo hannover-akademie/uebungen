@@ -1,0 +1,176 @@
+/* Hannover Sprachakademie – „Mein Lernplan“ (lernplan.html). Nur die Bereiche #lp-start und #lp-plan; Menü und Fußzeile bleiben unberührt. */
+body.lp { --navy: #12355b; --tief: #0d2440; --gold: #ffc72c; --linie: #dfe6ef; --grau: #54647a; --flaeche: #f4f7fb; background: #fff; overflow-x: clip; }
+#lp-start[hidden], #lp-plan[hidden] { display: none; }
+:where(#lp-start,#lp-plan), :where(#lp-start,#lp-plan) *, :where(#lp-start,#lp-plan) *::before { box-sizing: border-box; min-width: 0; }
+:where(#lp-start,#lp-plan) { font-size: 16px; line-height: 1.75; color: #1b2b40; }
+:where(#lp-start,#lp-plan) bdi[lang=de],:where(#lp-start,#lp-plan) [lang=de] {font-family:Nunito,Cairo,sans-serif}
+:where(#lp-start,#lp-plan) h1,:where(#lp-start,#lp-plan) h2 {color:var(--navy);line-height:1.3;margin:0}
+:where(#lp-start,#lp-plan) h2 {font-size:clamp(22px,3.4vw,30px);font-weight:800}
+:where(#lp-start,#lp-plan) p {margin:0}
+:where(#lp-start,#lp-plan) button {font:inherit;color:inherit;cursor:pointer}
+:where(#lp-start,#lp-plan) a {color:#1f4e80}
+:where(#lp-start,#lp-plan) :focus-visible {outline:3px solid #2f7ed8;outline-offset:2px}
+:where(#lp-start,#lp-plan) .br {max-width:1180px;margin:0 auto;padding-inline:18px}
+:where(#lp-start,#lp-plan) svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lp .kopf {position:relative;background:var(--tief);min-height:100svh;display:grid;align-items:center;padding:40px 0}
+.lp .kopf::after {content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(10,28,52,.9),rgba(10,28,52,.55) 60%,rgba(10,28,52,.3))}
+.lp .kopf .br {position:relative;z-index:1;display:grid;grid-template-columns:1fr minmax(0,560px);gap:48px;align-items:center;width:100%}
+.lp .kopf h1 {color:#fff;font-size:clamp(32px,5vw,52px);font-weight:800}
+.lp .kopf .text p {color:#e4ecf6;font-size:18px;margin-top:14px;max-width:30em}
+:where(#lp-start,#lp-plan) #lp-karte {background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(5,18,38,.35)}
+:where(#lp-start,#lp-plan) #lp-karte h2 {margin-bottom:14px}
+:where(#lp-start,#lp-plan) .fort {display:flex;gap:6px;margin-bottom:18px}
+:where(#lp-start,#lp-plan) .fort i {flex:1;height:5px;border-radius:9px;background:var(--linie)}
+:where(#lp-start,#lp-plan) .fort i.an {background:var(--gold)}
+:where(#lp-start,#lp-plan) .gitter {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+:where(#lp-start,#lp-plan) .stufen {grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+:where(#lp-start,#lp-plan) .reihe {display:flex;flex-wrap:wrap;gap:8px}
+:where(#lp-start,#lp-plan) .wahl {display:block;text-align:start;background:#fff;border:2px solid var(--linie);border-radius:14px;padding:12px 14px;min-height:56px}
+:where(#lp-start,#lp-plan) .wahl b {display:block;color:var(--navy);line-height:1.5}
+:where(#lp-start,#lp-plan) .wahl span {font-size:14px;color:var(--grau)}
+:where(#lp-start,#lp-plan) .wahl:hover {border-color:#9db4cf}
+:where(#lp-start,#lp-plan) .wahl.an {border-color:var(--navy);background:#eef4fb}
+:where(#lp-start,#lp-plan) .stufen .wahl {text-align:center}
+:where(#lp-start,#lp-plan) .stufen b {font-size:22px}
+:where(#lp-start,#lp-plan) .kl {min-height:46px;padding:8px 14px;text-align:center}
+:where(#lp-start,#lp-plan) .klein {margin-top:14px;font-size:15px;color:var(--grau)}
+:where(#lp-start,#lp-plan) .rat {background:#fff6dc;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+:where(#lp-start,#lp-plan) .feld {font-weight:700;margin:14px 0 6px}
+:where(#lp-start,#lp-plan) .vorschau {margin-top:18px;font-size:18px}
+:where(#lp-start,#lp-plan) .vorschau b {color:var(--navy)}
+:where(#lp-start,#lp-plan) .haupt {display:inline-block;background:var(--gold);color:var(--tief);border:0;border-radius:999px;font-weight:800;padding:11px 28px;margin-top:16px;min-height:48px;text-decoration:none}
+:where(#lp-start,#lp-plan) .haupt:hover {background:#ffd45a}
+:where(#lp-start,#lp-plan) .zurueck,:where(#lp-start,#lp-plan) .alles {background:none;border:0;color:#1f4e80;text-decoration:underline;padding:12px;min-height:44px}
+:where(#lp-start,#lp-plan) .pkopf {background:var(--navy);color:#fff;padding:26px 0 34px}
+:where(#lp-start,#lp-plan) .pkopf .br {display:grid;grid-template-columns:1fr auto;gap:8px 40px;align-items:end}
+:where(#lp-start,#lp-plan) .pkopf h1 {color:#fff;font-size:clamp(30px,5vw,48px);font-weight:800}
+:where(#lp-start,#lp-plan) #lp-hebel {color:#cfe0f5;margin-top:6px}
+:where(#lp-start,#lp-plan) #lp-hebel b {color:var(--gold)}
+:where(#lp-start,#lp-plan) #lp-ankunft b {display:block;font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--gold);line-height:1.2}
+:where(#lp-start,#lp-plan) #lp-ankunft span {color:#cfe0f5;font-size:15px}
+:where(#lp-start,#lp-plan) .netz {background:var(--flaeche);border-bottom:1px solid var(--linie);padding:22px 0}
+:where(#lp-start,#lp-plan) #lp-linie {display:flex;align-items:flex-start}
+:where(#lp-start,#lp-plan) .ab {flex:1 1 0;background:none;border:0;padding:8px 0;text-align:start;border-radius:12px}
+:where(#lp-start,#lp-plan) .schild {display:inline-block;background:var(--f);color:#fff;font-weight:800;border-radius:8px;padding:1px 12px;font-size:17px}
+:where(#lp-start,#lp-plan) .gleis {position:relative;display:flex;justify-content:space-around;align-items:center;height:30px;margin:8px 0 4px}
+:where(#lp-start,#lp-plan) .gleis::before,:where(#lp-start,#lp-plan) .gleis i {content:"";position:absolute;inset-inline-start:0;height:8px;top:11px}
+:where(#lp-start,#lp-plan) .gleis::before {width:100%;background:var(--f);opacity:.28}
+:where(#lp-start,#lp-plan) .gleis i {width:var(--p);background:var(--f)}
+:where(#lp-start,#lp-plan) .gleis em {position:relative;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--f)}
+:where(#lp-start,#lp-plan) .gleis em.ok {background:var(--f)}
+:where(#lp-start,#lp-plan) .gleis em.hier {width:24px;height:24px;border:5px solid var(--navy);background:var(--gold);flex:none}
+:where(#lp-start,#lp-plan) .ab small {color:var(--grau);font-size:14px}
+:where(#lp-start,#lp-plan) .ab.an small {color:var(--navy);font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px;text-decoration-color:var(--f)}
+:where(#lp-start,#lp-plan) .endstation {flex:none;text-align:center;padding-top:34px;padding-inline-start:4px}
+:where(#lp-start,#lp-plan) .endstation b {display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--navy);color:var(--gold);font-size:19px;margin-bottom:2px}
+:where(#lp-start,#lp-plan) .endstation small {color:var(--grau);font-size:14px}
+:where(#lp-start,#lp-plan) .ab+.endstation {margin-top:-2px}
+:where(#lp-start,#lp-plan) .zwei {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;padding-block:44px;align-items:start}
+:where(#lp-start,#lp-plan) .hkopf {display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}
+:where(#lp-start,#lp-plan) .hkopf p {color:var(--grau)}
+:where(#lp-start,#lp-plan) .ring {flex:none;width:68px;height:68px;border-radius:50%;background:conic-gradient(#1d9a5b var(--r),var(--linie) 0);display:grid;place-items:center}
+:where(#lp-start,#lp-plan) .ring b {width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--navy);direction:ltr}
+:where(#lp-start,#lp-plan) ul {list-style:none;margin:0;padding:0}
+:where(#lp-start,#lp-plan) .auf {display:grid;grid-template-columns:auto auto 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--linie)}
+:where(#lp-start,#lp-plan) .auf small {color:var(--grau);font-size:14px;display:block;line-height:1.4}
+:where(#lp-start,#lp-plan) .auf b {color:var(--navy);display:block;line-height:1.55}
+:where(#lp-start,#lp-plan) .auf div span {font-size:15px;color:var(--grau)}
+:where(#lp-start,#lp-plan) .haken {width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
+:where(#lp-start,#lp-plan) .haken::before {content:"";width:28px;height:28px;border-radius:50%;border:2.5px solid #9db0c7;background:#fff;display:grid;place-items:center;color:#fff;font:700 16px/1 sans-serif}
+:where(#lp-start,#lp-plan) .ok .haken::before {content:"✓";background:#1d9a5b;border-color:#1d9a5b}
+:where(#lp-start,#lp-plan) .auf.ok b {color:var(--grau)}
+:where(#lp-start,#lp-plan) .aic {display:grid;place-items:center;width:40px;height:40px;border-radius:12px;flex:none}
+:where(#lp-start,#lp-plan) .a-w {background:#fff2cc;color:#7a5600}
+:where(#lp-start,#lp-plan) .a-g {background:#e5eefb;color:#1f4e9c}
+:where(#lp-start,#lp-plan) .a-h {background:#ddf3f1;color:#0b6a6a}
+:where(#lp-start,#lp-plan) .a-s {background:#fde6e2;color:#a5361f}
+:where(#lp-start,#lp-plan) .a-c {background:#ece4fa;color:#5a2fa8}
+:where(#lp-start,#lp-plan) .a-p {background:#dff3e6;color:#14693c}
+:where(#lp-start,#lp-plan) .a-r {background:#e9edf3;color:#33475f}
+:where(#lp-start,#lp-plan) .los {background:var(--navy);color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-weight:700}
+:where(#lp-start,#lp-plan) .los:hover {background:#1f4e80}
+:where(#lp-start,#lp-plan) .geschafft {background:#e7f6ed;border-radius:16px;padding:18px;margin-top:12px}
+:where(#lp-start,#lp-plan) .geschafft .haupt {display:block}
+:where(#lp-start,#lp-plan) .regeln {background:var(--flaeche);border-radius:22px;padding:24px}
+:where(#lp-start,#lp-plan) .regeln h2 {font-size:22px;margin-bottom:8px}
+:where(#lp-start,#lp-plan) .regeln li {padding:11px 0;border-top:1px solid var(--linie)}
+:where(#lp-start,#lp-plan) .regeln li:first-child {border:0}
+:where(#lp-start,#lp-plan) .regeln b {display:block;color:var(--navy)}
+:where(#lp-start,#lp-plan) .regeln span {font-size:15px;color:var(--grau)}
+:where(#lp-start,#lp-plan) .band {background:var(--flaeche);padding:44px 0}
+:where(#lp-start,#lp-plan) #lp-woche {display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:18px}
+:where(#lp-start,#lp-plan) .tag {background:#fff;border:1px solid var(--linie);border-radius:16px;padding:14px}
+:where(#lp-start,#lp-plan) .tag.jetzt {border:2px solid var(--navy)}
+:where(#lp-start,#lp-plan) .tag.frei {background:none;border-style:dashed}
+:where(#lp-start,#lp-plan) .tag>b {color:var(--navy)}
+:where(#lp-start,#lp-plan) .tag p,:where(#lp-start,#lp-plan) .tag li {font-size:14px;line-height:1.55}
+:where(#lp-start,#lp-plan) .tag li {display:flex;gap:8px;padding-top:9px}
+:where(#lp-start,#lp-plan) .tag p {color:var(--grau);padding-top:8px}
+:where(#lp-start,#lp-plan) .tag .aic {width:24px;height:24px;border-radius:7px}
+:where(#lp-start,#lp-plan) .tag svg {width:14px;height:14px}
+:where(#lp-start,#lp-plan) .stbl {padding-block:44px}
+:where(#lp-start,#lp-plan) #lp-stationen {margin-top:16px;position:relative}
+:where(#lp-start,#lp-plan) .st summary {display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding:13px 0;cursor:pointer;list-style:none;position:relative}
+:where(#lp-start,#lp-plan) .st summary::-webkit-details-marker {display:none}
+:where(#lp-start,#lp-plan) .st {position:relative;display:flow-root}
+:where(#lp-start,#lp-plan) .st::before {content:"";position:absolute;inset-inline-start:18px;top:0;bottom:0;width:8px;background:var(--f)}
+:where(#lp-start,#lp-plan) .st:first-child::before {top:36px;border-radius:8px 8px 0 0}
+:where(#lp-start,#lp-plan) .st:last-child::before {bottom:auto;height:36px}
+:where(#lp-start,#lp-plan) .punkt {position:relative;width:44px;height:44px;border-radius:50%;background:#fff;border:4px solid var(--f);display:grid;place-items:center;font:800 17px Nunito,sans-serif;color:var(--navy)}
+:where(#lp-start,#lp-plan) .ok .punkt {background:var(--f);color:#fff}
+:where(#lp-start,#lp-plan) .ok .punkt::before {content:"✓"}
+:where(#lp-start,#lp-plan) .hier .punkt {background:var(--gold);border-color:var(--navy)}
+:where(#lp-start,#lp-plan) .stx b {display:block;color:var(--navy);font-size:18px;text-align:right}
+:where(#lp-start,#lp-plan) .stx span {color:var(--grau);font-size:15px}
+:where(#lp-start,#lp-plan) .std {color:var(--grau);font-size:14px;text-align:end}
+:where(#lp-start,#lp-plan) .std em {display:block;font-style:normal;font-weight:800;background:var(--gold);color:var(--tief);border-radius:99px;padding:0 12px}
+:where(#lp-start,#lp-plan) .inh {margin-inline-start:60px;background:var(--flaeche);border-radius:14px;padding:14px 18px;margin-bottom:12px;font-size:15px}
+:where(#lp-start,#lp-plan) .inh p+p {margin-top:6px}
+:where(#lp-start,#lp-plan) .inh strong {color:var(--navy);display:block}
+:where(#lp-start,#lp-plan) .inh [dir=ltr] {display:block;text-align:right}
+:where(#lp-start,#lp-plan) .sprung {margin-top:10px;background:#fff;border:2px solid var(--navy);border-radius:999px;padding:7px 18px;min-height:44px;font-weight:700;color:var(--navy)}
+:where(#lp-start,#lp-plan) .hilf {background:var(--navy);color:#e4ecf6;padding:46px 0}
+:where(#lp-start,#lp-plan) .hilf .br {display:grid;grid-template-columns:1fr 1fr;gap:40px}
+:where(#lp-start,#lp-plan) .hilf h2 {color:#fff;margin-bottom:8px}
+
+
+@media(max-width:900px) {
+.lp .kopf .br {grid-template-columns:1fr;gap:24px}
+.lp .kopf::after {background:rgba(10,28,52,.68)}
+:where(#lp-start,#lp-plan) .zwei,:where(#lp-start,#lp-plan) .hilf .br {grid-template-columns:1fr}
+:where(#lp-start,#lp-plan) .pkopf .br {grid-template-columns:1fr}
+:where(#lp-start,#lp-plan) #lp-woche {display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+:where(#lp-start,#lp-plan) .tag {flex:0 0 230px;scroll-snap-align:start}
+}
+
+@media(max-width:600px) {
+:where(#lp-start,#lp-plan) #lp-karte {padding:18px}
+.lp .kopf {align-items:start;padding:28px 0}
+.lp .kopf .text p {font-size:16px}
+:where(#lp-start,#lp-plan) #lp-linie {flex-wrap:wrap}
+:where(#lp-start,#lp-plan) .ab {flex:1 0 100%}
+:where(#lp-start,#lp-plan) .endstation {display:flex;align-items:center;gap:10px;padding-top:8px}
+:where(#lp-start,#lp-plan) .ab small {display:inline}
+:where(#lp-start,#lp-plan) .auf {grid-template-columns:44px 1fr auto;gap:10px}
+:where(#lp-start,#lp-plan) .auf .aic {display:none}
+:where(#lp-start,#lp-plan) .los {padding:9px 15px}
+:where(#lp-start,#lp-plan) .st summary {gap:12px}
+:where(#lp-start,#lp-plan) .std em {padding:0 8px}
+:where(#lp-start,#lp-plan) .inh {margin-inline-start:56px}
+}
+
+
+.lp .kopf { background: var(--tief) url(bg/rathaus-see.jpg) 50% 40% / cover; min-height: calc(100svh - 72px); }
+:where(#lp-start,#lp-plan) .zeit { background: none; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 6px 18px; min-height: 44px; color: #fff; margin-top: 14px; }
+:where(#lp-start,#lp-plan) .zeit:hover { background: rgba(255,255,255,.12); }
+:where(#lp-start,#lp-plan) .hinw { color: var(--grau); font-size: 15px; border-top: 1px solid var(--linie); padding-top: 14px; }
+:where(#lp-start,#lp-plan) .geschafft .alles { display: block; }
+:where(#lp-start,#lp-plan) .konto { display: flex; align-items: center; gap: 18px; border: 2px solid var(--gold); border-radius: 18px; padding: 16px 20px; margin-top: 22px; }
+:where(#lp-start,#lp-plan) .konto p { flex: 1; font-size: 15px; } :where(#lp-start,#lp-plan) .konto b { display: block; color: var(--navy); font-size: 17px; } :where(#lp-start,#lp-plan) .konto .haupt { margin: 0; flex: none; }
+:where(#lp-start,#lp-plan) .fuss { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 20px; padding-block: 20px; font-size: 14px; color: var(--grau); }
+.lp .s-credits { padding: 0 18px 14px; margin: 0; text-align: center; }
+[dir="ltr"] .lp .stx b, [dir="ltr"] .lp .inh [dir="ltr"] { text-align: left; }
+[dir="ltr"] .lp .kopf::after { background: linear-gradient(to right, rgba(10,28,52,.9), rgba(10,28,52,.55) 60%, rgba(10,28,52,.3)); }
+@media (max-width: 600px) { :where(#lp-start,#lp-plan) .konto { display: block; } :where(#lp-start,#lp-plan) .konto .haupt { margin-top: 12px; } .lp .kopf { min-height: 0; } }
+
+:where(#lp-start,#lp-plan) .punkt { align-self: start; }
