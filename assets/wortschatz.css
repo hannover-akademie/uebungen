@@ -544,3 +544,16 @@ body.ws::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-e
 body.ws.ws-im-spiel { background: transparent; }
 body.ws.ws-im-spiel::before { background: linear-gradient(180deg, rgba(234,241,251,.86), rgba(244,246,251,.93)), url(bg/hannover-uni-oben.jpg) center 60% / cover no-repeat; }
 .ws-weg .ws-knoten .info { background: rgba(255,255,255,.88); }
+/* Ergebnis nach einer Station: Leiste unten auf der Karte (18.12.2026) */
+.ws-ergebnis { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; width: min(640px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; background: #fff; border: 2px solid var(--ok); border-radius: 18px; padding: 12px 14px; box-shadow: 0 14px 34px rgba(18,53,91,.25); animation: ws-hoch-mitte .35s ease; }
+@keyframes ws-hoch-mitte { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translateX(-50%); } }
+.ws-ergebnis .txt { flex: 1; min-width: 0; }
+.ws-ergebnis .txt b { display: block; color: var(--ok); font-size: 17px; }
+.ws-ergebnis .txt small { display: block; color: var(--text); font-size: 13.5px; line-height: 1.5; }
+.ws-ergebnis .ws-los { font-size: 16px; padding: 10px 16px; white-space: nowrap; }
+.ws-ergebnis-x { border: 0; background: none; font-size: 18px; color: var(--muted); cursor: pointer; padding: 4px; }
+.ws-knoten.gerade .kreis { animation: ws-pop .6s ease .3s both; }
+@media (max-width: 600px) { .ws-ergebnis { flex-wrap: wrap; bottom: 10px; } .ws-ergebnis .ws-los { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .ws-ergebnis, .ws-knoten.gerade .kreis { animation: none; } }
+.ws-erg-offen .hw-blase { display: none !important; }
+@media (max-width: 600px) { .ws-ergebnis .txt { flex: 1 1 calc(100% - 44px); } .ws-ergebnis .ws-los { flex: 1 1 100%; } }

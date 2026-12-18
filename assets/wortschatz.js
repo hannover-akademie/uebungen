@@ -19,7 +19,7 @@
   function arEl(tag, cls, text) { var e = el(tag, (cls ? cls + ' ' : '') + 'ar', text); e.dir = 'rtl'; return e; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function zufall(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function leeren(e) { if (e === app) document.body.classList.remove('ws-im-spiel'); while (e.firstChild) e.removeChild(e.firstChild); }
+  function leeren(e) { if (e === app) { document.body.classList.remove('ws-im-spiel'); var l = document.querySelector('.ws-ergebnis'); if (l) l.remove(); document.body.classList.remove('ws-erg-offen'); } while (e.firstChild) e.removeChild(e.firstChild); }
   function nachOben() { window.scrollTo(0, 0); }
   var TYP = { n: ['Nomen', 'اسم'], v: ['Verb', 'فعل'], x: ['Wort', 'كلمة'], z: ['Zahl', 'عدد'], w: ['Wendung', 'عبارة'] };
   var PERS = [['ich', 'ich'], ['du', 'du'], ['er', 'er/sie'], ['Sie', 'Sie']];
@@ -29,6 +29,17 @@
   var S = (function () { try { var j = JSON.parse(localStorage.getItem(KEY) || '{}'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } })();
   S.w = S.w || {}; S.xp = S.xp || 0; S.tage = S.tage || {}; S.best = S.best || {}; S.st = S.st || {};
   if (S.ton == null) S.ton = true;
+  var ansicht = null, ansichtD = null;   // 'weg' | 'uebersicht' | null (Übung, Wörterbuch …)
+  window.HA_SYNC_NEU_LADEN = false;
+  window.addEventListener('ha-sync', function () {
+    try {
+      var konto = JSON.parse(localStorage.getItem(KEY) || '{}'), m = window.HA_SYNC && window.HA_SYNC._t && window.HA_SYNC._t.mischen.ha_ws_v1;
+      if (!m) return;
+      var ton = S.ton; S = m(S, konto); S.w = S.w || {}; S.tage = S.tage || {}; S.best = S.best || {}; S.st = S.st || {}; S.xp = S.xp || 0; S.ton = ton;
+      speichern(); obenStats();
+      if (ansicht === 'weg' && ansichtD) kapitelSeite(ansichtD);
+    } catch (e) {}
+  });
   function speichern() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function heute(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function dKey(D) { return D.kurs + '-' + D.k; }
@@ -269,8 +280,9 @@
     sitzung(D, 'Station ' + s.nr + ' · ' + s.titel, stationItems(D, s), { station: s, stationen: SS, neu: function () { stationStart(D, SS, s); } });
   }
 
-  function kapitelSeite(D) {
-    leeren(app); obenStats(); nachOben(); document.onkeydown = null; window.onresize = null;
+  function kapitelSeite(D, erg) {
+    leeren(app); obenStats(); document.onkeydown = null; window.onresize = null; ansicht = 'weg'; ansichtD = D;
+    if (!erg) nachOben();
     var K = kursInfo(D.kurs) || { name: D.kurs.toUpperCase() };
     document.title = 'Wortschatz Kapitel ' + D.k + ': ' + D.titel + ' – ' + K.name + ' | Hannover Sprachakademie';
     auswahl = {}; D.gruppen.forEach(function (g, i) { auswahl[i] = true; });
@@ -334,7 +346,19 @@
     }
     linie(); window.onresize = linie;
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(linie);
-    if (akt && fertigN) setTimeout(function () { var k = knoten[akt.i]; if (k && k.scrollIntoView) k.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
+    if (erg) {
+      var fertigK = knoten[erg.station.i]; if (fertigK) fertigK.classList.add('gerade');
+      var n = sterneVon(erg.pz), st3 = '';
+      for (var z = 0; z < 3; z++) st3 += z < n ? '★' : '☆';
+      var leiste = el('div', 'ws-ergebnis'); leiste.setAttribute('role', 'status');
+      var txt = add(el('div', 'txt'), el('b', null, '✓ Station ' + erg.station.nr + ' · ' + erg.pz + ' %  ' + st3),
+        arEl('small', null, 'أحسنت! أنهيت المحطة ' + erg.station.nr + (erg.xp > 0 ? ' (+' + erg.xp + ' XP)' : '') + (erg.fehler ? '. الكلمات التي أخطأت فيها (' + erg.fehler + ') تعود إليك للمراجعة.' : '.')));
+      var nxt = akt ? btn('ws-los', '▶  Station ' + akt.nr, function () { leiste.remove(); stationStart(D, SS, akt); }) : btn('ws-los', '🏆  Prüfung · الامتحان', function () { leiste.remove(); M.pruefung.start(); });
+      add(leiste, txt, btn('ws-ergebnis-x', '✕', function () { leiste.remove(); document.body.classList.remove('ws-erg-offen'); }), nxt);
+      document.body.appendChild(leiste); document.body.classList.add('ws-erg-offen');
+      if (erg.pz >= 80) konfetti();
+    }
+    if (akt && (fertigN || erg)) setTimeout(function () { var k = knoten[akt.i]; if (k && k.scrollIntoView) k.scrollIntoView({ block: 'center', behavior: erg ? 'smooth' : 'auto' }); }, erg ? 500 : 350);
 
     // ----- Mehr: Wörterbuch, Sprechen, alle Übungsarten -----
     var mehr = add(el('section', 'ws-mehr'), add(el('div', 'ws-sec-titel'), el('h2', null, 'Mehr üben · تدريب إضافي')));
@@ -460,7 +484,7 @@
   //  Sitzung
   // =====================================================================
   function sitzung(D, titel, items, opt) {
-    leeren(app); nachOben(); obenStats(); document.body.classList.add('ws-im-spiel');
+    leeren(app); nachOben(); obenStats(); document.body.classList.add('ws-im-spiel'); ansicht = null;
     var queue = items.slice(), pos = 0, erste = items.length, wertung = [], fehler = [], wiederholt = {}, start = Date.now(), xp0 = S.xp, combo = 0;
     window.onresize = null;
     var box = el('div', 'ws-sitzung');
@@ -511,7 +535,10 @@
       var sum = wertung.reduce(function (a, b) { return a + b; }, 0), pz = wertung.length ? Math.round(sum / wertung.length * 100) : 0;
       if (opt.test) { var alt = S.best[dKey(D)]; if (alt == null || pz > alt) S.best[dKey(D)] = pz; xpPlus(pz >= 90 ? 50 : pz >= 75 ? 25 : 0); speichern(); }
       var erstmals = false;
-      if (opt.station) { var sk = opt.station.key; erstmals = S.st[sk] == null; if (erstmals || pz > S.st[sk]) S.st[sk] = pz; if (erstmals) xpPlus(20); speichern(); }
+      if (opt.station) { var sk = opt.station.key; erstmals = S.st[sk] == null; if (erstmals || pz > S.st[sk]) S.st[sk] = pz; if (erstmals) xpPlus(20); speichern();
+        var fw0 = {}; fehler.forEach(function (f) { if (f.w) fw0[f.w.de] = 1; });
+        ton('ende'); return kapitelSeite(D, { station: opt.station, pz: pz, xp: S.xp - xp0, erstmals: erstmals, fehler: Object.keys(fw0).length });
+      }
       obenStats(); leeren(buehne); ton('ende');
       var e = el('div', 'ws-ende');
       var sterne = pz >= 90 ? 3 : pz >= 70 ? 2 : pz >= 50 ? 1 : 0, sd = el('div', 'ws-sterne');
@@ -1446,5 +1473,5 @@
       if (!D) { leeren(app); app.appendChild(add(el('section', 'card'), el('h2', null, 'Dieses Kapitel kommt bald.'), arEl('p', null, 'هذا الدرس سيتوفر قريبًا.'))); return; }
       kapitelSeite(D);
     });
-  } else uebersicht();
+  } else { ansicht = 'uebersicht'; uebersicht(); }
 })();
