@@ -61,8 +61,9 @@
     c.appendChild(info);
     c.appendChild(el('p', 'ar', 'تبدأ من المرحلة المناسبة لما درسته من قبل، وكل مرحلة أصعب من التي قبلها حتى C1. في كل مرحلة 30 سؤالًا: قراءة واستماع وتراكيب لغوية ونص بكلمات ناقصة، ولكل مرحلة وقت محدّد. إذا كانت المرحلة صعبة عليك يختبرك النظام في المرحلة التي قبلها أو ينتهي هذا الجزء، وهذا أمر طبيعي. بعد ذلك تتحدّث قليلًا (تسجيل بالميكروفون) وتكتب نصًّا قصيرًا أو أكثر، ثم تظهر لك نتيجتك والدورة المناسبة لك. المدة: من ساعة إلى ثلاث ساعات تقريبًا حسب مستواك. أجب وحدك من دون قاموس أو مترجم، لتكون النتيجة دقيقة.'));
     c.appendChild(el('p', 'ar', '🎧 في جزء الاستماع ستسمع تسجيلات صوتية، فشغّل الصوت أو استخدم السمّاعات. 🎤 وفي جزء التحدّث تحتاج إلى ميكروفون (الهاتف يكفي).'));
+    if (window.HA_GAST) c.appendChild(el('p', 'ar', '✨ يمكنك بدء الاختبار الآن دون حساب. ولرؤية نتيجتك في النهاية تسجّل الدخول أو تنشئ حسابًا مجانيًا في دقيقة واحدة.'));
     c.appendChild(el('p', null, 'Ihr vollständiger Name:'));
-    var inp = el('input'); inp.type = 'text'; inp.placeholder = 'Vorname Nachname'; inp.autocomplete = 'name'; inp.maxLength = 80; inp.value = state.name || '';
+    var inp = el('input'); inp.type = 'text'; inp.placeholder = 'Vorname Nachname'; inp.autocomplete = 'name'; inp.maxLength = 80; inp.value = state.name || (window.HA_KONTO && HA_KONTO.name) || '';
     c.appendChild(inp);
     c.appendChild(el('p', null, 'Ihre Telefonnummer / WhatsApp (freiwillig):'));
     var tel = el('input'); tel.type = 'text'; tel.placeholder = 'z. B. 0176 12345678'; tel.autocomplete = 'tel'; tel.inputMode = 'tel'; tel.maxLength = 25; tel.value = state.tel || '';
@@ -338,7 +339,58 @@
   var LV_AR = { 'unter A1': 'مبتدئ (لم تبلغ A1 بعد)', A1: 'A1 (مبتدئ)', A2: 'A2 (أساسي)', B1: 'B1 (متوسط)', B2: 'B2 (فوق المتوسط)', C1: 'C1 (متقدم)' };
   function kursAr(code) { return code === 'C1+' ? 'دورة تحضيرية لامتحان C1 أو دورة C2' : 'دورة ' + code; }
 
+  // Gäste (ohne Anmeldung, siehe konto.js): Ergebnis erst nach Anmeldung; danach kehrt konto.html hierher zurück.
+  function renderGesperrt() {
+    HA.stopAudio();
+    progress('Fertig', 100);
+    app.innerHTML = '';
+    var c = el('section', 'card result');
+    c.appendChild(el('h2', null, '✓ Test abgeschlossen'));
+    c.appendChild(el('p', 'ar', 'أحسنت، انتهيت من الاختبار، ونتيجتك جاهزة.'));
+    var box = el('div', 'anmelden');
+    box.appendChild(el('h3', null, '🔒 Ihr Ergebnis · نتيجتك'));
+    box.appendChild(el('p', 'ar', 'سجّل الدخول أو أنشئ حسابًا مجانيًا في دقيقة واحدة، وستظهر لك نتيجتك فورًا: مستواك، والدورة المناسبة لك، وتصحيح ما كتبته. الحساب نفسه يفتح لك أيضًا كل التمارين المجانية على الموقع.'));
+    var b = el('a', 'btn gold', 'Anmelden und Ergebnis sehen · سجّل الدخول وشاهد نتيجتي');
+    b.href = 'konto.html?weiter=' + encodeURIComponent('einstufung.html');
+    box.appendChild(b);
+    box.appendChild(el('p', 'ar', 'لا تقلق: نتيجتك محفوظة على هذا الجهاز وفي الأكاديمية، فلن تحتاج إلى إعادة الاختبار.'));
+    c.appendChild(box);
+    app.appendChild(c);
+    top();
+  }
+
+  // Kursangebot zum Ergebnis (Preise aus assets/kurse-daten.js, Buchung auf der Hauptseite)
+  var BUCHEN = { A1: 'a1-beginner', A2: 'a2-elementary', B1: 'b1-intermediate', B2: 'B2', C1: 'c1-fortgeschrittene' };
+  function zahl(n) { return Number(n).toLocaleString('en-US'); }
+  function angebot(r) {
+    var lv = r.niveau === 'unter A1' ? 'A1' : String(r.code || '').slice(0, 2);
+    var teil = String(r.code || '');
+    var K = (window.HA_KURSE && window.HA_KURSE.liste) || [];
+    var kurs = null;
+    K.forEach(function (x) { if (!kurs && (x.lv === teil || x.lv === lv)) kurs = x; });
+    if (!kurs && /^(B2|C1)/.test(lv)) K.forEach(function (x) { if (!kurs && x.lv.indexOf(lv) === 0) kurs = x; });
+    var box = el('div', 'anmelden');
+    box.appendChild(el('h3', null, '🎁 Ihr Kursangebot · عرض التسجيل'));
+    if (r.code === 'C1+' || !BUCHEN[lv] || !kurs) {
+      box.appendChild(el('p', 'ar', 'مستواك متقدّم جدًّا. تواصل مع المحاضر عبر واتساب، وسيقترح عليك الدورة أو التحضير المناسب لامتحانك.'));
+      return box;
+    }
+    var preis = kurs.preis;
+    box.appendChild(el('p', 'ar', 'الدورة المناسبة لك: ' + kurs.t + ' — ' + zahl(preis) + ' جنيه مصري، شاملة المواد التعليمية.'));
+    box.appendChild(el('p', 'ar', 'احجز مكانك الآن بعربون 10٪ فقط (' + zahl(Math.round(preis / 10)) + ' جنيه)، ويُخصم العربون من سعر الدورة. لا تدفع شيئًا على الموقع.'));
+    box.appendChild(el('p', 'ar', 'الدراسة أونلاين في مجموعات صغيرة مع محاضر مباشر.'));
+    var row = el('div', 'row');
+    var bk = el('a', 'btn gold', 'Platz reservieren · احجز مكانك');
+    bk.href = 'https://hannover-akademie.com/ar/booking/' + BUCHEN[lv];
+    bk.target = '_blank'; bk.rel = 'noopener';
+    row.appendChild(bk);
+    var alle = el('a', 'btn ghost', 'كل الدورات والأسعار'); alle.href = 'kurse.html'; row.appendChild(alle);
+    box.appendChild(row);
+    return box;
+  }
+
   function renderErgebnis() {
+    if (!window.HA_KONTO) { renderGesperrt(); return; }
     HA.stopAudio();
     var r = state.result;
     progress('Fertig', 100);
@@ -357,6 +409,7 @@
       var sl = el('a', 'btn', 'ابدأ المحاضرات التمهيدية'); sl.href = 'erste-schritte.html'; start.appendChild(sl);
       c.appendChild(start);
     }
+    c.appendChild(angebot(r));
 
     var pl = el('div', 'anmelden');
     pl.appendChild(el('h3', null, '🗺️ Ihr Lernplan · خطتك اليومية'));

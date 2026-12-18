@@ -11,8 +11,26 @@
   var k = null;
   try { k = JSON.parse(localStorage.getItem(SCHLUESSEL) || 'null'); } catch (e) { k = null; }
   var ok = !!(k && k.uid && k.refreshToken && k.verified);
+  // Seiten, die Gäste ohne Anmeldung öffnen dürfen (Einstufungstest: Ergebnis erst nach Anmeldung, siehe einstufung.js)
+  var OFFEN = { 'einstufung.html': 1 };
+  var datei = location.pathname.split('/').pop() || 'index.html';
   if (!ok) {
-    var seite = (location.pathname.split('/').pop() || 'index.html') + location.search + location.hash;
+    var seite = datei + location.search + location.hash;
+    if (OFFEN[datei]) {
+      window.HA_GAST = true;
+      var gast = function () {
+        var bar = document.querySelector('header.topbar');
+        if (!bar || bar.querySelector('.konto-knopf')) return;
+        var a = document.createElement('a');
+        a.className = 'konto-knopf'; a.href = 'konto.html?weiter=' + encodeURIComponent(seite);
+        a.title = 'Anmelden · تسجيل الدخول';
+        var ic = document.createElement('span'); ic.className = 'konto-ic'; ic.textContent = '👤';
+        var t = document.createElement('span'); t.className = 'konto-t'; t.textContent = 'تسجيل الدخول';
+        a.appendChild(ic); a.appendChild(t); bar.appendChild(a);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gast); else gast();
+      return;
+    }
     location.replace('konto.html?weiter=' + encodeURIComponent(seite));
     return;
   }
