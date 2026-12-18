@@ -597,3 +597,20 @@ body.ws.ws-im-spiel::before { background: linear-gradient(180deg, rgba(234,241,2
 @media (max-width: 600px) { .ws-halt { padding-left: 4px; gap: 8px; } .ws-halt .anz { display: none; } .ws-los.klein { padding: 7px 11px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .ws-halt.gerade .punkt { animation: none; } }
 .ws-halt .ws-los.klein { width: auto; flex: none; }
+
+/* 18.12.2026 – größere Schrift im U-Bahn-Plan, Hintergrundbild stärker zurückgenommen (Wunsch: Text besser lesbar) */
+body.ws::before { background: linear-gradient(180deg, rgba(244,246,251,.90) 0%, rgba(244,246,251,.94) 55%, rgba(244,246,251,.97) 100%), url(bg/hannover-uni-oben.jpg) center 60% / cover no-repeat; }
+body.ws.ws-im-spiel::before { background: linear-gradient(180deg, rgba(240,244,251,.93), rgba(244,246,251,.97)), url(bg/hannover-uni-oben.jpg) center 60% / cover no-repeat; }
+.ws-linie { background: rgba(255,255,255,.82); border-radius: 18px; padding: 12px 12px 8px; box-shadow: 0 4px 14px rgba(18,53,91,.06); }
+.ws-schild .u { font-size: 20px; padding: 3px 11px; }
+.ws-schild .tt { background: none; }
+.ws-schild b { font-size: 20px; }
+.ws-schild small { font-size: 16px; color: #4a5670; }
+.ws-halt { min-height: 72px; }
+.ws-halt .tt b { font-size: 18.5px; }
+.ws-halt .tt small { font-size: 16px; color: #4a5670; margin-top: 2px; }
+.ws-halt .hier { font-size: 14px; padding: 2px 10px; }
+.ws-halt .stand { font-size: 16.5px; }
+.ws-halt .anz { font-size: 14.5px; color: #4a5670; }
+.ws-endstation { font-size: 17px; }
+@media (max-width: 600px) { .ws-linie { padding: 10px 6px 6px; } .ws-schild b { font-size: 18px; } .ws-halt .tt b { font-size: 17px; } .ws-halt .tt small { font-size: 15px; } }
