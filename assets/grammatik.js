@@ -245,10 +245,16 @@
     var m = stimmen.filter(function (v) { return /conrad|stefan|killian|florian|male|mann|markus|hans|yannick/i.test(v.name); });
     return (art === 'm' ? m[0] : w[0]) || stimmen[0];
   }
+  // Natürliche Aufnahme (assets/ton.js), sonst Gerätestimme
   function sprich(t, opt) {
     opt = opt || {};
+    if (t && window.HA_TON && HA_TON.spiele(t, { langsam: opt.langsam, weiter: opt.weiter, ende: opt.ende, fehler: function () { geraet(t, opt); } })) return;
+    geraet(t, opt);
+  }
+  function geraet(t, opt) {
     if (!synth || !t) { if (opt.ende) opt.ende(); return; }
     try {
+      if (window.HA_TON) HA_TON.stopp();
       if (!opt.weiter) synth.cancel();
       var u = new SpeechSynthesisUtterance(rein(t).replace(/___/g, '…').replace(/\s*[\u2192\u2190\u21d2\u279c\u2794]\s*/g, ', '));
       var v = stimme(opt.stimme); u.lang = v ? v.lang : 'de-DE'; if (v) u.voice = v;
@@ -258,7 +264,8 @@
     } catch (e) { if (opt.ende) opt.ende(); }
   }
   function hoerKnopf(t) { var b = btn('gr-audio', '🔊', function (e) { e.stopPropagation(); sprich(t); }); b.title = 'Anhören · استمع'; b.setAttribute('aria-label', b.title); return b; }
-  window.addEventListener('pagehide', function () { try { if (synth) synth.cancel(); } catch (e) {} });
+  window.addEventListener('pagehide', function () { try { if (window.HA_TON) HA_TON.stopp(); if (synth) synth.cancel(); } catch (e) {} });
+  if (window.HA_TON) HA_TON.laden('gr');   // Liste der natürlichen Aufnahmen
 
   // ---------- Töne ----------
   var actx = null;
@@ -1620,9 +1627,9 @@
       h.saetze.forEach(function (s, i) { var sp = txt(s, 'span', 'gr-hs'); sp.onclick = function () { start(i, true); }; saetze.push(sp); text.appendChild(sp); text.appendChild(document.createTextNode(' ')); });
       var laeuft = false, langsam = false, lauf = 0;
       function markiere(i) { saetze.forEach(function (s, j) { s.classList.toggle('jetzt', j === i); }); }
-      function stopp() { laeuft = false; lauf++; try { synth.cancel(); } catch (e) {} markiere(-1); play.textContent = '▶ Anhören · استمع'; }
+      function stopp() { laeuft = false; lauf++; try { if (window.HA_TON) HA_TON.stopp(); if (synth) synth.cancel(); } catch (e) {} markiere(-1); play.textContent = '▶ Anhören · استمع'; }
       function start(i, einzeln) {
-        if (!synth) { alert('Ihr Browser unterstützt keine Sprachausgabe. · متصفحك لا يدعم القراءة الصوتية.'); return; }
+        if (!synth && !(window.HA_TON && HA_TON.hat(h.saetze[0]))) { alert('Ihr Browser unterstützt keine Sprachausgabe. · متصفحك لا يدعم القراءة الصوتية.'); return; }
         stopp();
         var meinLauf = lauf;
         laeuft = true; play.textContent = '⏸ Stopp · إيقاف';

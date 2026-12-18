@@ -83,9 +83,15 @@
   }
   if (synth) { stimmeWaehlen(); synth.onvoiceschanged = stimmeWaehlen; }
   function sprechText(t) { return String(t).replace(/\s*[\u2192\u2190\u21d2\u279c\u2794]\s*/g, ', ').replace(/\//g, ' oder ').replace(/…|\.\.\./g, '').replace(/\|/g, '').replace(/_/g, ' Unterstrich ').replace(/@/g, ' at '); }
+  // Natürliche Aufnahme (assets/ton.js), sonst Gerätestimme
   function sprich(t, langsam) {
+    if (window.HA_TON && HA_TON.spiele(t, { langsam: langsam, fehler: function () { geraet(t, langsam); } })) return;
+    geraet(t, langsam);
+  }
+  function geraet(t, langsam) {
     if (!synth || !t) return;
     try {
+      if (window.HA_TON) HA_TON.stopp();
       synth.cancel();
       var u = new SpeechSynthesisUtterance(sprechText(t));
       u.lang = stimme ? stimme.lang : 'de-DE'; if (stimme) u.voice = stimme;
@@ -96,7 +102,7 @@
     var b = btn('ws-audio' + (cls ? ' ' + cls : ''), langsam ? '🐢' : '🔊', function (e) { e.stopPropagation(); sprich(text, langsam); });
     b.title = langsam ? 'Langsam · ببطء' : 'Anhören · استمع'; b.setAttribute('aria-label', b.title); return b;
   }
-  window.addEventListener('pagehide', function () { try { if (synth) synth.cancel(); } catch (e) {} });
+  window.addEventListener('pagehide', function () { try { if (window.HA_TON) HA_TON.stopp(); if (synth) synth.cancel(); } catch (e) {} });
 
   // ---------- Töne (Web Audio, keine Dateien) ----------
   var actx = null;
@@ -788,20 +794,27 @@
   // =====================================================================
   var folgeLauf = 0;
   function sprichFolge(liste, beiJedem, fertig) {
-    if (!synth) return;
     var lauf = ++folgeLauf, i = 0;
-    try { synth.cancel(); } catch (e) {}
+    try { if (window.HA_TON) HA_TON.stopp(); if (synth) synth.cancel(); } catch (e) {}
     (function next() {
       if (lauf !== folgeLauf) return;
       if (i >= liste.length) { if (fertig) fertig(); return; }
       var x = liste[i++]; if (beiJedem) beiJedem(x);
+      var weiterNach = function () { if (lauf === folgeLauf) setTimeout(next, x.pause || 700); };
+      if (window.HA_TON && HA_TON.spiele(x.text, { weiter: true, ende: weiterNach, fehler: function () { geraetFolge(x, weiterNach); } })) return;
+      geraetFolge(x, weiterNach);
+    })();
+  }
+  function geraetFolge(x, danach) {
+    if (!synth) { setTimeout(danach, 100); return; }
+    (function () {
       var u = new SpeechSynthesisUtterance(sprechText(x.text));
       u.lang = stimme ? stimme.lang : 'de-DE'; if (stimme) u.voice = stimme; u.rate = 0.9;
-      u.onend = function () { setTimeout(next, x.pause || 700); }; u.onerror = function () { setTimeout(next, 100); };
+      u.onend = danach; u.onerror = danach;
       synth.speak(u);
     })();
   }
-  function stopFolge() { folgeLauf++; try { if (synth) synth.cancel(); } catch (e) {} }
+  function stopFolge() { folgeLauf++; try { if (window.HA_TON) HA_TON.stopp(); if (synth) synth.cancel(); } catch (e) {} }
 
   function woerterbuch(D) {
     leeren(app); nachOben(); document.onkeydown = null; stopFolge(); obenStats();
@@ -957,6 +970,10 @@
   //         D.fragen[{stich,q,qa,a,aa}]
   // =====================================================================
   function sagen(t) {           // ohne cancel: Sätze laufen nacheinander
+    if (window.HA_TON && HA_TON.spiele(t, { schlange: true, weiter: true, fehler: function () { sagenGeraet(t); } })) return;
+    sagenGeraet(t);
+  }
+  function sagenGeraet(t) {
     if (!synth || !t) return;
     try { var u = new SpeechSynthesisUtterance(sprechText(t)); u.lang = stimme ? stimme.lang : 'de-DE'; if (stimme) u.voice = stimme; u.rate = 0.9; synth.speak(u); } catch (e) {}
   }
@@ -1466,6 +1483,7 @@
   var INTERN = window.WS_INTERN = { modi: modi, testItems: testItems, pruefeText: pruefeText, pluralAblenker: pluralAblenker, satzListe: satzListe, artikel: artikel, luecken: luecken, kapitelSeite: kapitelSeite, sprechbar: sprechbar, woerterbuch: function (D) { woerterbuch(D); }, pruefung: function (D) { pruefung(D); }, baueTeile: baueTeile, rollenspiel: rollenspiel, sprechkarten: sprechkarten, gespraecheSeite: gespraecheSeite };
   obenStats();
   if (KURS && KAP) {
+    if (window.HA_TON) HA_TON.laden('ws-' + KURS);   // Liste der natürlichen Aufnahmen dieser Stufe
     ladeSkript('wortschatz/' + KURS + '/k' + KAP + '.js').then(function () {
       var D = window.WS_DATA && window.WS_DATA[KURS + '-' + KAP];
       if (!D) { leeren(app); app.appendChild(add(el('section', 'card'), el('h2', null, 'Dieses Kapitel kommt bald.'), arEl('p', null, 'هذا الدرس سيتوفر قريبًا.'))); return; }
