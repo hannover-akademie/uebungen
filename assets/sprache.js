@@ -13,7 +13,7 @@
 
   // Reine arabische Bedienelemente → Deutsch (exakter Text, ohne Leerzeichen am Rand)
   var WOERTER = window.HA_SPRACHE_WOERTER = {
-    'أدوات': 'Werkzeuge', 'التمارين': 'Übungen', 'الامتحانات': 'Prüfungen', 'تحديد المستوى': 'Einstufung', 'المفردات': 'Wortschatz', 'القواعد': 'Grammatik', 'لوحتي': 'Lernstand',
+    'أدوات': 'Werkzeuge', 'التمارين': 'Übungen', 'الامتحانات': 'Prüfungen', 'تحديد المستوى': 'Einstufung', 'المفردات': 'Wortschatz', 'القواعد': 'Grammatik', 'لوحتي': 'Lernstand', 'نتائجي': 'Meine Ergebnisse', 'الامتحانات الدولية': 'Prüfungen', 'قواعد اللغة': 'Grammatik', 'تمارين المفردات': 'Wortschatz', 'تمارين المحاضرات': 'Übungen',
     'دخول': 'Anmelden', 'التطبيق': 'App', 'اختبار تحديد المستوى': 'Einstufungstest',
     'الرئيسية': 'Startseite', 'من نحن': 'Über uns', 'الدورات': 'Kurse', 'مواعيد الدورات': 'Kurstermine', 'العربية والقرآن': 'Arabisch & Koran', 'المدونة': 'Blog', 'الاختبارات': 'Übungen & Tests', 'آراء الطلاب': 'Meinungen', 'تواصل معنا': 'Kontakt',
     'فيسبوك': 'Facebook', 'إنستغرام': 'Instagram', 'تيك توك': 'TikTok', 'يوتيوب': 'YouTube', 'واتساب': 'WhatsApp', 'الدورات والأسعار': 'Kurse & Preise', 'الاختبارات والتمارين': 'Übungen & Tests', 'تدريب المفردات': 'Wortschatztrainer', 'التحقّق من الشهادة': 'Zertifikat prüfen', 'كل آراء الطلاب ←': 'Alle Meinungen →'

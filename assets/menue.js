@@ -10,7 +10,7 @@
     { t: 'مواعيد الدورات', href: 'termine.html' },
     { t: 'العربية والقرآن', href: 'arabisch.html' },
     { t: 'المدونة', href: 'blog.html', seiten: ['blog.html', 'artikel.html'] },
-    { t: 'الاختبارات', href: 'uebungen.html', seiten: ['uebungen.html', 'uebung.html', 'wortschatz.html', 'grammatik.html', 'lernstand.html', 'pruefung.html', 'pruefungen.html', 'einstufung.html', 'zertifikat.html', 'erste-schritte.html', 'aussprache.html', 'lernplan.html'] },
+    { t: 'الاختبارات', href: 'pruefungen.html', seiten: ['uebungen.html', 'uebung.html', 'wortschatz.html', 'grammatik.html', 'lernstand.html', 'pruefung.html', 'pruefungen.html', 'einstufung.html', 'zertifikat.html', 'erste-schritte.html', 'aussprache.html', 'lernplan.html'] },
     { t: 'آراء الطلاب', href: 'meinungen.html' },
     { t: 'تواصل معنا', href: 'kontakt.html' }
   ];
@@ -97,7 +97,7 @@
   // Hanna (KI-Assistentin) als Chat-Blase – nicht während Prüfungen, Übungen und Einstufung
   var seite = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (!/^(einstufung|uebung|pruefung|pruefung-b1-dtz|pruefung-b1-telc|konto|hanna|datenschutz|offline|lehrer|_test_lehrer)\.html$/.test(seite)) {
-    var hv = '?v=20261211q', hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'assets/hanna-widget.css' + hv; document.head.appendChild(hl);
+    var hv = '?v=20261218m', hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'assets/hanna-widget.css' + hv; document.head.appendChild(hl);
     var hs = document.createElement('script'); hs.src = 'assets/hanna-widget.js' + hv; hs.defer = true; document.body.appendChild(hs);
   }
 })();

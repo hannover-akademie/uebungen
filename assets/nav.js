@@ -13,13 +13,13 @@
   // Zwei Kategorien, kompakt, damit alles auf eine Zeile passt (Meinungen stehen im Hauptmenü)
   var gruppen = [
     { t: 'أدوات', punkte: [
-      { id: 'einstufung', ic: '🧭', t: 'تحديد المستوى', de: 'Einstufungstest', cls: 'n-einst' },
-      { id: 'wortschatz', ic: '🃏', t: 'المفردات', de: 'Wortschatztrainer', cls: 'n-wort' },
-      { id: 'grammatik', ic: '🧩', t: 'القواعد', de: 'Grammatiktrainer', cls: 'n-gram' },
-      { id: 'lernstand', ic: '📊', t: 'لوحتي', de: 'Mein Lernstand', cls: 'n-lern', seite: 'lernstand.html' },
-      { id: 'pruefung', ic: '🎓', t: 'الامتحانات', de: 'Prüfungstraining', cls: 'n-pruef', seite: 'pruefungen.html' }
+      { id: 'einstufung', ic: '🧭', t: 'تحديد المستوى', de: 'Einstufungstest', cls: 'n-einst', seite: 'einstufung.html' },
+      { id: 'wortschatz', ic: '🃏', t: 'تمارين المفردات', de: 'Wortschatztrainer', cls: 'n-wort', seite: 'wortschatz.html' },
+      { id: 'grammatik', ic: '🧩', t: 'قواعد اللغة', de: 'Grammatiktrainer', cls: 'n-gram', seite: 'grammatik.html' },
+      { id: 'lernstand', ic: '📊', t: 'نتائجي', de: 'Mein Lernstand', cls: 'n-lern', seite: 'lernstand.html' },
+      { id: 'pruefung', ic: '🎓', t: 'الامتحانات الدولية', de: 'Prüfungstraining', cls: 'n-pruef', seite: 'pruefungen.html' }
     ] },
-    { t: 'التمارين', punkte: (CFG.kurse || []).map(function (k) {
+    { t: 'تمارين المحاضرات', punkte: (CFG.kurse || []).map(function (k) {
       return { id: 'kurs-' + k.id, lv: k.id.toUpperCase(), de: k.name, cls: 'n-' + k.id };
     }) }
   ];
@@ -40,7 +40,7 @@
       if (p.lv) { a.appendChild(el('b', 'nav-lv', p.lv)); a.setAttribute('aria-label', p.de); }
       else { a.appendChild(el('span', 'nav-ic', p.ic)); a.appendChild(el('span', 'nav-t', p.t)); }
       if (p.id === hier) a.classList.add('aktiv');
-      a._id = p.id; links.push(a); box.appendChild(a);
+      a._id = p.id; a._seite = !!p.seite; links.push(a); box.appendChild(a);
     });
     innen.appendChild(box);
   });
@@ -63,6 +63,7 @@
   }
   links.forEach(function (a) {
     a.addEventListener('click', function (e) {
+      if (a._seite) return;   // eigene Seite: direkt öffnen (kein Zwischenschritt)
       var z = document.getElementById(a._id); if (!z) return;
       e.preventDefault(); z.scrollIntoView({ behavior: 'smooth', block: 'start' });
       history.replaceState(null, '', '#' + a._id); aktiv(a._id);

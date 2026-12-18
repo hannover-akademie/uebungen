@@ -370,3 +370,8 @@ a.wt-kreis:not(.bald):hover, a.wt-kreis:not(.bald):focus-visible { transform: tr
 header.topbar { position: relative; }
 header.topbar > .ha-sprache { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); z-index: 3; }
 header.topbar.banner > .ha-sprache { top: 18px; transform: none; }
+
+/* 18.12.2026 – längere Namen im Werkzeug-Menü: breiter, kompakter, nie links abgeschnitten */
+.nav-in { max-width: 1260px; justify-content: safe center; gap: 10px; }
+.nav-gruppe .nav-btn { gap: 6px; padding: 6px 11px 6px 6px; font-size: 14.5px; }
+.nav-gruppe .nav-btn .nav-ic { width: 28px; height: 28px; }

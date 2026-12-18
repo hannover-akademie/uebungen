@@ -78,8 +78,8 @@
   // Seitennamen wie „einstufung.html“ in Antworten → anklickbare Links
   var SEITEN = { 'index.html': ['Startseite', 'الرئيسية'], 'ueber-uns.html': ['Über uns', 'من نحن'], 'kurse.html': ['Kurse & Preise', 'الدورات والأسعار'], 'termine.html': ['Kurstermine', 'مواعيد الدورات'],
     'arabisch.html': ['Arabisch & Koran', 'العربية والقرآن'], 'blog.html': ['Blog', 'المدونة'], 'kontakt.html': ['Kontakt', 'تواصل معنا'], 'meinungen.html': ['Meinungen', 'آراء الطلاب'],
-    'uebungen.html': ['Übungen', 'التمارين'], 'einstufung.html': ['Einstufungstest', 'اختبار تحديد المستوى'], 'wortschatz.html': ['Wortschatztrainer', 'تدريب المفردات'],
-    'grammatik.html': ['Grammatiktrainer', 'تدريب القواعد'], 'pruefungen.html': ['Prüfungen', 'الامتحانات'], 'lernstand.html': ['Lernstand', 'لوحتي'],
+    'uebungen.html': ['Übungen', 'تمارين المحاضرات'], 'einstufung.html': ['Einstufungstest', 'اختبار تحديد المستوى'], 'wortschatz.html': ['Wortschatztrainer', 'تمارين المفردات'],
+    'grammatik.html': ['Grammatiktrainer', 'قواعد اللغة'], 'pruefungen.html': ['Prüfungen', 'الامتحانات الدولية'], 'lernstand.html': ['Lernstand', 'نتائجي'],
     'pruefung.html': ['Prüfungstraining B1', 'التدريب على امتحان B1'], 'pruefung-b1-dtz.html': ['DTZ-Training', 'التدريب على DTZ'], 'pruefung-b1-telc.html': ['telc-B1-Training', 'التدريب على telc B1'],
     'hanna.html': ['Hanna', 'هانا'], 'konto.html': ['Anmelden', 'تسجيل الدخول'], 'uebung.html': ['Übung', 'التمرين'], 'artikel.html': ['Blog-Artikel', 'مقال'] };
   // Links in Hannas Antwort: [Name](URL), volle URL oder seite.html – nur eigene Seiten und WhatsApp, sonst bleibt es Text
