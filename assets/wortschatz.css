@@ -538,3 +538,9 @@ details.ws-frei[open] > summary { margin-bottom: 12px; }
 /* Während einer Übung: Hanna-Blase ausblenden (verdeckt sonst den Weiter-Knopf) */
 .ws-im-spiel .hw-blase { display: none !important; }
 .ws-ende p.ar { text-align: center; }
+/* Hintergrund des Wortschatztrainers: Leibniz Universität Hannover, stark aufgehellt (18.12.2026) */
+body.ws::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(244,246,251,.78) 0%, rgba(244,246,251,.86) 55%, rgba(244,246,251,.93) 100%), url(bg/hannover-uni-oben.jpg) center 60% / cover no-repeat; }
+body.ws.ws-im-spiel { background: transparent; }
+body.ws.ws-im-spiel::before { background: linear-gradient(180deg, rgba(234,241,251,.86), rgba(244,246,251,.93)), url(bg/hannover-uni-oben.jpg) center 60% / cover no-repeat; }
+.ws-weg .ws-knoten .info { background: rgba(255,255,255,.88); }
