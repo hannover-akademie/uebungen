@@ -311,41 +311,39 @@
     hero.appendChild(los);
     app.appendChild(hero);
 
-    // ----- Der Weg -----
-    var weg = el('section', 'ws-weg'); weg.setAttribute('aria-label', 'Lernweg · طريق الدرس');
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ws-weg-linie'); svg.setAttribute('aria-hidden', 'true');
-    weg.appendChild(svg);
-    var knoten = [], letzteG = null, themaNr = 0;
+    // ----- Der Weg als U-Bahn-Netz: jedes Thema eine Linie (U1, U2 …), jede Station ein Halt -----
+    var FARBEN = ['#1d6fd8', '#16a34a', '#e8730c', '#7c3aed', '#db2777', '#0d9488', '#b45309', '#475569', '#dc2626', '#2563eb'];
+    var weg = el('section', 'ws-netz'); weg.dir = 'rtl'; weg.setAttribute('aria-label', 'Lernweg · طريق الدرس');
+    var knoten = [], linieEl = null, halte = null, themaNr = 0;
+    function wortVorschau(s) { return s.ws.slice(0, 3).map(function (w) { return w.de; }).join(' · ') + (s.ws.length > 3 ? ' …' : ''); }
     SS.forEach(function (s, i) {
-      if (s.g !== letzteG) { letzteG = s.g; themaNr++; weg.appendChild(add(el('div', 'ws-thema'), el('span', 'nr', 'Thema ' + themaNr), el('b', null, s.titel), arEl('small', null, s.ar))); }
-      var erg = stErg(s), zust = erg != null ? 'fertig' : s === akt ? 'aktuell' : 'offen';
-      var b = btn('ws-knoten ' + zust + ' pos' + (i % 4), null, function () { stationStart(D, SS, s); });
-      b.setAttribute('aria-label', 'Station ' + s.nr + ': ' + s.titel + ' · ' + s.ws.length + ' Wörter');
-      var sterne = el('span', 'sterne'), n = sterneVon(erg);
-      for (var k = 0; k < 3; k++) sterne.appendChild(el('i', k < n ? 'an' : null, '★'));
-      if (zust === 'aktuell') b.appendChild(el('span', 'blase', 'Hier starten · ابدأ هنا'));
-      add(b, add(el('span', 'kreis'), el('span', null, erg != null ? '✓' : String(s.nr))), add(el('span', 'info'), erg != null ? sterne : null, el('small', null, s.ws.length + ' Wörter · كلمات')));
-      weg.appendChild(b); knoten.push(b);
-    });
-    var ziel = btn('ws-knoten ziel pos' + (SS.length % 4), null, M.pruefung.start);
-    add(ziel, add(el('span', 'kreis'), el('span', null, '🏆')), add(el('span', 'info'), el('b', null, 'Kapitelprüfung'), arEl('small', null, 'امتحان الدرس')));
-    weg.appendChild(ziel); knoten.push(ziel);
-    app.appendChild(weg);
-    function linie() {
-      if (!weg.isConnected) { window.onresize = null; return; }
-      var r = weg.getBoundingClientRect(), h = weg.scrollHeight;
-      var pts = knoten.map(function (k) { var c = k.querySelector('.kreis').getBoundingClientRect(); return [Math.round(c.left - r.left + c.width / 2), Math.round(c.top - r.top + c.height / 2)]; });
-      function pfad(bis) {
-        var d = 'M' + pts[0][0] + ',' + pts[0][1];
-        for (var i = 1; i <= bis; i++) { var p = pts[i - 1], q = pts[i], my = Math.round((p[1] + q[1]) / 2); d += ' C' + p[0] + ',' + my + ' ' + q[0] + ',' + my + ' ' + q[0] + ',' + q[1]; }
-        return d;
+      if (!linieEl || s.g !== SS[i - 1].g) {
+        themaNr++;
+        var farbe = FARBEN[(themaNr - 1) % FARBEN.length];
+        linieEl = el('div', 'ws-linie'); linieEl.style.setProperty('--c', farbe);
+        var schild = add(el('div', 'ws-schild'), el('span', 'u', 'U' + themaNr), add(el('span', 'tt'), el('b', null, s.titel), el('small', null, s.ar)));
+        schild.querySelector('b').dir = 'ltr';
+        halte = el('div', 'ws-halte');
+        add(linieEl, schild, halte); weg.appendChild(linieEl);
       }
-      svg.setAttribute('width', r.width); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + h);
-      var geschafft = akt ? akt.i : SS.length;
-      svg.innerHTML = '<path class="bahn" d="' + pfad(pts.length - 1) + '"/>' + (geschafft > 0 ? '<path class="geschafft" d="' + pfad(geschafft) + '"/>' : '');
-    }
-    linie(); window.onresize = linie;
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(linie);
+      var erg = stErg(s), zust = erg != null ? 'fertig' : s === akt ? 'aktuell' : 'offen';
+      var naechste = SS[i + 1], erster = i === 0 || SS[i - 1].g !== s.g, letzter = !naechste || naechste.g !== s.g;
+      var b = btn('ws-halt ' + zust + (erster ? ' erster' : '') + (letzter ? ' letzter' : ''), null, function () { stationStart(D, SS, s); });
+      b.setAttribute('aria-label', 'Station ' + s.nr + ': ' + s.titel + ' · ' + s.ws.length + ' Wörter');
+      var t = el('span', 'tt');
+      if (zust === 'aktuell') t.appendChild(el('span', 'hier', '🚋 Sie sind hier · أنت هنا'));
+      add(t, el('b', null, 'Station ' + s.nr + ' · المحطة ' + s.nr));
+      var vor = el('small', null, wortVorschau(s)); vor.dir = 'ltr'; t.appendChild(vor);
+      add(b, el('span', 'punkt'), t);
+      if (zust === 'fertig') { var st = el('span', 'stand'), n = sterneVon(erg), x = '✓ '; for (var k = 0; k < 3; k++) x += k < n ? '★' : '☆'; st.textContent = x; b.appendChild(st); }
+      else if (zust === 'aktuell') b.appendChild(el('span', 'ws-los klein', '▶ Start · ابدأ'));
+      else b.appendChild(el('span', 'anz', s.ws.length + ' Wörter · كلمات'));
+      halte.appendChild(b); knoten.push(b);
+    });
+    var ziel = btn('ws-endstation', null, M.pruefung.start);
+    add(ziel, el('span', 'ic', '🏆'), add(el('span', 'tt'), el('b', null, 'Endstation: Kapitelprüfung'), el('small', null, 'المحطة الأخيرة: امتحان الدرس')), el('span', 'pf', '‹'));
+    weg.appendChild(ziel);
+    app.appendChild(weg);
     if (erg) {
       var fertigK = knoten[erg.station.i]; if (fertigK) fertigK.classList.add('gerade');
       var n = sterneVon(erg.pz), st3 = '';
