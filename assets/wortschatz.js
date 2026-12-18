@@ -19,7 +19,7 @@
   function arEl(tag, cls, text) { var e = el(tag, (cls ? cls + ' ' : '') + 'ar', text); e.dir = 'rtl'; return e; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function zufall(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function leeren(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+  function leeren(e) { if (e === app) document.body.classList.remove('ws-im-spiel'); while (e.firstChild) e.removeChild(e.firstChild); }
   function nachOben() { window.scrollTo(0, 0); }
   var TYP = { n: ['Nomen', 'اسم'], v: ['Verb', 'فعل'], x: ['Wort', 'كلمة'], z: ['Zahl', 'عدد'], w: ['Wendung', 'عبارة'] };
   var PERS = [['ich', 'ich'], ['du', 'du'], ['er', 'er/sie'], ['Sie', 'Sie']];
@@ -27,7 +27,7 @@
   // ---------- Fortschritt (localStorage) ----------
   var KEY = 'ha_ws_v1', TAG = 86400000, IV = [0, 1, 2, 4, 7, 14];
   var S = (function () { try { var j = JSON.parse(localStorage.getItem(KEY) || '{}'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } })();
-  S.w = S.w || {}; S.xp = S.xp || 0; S.tage = S.tage || {}; S.best = S.best || {};
+  S.w = S.w || {}; S.xp = S.xp || 0; S.tage = S.tage || {}; S.best = S.best || {}; S.st = S.st || {};
   if (S.ton == null) S.ton = true;
   function speichern() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function heute(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -183,7 +183,7 @@
 
       var wie = add(el('section', 'card'), el('h2', null, 'So lernen Sie · طريقة التعلّم'));
       var ol = el('ol', 'ar'); ol.dir = 'rtl';
-      ['ابدأ بالبطاقات التعليمية: استمع إلى الكلمة واقرأ معناها ومثالًا عليها.', 'تدرّب بالتمارين المختلفة: المعنى، وأداة التعريف، والجمع، والاستماع، والكتابة، والمحادثات.', 'أدِّ اختبار الدرس. الكلمات التي تخطئ فيها تعود إليك للمراجعة في الأيام التالية تلقائيًّا.']
+      ['اختر الدرس الذي تدرسه الآن.', 'اضغط «ابدأ» وامشِ في الطريق محطةً بعد محطة: تتعرّف على كلمات جديدة، ثم تحلّ تمارين قصيرة عليها.', 'في نهاية الطريق امتحان الدرس. والكلمات التي تخطئ فيها تعود إليك للمراجعة تلقائيًّا.']
         .forEach(function (t) { ol.appendChild(el('li', null, t)); });
       wie.appendChild(ol); app.appendChild(wie);
 
@@ -234,74 +234,130 @@
     }).slice(0, n);
   }
 
+  // ---------- Lernweg: jedes Thema = 1–3 kurze Stationen (höchstens 7 Wörter) ----------
+  var GROESSE = 8;
+  function stationen(D) {
+    var out = [];
+    function teilen(ws, g, titel, ar) {
+      if (!ws.length) return;
+      var teile = Math.ceil(ws.length / GROESSE), pro = Math.ceil(ws.length / teile);
+      for (var t = 0; t < teile; t++) out.push({ key: dKey(D) + '#' + g + '.' + t, g: g, teil: t, teile: teile, titel: titel, ar: ar, ws: ws.slice(t * pro, (t + 1) * pro) });
+    }
+    D.gruppen.forEach(function (g, gi) { teilen(D.w.filter(function (w) { return w.g === gi; }), gi, g.de, g.ar); });
+    teilen(D.w.filter(function (w) { return !(w.g >= 0 && w.g < D.gruppen.length); }), 'x', 'Weitere Wörter', 'كلمات أخرى');
+    out.forEach(function (s, i) { s.nr = i + 1; s.i = i; });
+    return out;
+  }
+  function stErg(s) { return S.st[s.key]; }
+  function sterneVon(pz) { return pz == null ? 0 : pz >= 90 ? 3 : pz >= 70 ? 2 : 1; }
+
+  // Eine Station: neue Wörter kennenlernen → erkennen → Paare → selbst finden / schreiben
+  function stationItems(D, s) {
+    var W = s.ws, items = [], neu = W.filter(function (w) { return st(D, w).n === 0; });
+    neu.forEach(function (w) { items.push({ typ: 'neu', w: w }); });
+    shuffle(W).forEach(function (w) { items.push(aufgBedeutung(D, w)); });
+    var pw = paarWoerter(W, D); if (pw.length >= 3) items.push({ typ: 'paare', ws: pw });
+    shuffle(W).forEach(function (w) {
+      if (neu.indexOf(w) >= 0) items.push(artikel(w) && Math.random() < 0.5 ? { typ: 'artikel', w: w } : aufgDeutsch(D, w));
+      else if (luecken(w.s).length === 1 && Math.random() < 0.5) items.push(aufgLuecke(w));
+      else if (sprechbar(w)) items.push(Math.random() < 0.5 ? aufgHoeren(w) : aufgSchreiben(D, w));
+      else items.push(aufgDeutsch(D, w));
+    });
+    return items;
+  }
+  function stationStart(D, SS, s) {
+    sitzung(D, 'Station ' + s.nr + ' · ' + s.titel, stationItems(D, s), { station: s, stationen: SS, neu: function () { stationStart(D, SS, s); } });
+  }
+
   function kapitelSeite(D) {
-    leeren(app); obenStats(); nachOben();
+    leeren(app); obenStats(); nachOben(); document.onkeydown = null; window.onresize = null;
     var K = kursInfo(D.kurs) || { name: D.kurs.toUpperCase() };
     document.title = 'Wortschatz Kapitel ' + D.k + ': ' + D.titel + ' – ' + K.name + ' | Hannover Sprachakademie';
-    if (!auswahl) { auswahl = {}; D.gruppen.forEach(function (g, i) { auswahl[i] = true; }); }
-    var I = kapInfo(D);
-    var hero = el('section', 'ws-hero'), cr = el('div', 'crumb');
+    auswahl = {}; D.gruppen.forEach(function (g, i) { auswahl[i] = true; });
+    var I = kapInfo(D), SS = stationen(D), M = modi(D, D.w);
+    var fertigN = SS.filter(function (s) { return stErg(s) != null; }).length;
+    var akt = SS.filter(function (s) { return stErg(s) == null; })[0] || null;
+    var best = (S.pruef || {})[dKey(D)] ? S.pruef[dKey(D)].best : null;
+
+    // ----- Kopf: wie weit bin ich, und ein großer Knopf zum Weitermachen -----
+    var hero = el('section', 'ws-hero ws-kap-hero'), cr = el('div', 'crumb');
     var a1 = el('a', null, 'Wortschatztrainer ' + D.kurs.toUpperCase()); a1.href = 'wortschatz.html?kurs=' + D.kurs;
     add(cr, a1, document.createTextNode(' › ' + K.name));
-    add(hero, cr, el('h1', null, 'Kapitel ' + D.k + ': ' + D.titel), arEl('p', null, 'كل كلمات الدرس ' + D.k + ' وتعبيراته في تمارين تفاعلية'));
-    var stats = el('div', 'ws-stats');
-    var best = (S.pruef || {})[dKey(D)] ? S.pruef[dKey(D)].best : null;
-    [[I.n, 'Wörter · كلمة'], [I.gelernt, 'gelernt · محفوظة'], [I.faellig, 'fällig · للمراجعة'], [best != null ? best + '%' : '–', 'Prüfung · الامتحان']].forEach(function (x) {
-      add(stats, add(el('div', 'ws-stat'), el('b', null, String(x[0])), el('small', null, x[1])));
+    var ring = el('div', 'ws-ring gross'); ring.style.setProperty('--p', Math.round(fertigN / SS.length * 100));
+    ring.appendChild(add(el('span'), el('b', null, fertigN + '/' + SS.length), el('small', null, 'Stationen · محطات')));
+    var text = add(el('div', 'ws-kh-text'), cr, el('h1', null, 'Kapitel ' + D.k + ': ' + D.titel),
+      arEl('p', null, akt ? 'امشِ في الطريق محطةً بعد محطة: كلمات جديدة، ثم تمارين قصيرة وممتعة.' : 'أنهيت كل المحطات! جرّب الآن امتحان الدرس.'));
+    add(hero, add(el('div', 'ws-kh-oben'), text, ring));
+    var chips = el('div', 'ws-kh-chips');
+    [['✅', I.gelernt + '/' + I.n, 'gelernt · محفوظة'], ['🔁', I.faellig, 'fällig · للمراجعة'], ['🏆', best != null ? best + '%' : '–', 'Prüfung · الامتحان']].forEach(function (x) {
+      add(chips, add(el('span', 'ws-kh-chip'), document.createTextNode(x[0] + ' '), el('b', null, String(x[1])), document.createTextNode(' ' + x[2])));
     });
-    var bar = el('div', 'ws-bar'), bi = el('i'); bar.appendChild(bi); setTimeout(function () { bi.style.width = I.prozent + '%'; }, 30);
-    add(hero, stats, bar, el('p', 'ws-mini', 'Lernfortschritt: ' + I.prozent + ' % · نسبة الإتقان'));
-    hero.lastChild.style.color = '#e7eefb'; hero.lastChild.style.position = 'relative'; hero.lastChild.style.zIndex = 1; hero.lastChild.style.margin = '6px 0 0';
+    hero.appendChild(chips);
+    var los = el('div', 'ws-kh-los');
+    los.appendChild(btn('ws-los', akt ? '▶  ' + (fertigN ? 'Weiter · تابِع' : 'Start · ابدأ') + ' – Station ' + akt.nr : '🏆  Kapitelprüfung · امتحان الدرس', function () { if (akt) stationStart(D, SS, akt); else M.pruefung.start(); }));
+    if (I.faellig) los.appendChild(btn('ws-los2', '🔁 Wiederholen · راجِع ' + I.faellig, M.wiederholen.start));
+    hero.appendChild(los);
     app.appendChild(hero);
 
-    // Themen
-    var tsec = add(el('section', 'card'), add(el('div', 'ws-sec-titel'), el('h2', null, 'Themen · المواضيع')));
-    var alleBtn = btn('ws-linkbtn', 'Alle auswählen · الكل', function () { D.gruppen.forEach(function (g, i) { auswahl[i] = true; }); kapitelSeite(D); });
-    tsec.firstChild.appendChild(alleBtn);
-    var chips = el('div', 'ws-chips');
-    D.gruppen.forEach(function (g, i) {
-      var n = D.w.filter(function (w) { return w.g === i; }).length;
-      var c = btn('ws-chip' + (auswahl[i] ? ' on' : ''), null, function () {
-        var an = Object.keys(auswahl).filter(function (k) { return auswahl[k]; }).length;
-        if (auswahl[i] && an === 1) return;          // mindestens ein Thema
-        auswahl[i] = !auswahl[i]; kapitelSeite(D);
-      });
-      add(c, add(el('span'), el('span', null, (auswahl[i] ? '✓ ' : '') + g.de + ' '), el('span', 'cnt', n)), el('small', null, g.ar));
-      chips.appendChild(c);
+    // ----- Der Weg -----
+    var weg = el('section', 'ws-weg'); weg.setAttribute('aria-label', 'Lernweg · طريق الدرس');
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ws-weg-linie'); svg.setAttribute('aria-hidden', 'true');
+    weg.appendChild(svg);
+    var knoten = [], letzteG = null, themaNr = 0;
+    SS.forEach(function (s, i) {
+      if (s.g !== letzteG) { letzteG = s.g; themaNr++; weg.appendChild(add(el('div', 'ws-thema'), el('span', 'nr', 'Thema ' + themaNr), el('b', null, s.titel), arEl('small', null, s.ar))); }
+      var erg = stErg(s), zust = erg != null ? 'fertig' : s === akt ? 'aktuell' : 'offen';
+      var b = btn('ws-knoten ' + zust + ' pos' + (i % 4), null, function () { stationStart(D, SS, s); });
+      b.setAttribute('aria-label', 'Station ' + s.nr + ': ' + s.titel + ' · ' + s.ws.length + ' Wörter');
+      var sterne = el('span', 'sterne'), n = sterneVon(erg);
+      for (var k = 0; k < 3; k++) sterne.appendChild(el('i', k < n ? 'an' : null, '★'));
+      if (zust === 'aktuell') b.appendChild(el('span', 'blase', 'Hier starten · ابدأ هنا'));
+      add(b, add(el('span', 'kreis'), el('span', null, erg != null ? '✓' : String(s.nr))), add(el('span', 'info'), erg != null ? sterne : null, el('small', null, s.ws.length + ' Wörter · كلمات')));
+      weg.appendChild(b); knoten.push(b);
     });
-    add(tsec, chips, el('p', 'ws-mini', 'Die Übungen nehmen nur Wörter aus den gewählten Themen. · التمارين تشمل المواضيع المختارة فقط.'));
-    app.appendChild(tsec);
+    var ziel = btn('ws-knoten ziel pos' + (SS.length % 4), null, M.pruefung.start);
+    add(ziel, add(el('span', 'kreis'), el('span', null, '🏆')), add(el('span', 'info'), el('b', null, 'Kapitelprüfung'), arEl('small', null, 'امتحان الدرس')));
+    weg.appendChild(ziel); knoten.push(ziel);
+    app.appendChild(weg);
+    function linie() {
+      if (!weg.isConnected) { window.onresize = null; return; }
+      var r = weg.getBoundingClientRect(), h = weg.scrollHeight;
+      var pts = knoten.map(function (k) { var c = k.querySelector('.kreis').getBoundingClientRect(); return [Math.round(c.left - r.left + c.width / 2), Math.round(c.top - r.top + c.height / 2)]; });
+      function pfad(bis) {
+        var d = 'M' + pts[0][0] + ',' + pts[0][1];
+        for (var i = 1; i <= bis; i++) { var p = pts[i - 1], q = pts[i], my = Math.round((p[1] + q[1]) / 2); d += ' C' + p[0] + ',' + my + ' ' + q[0] + ',' + my + ' ' + q[0] + ',' + q[1]; }
+        return d;
+      }
+      svg.setAttribute('width', r.width); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + h);
+      var geschafft = akt ? akt.i : SS.length;
+      svg.innerHTML = '<path class="bahn" d="' + pfad(pts.length - 1) + '"/>' + (geschafft > 0 ? '<path class="geschafft" d="' + pfad(geschafft) + '"/>' : '');
+    }
+    linie(); window.onresize = linie;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(linie);
+    if (akt && fertigN) setTimeout(function () { var k = knoten[akt.i]; if (k && k.scrollIntoView) k.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
 
-    var P = pool(D);
-    var M = modi(D, P);
-    function karte(m, gross) {
-      var b = btn('ws-modus' + (gross ? ' gross' : '') + (m.cls ? ' ' + m.cls : ''), null, m.start);
-      b.disabled = !m.anzahl;
-      add(b, el('span', 'ic', m.ic), add(el('span'), el('strong', null, m.de), arEl('div', null, m.ar)));
-      if (gross) b.appendChild(el('span', 'go', 'Start →')); else if (m.anzahl) b.appendChild(el('span', 'badge', String(m.anzahl)));
-      return b;
-    }
-    function abschnitt(titel, keys, grossKey) {
-      var s = add(el('section'), add(el('div', 'ws-sec-titel'), el('h2', null, titel)));
-      var g = el('div', 'ws-modi');
-      if (grossKey) g.appendChild(karte(M[grossKey], true));
-      keys.forEach(function (k) { g.appendChild(karte(M[k])); });
-      s.appendChild(g); app.appendChild(s);
-    }
-    var empf = I.faellig > 0 ? 'wiederholen' : 'karten';
-    abschnitt('1 · Nachschlagen · اقرأ أولًا', [], 'liste');
-    if (M.gespraeche.anzahl || M.fragen.anzahl) {      // Kurse mit Sprech-Schwerpunkt (ab A2)
-      abschnitt('2 · Sprechen · تكلَّم', ['fragen', 'dialog'].filter(function (k) { return M[k].anzahl; }), M.gespraeche.anzahl ? 'gespraeche' : null);
-      abschnitt('3 · Lernen · تعلَّم', empf === 'wiederholen' ? ['karten'] : [], empf);
-      abschnitt('4 · Üben · تدرَّب', ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'paare']);
-      abschnitt('5 · Prüfen · اختبِر نفسك', ['test'], 'pruefung');
-    } else {
-      abschnitt('2 · Lernen · تعلَّم', empf === 'wiederholen' ? ['karten'] : [], empf);
-      abschnitt('3 · Üben · تدرَّب', ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'dialog', 'paare']);
-      abschnitt('4 · Prüfen · اختبِر نفسك', ['test'], 'pruefung');
-    }
-    var q = el('p', 'ws-quelle', 'Quelle: ' + ((kursInfo(D.kurs) || {}).name || ('Netzwerk neu ' + D.kurs.toUpperCase())) + ', Kapitel ' + D.k + ' – ' + (D.quelle || '') + '. Übersetzungen und Beispielsätze: Hannover Sprachakademie.');
-    app.appendChild(q);
+    // ----- Mehr: Wörterbuch, Sprechen, alle Übungsarten -----
+    var mehr = add(el('section', 'ws-mehr'), add(el('div', 'ws-sec-titel'), el('h2', null, 'Mehr üben · تدريب إضافي')));
+    var reihe = el('div', 'ws-mehr-reihe');
+    function mehrKnopf(m, de, ar) { if (!m.anzahl) return null; var b = btn('ws-mehr-btn', null, m.start); add(b, el('span', 'ic', m.ic), add(el('span'), el('strong', null, de), arEl('small', null, ar))); return b; }
+    add(reihe,
+      mehrKnopf(M.liste, 'Alle Wörter des Kapitels', 'قاموس الدرس: كل الكلمات بالصوت والمعنى'),
+      mehrKnopf(M.karten, 'Karteikarten', 'بطاقات: اقلب البطاقة واختبر ذاكرتك'),
+      mehrKnopf(M.gespraeche, 'Rollenspiele', 'محادثات كاملة: استمع ثم العب دورك'),
+      mehrKnopf(M.fragen, 'Sprechkarten', 'كوّن سؤالًا وأجب عنه مثل امتحان المحادثة'),
+      mehrKnopf(M.test, 'Schnelltest', 'اختبار سريع: 20 سؤالًا من كل الدرس'));
+    mehr.appendChild(reihe);
+    var frei = add(el('details', 'ws-frei'), el('summary', null, '🎮 Alle Übungsarten einzeln · كل أنواع التمارين'));
+    var g = el('div', 'ws-modi');
+    ['bedeutung', 'deutsch', 'artikel', 'plural', 'hoeren', 'schreiben', 'luecke', 'konj', 'satzbau', 'dialog', 'paare'].forEach(function (k) {
+      var m = M[k]; if (!m.anzahl) return;
+      var b = btn('ws-modus', null, m.start);
+      add(b, el('span', 'ic', m.ic), add(el('span'), el('strong', null, m.de), arEl('div', null, m.ar)), el('span', 'badge', String(m.anzahl)));
+      g.appendChild(b);
+    });
+    frei.appendChild(g); mehr.appendChild(frei);
+    app.appendChild(mehr);
+    app.appendChild(el('p', 'ws-quelle', 'Quelle: ' + (K.name || ('Netzwerk neu ' + D.kurs.toUpperCase())) + ', Kapitel ' + D.k + ' – ' + (D.quelle || '') + '. Übersetzungen und Beispielsätze: Hannover Sprachakademie.'));
   }
 
   // =====================================================================
@@ -404,12 +460,20 @@
   //  Sitzung
   // =====================================================================
   function sitzung(D, titel, items, opt) {
-    leeren(app); nachOben(); obenStats();
-    var queue = items.slice(), pos = 0, erste = items.length, wertung = [], fehler = [], wiederholt = {}, start = Date.now(), xp0 = S.xp;
+    leeren(app); nachOben(); obenStats(); document.body.classList.add('ws-im-spiel');
+    var queue = items.slice(), pos = 0, erste = items.length, wertung = [], fehler = [], wiederholt = {}, start = Date.now(), xp0 = S.xp, combo = 0;
+    window.onresize = null;
     var box = el('div', 'ws-sitzung');
+    if (opt.station) box.appendChild(add(el('div', 'ws-s-titel'), el('span', null, titel), arEl('small', null, opt.station.ar)));
     var kopf = el('div', 'ws-s-kopf'), bar = el('div', 'ws-bar'), bi = el('i'), zahl = el('span', 'ws-s-zahl');
     bar.appendChild(bi);
-    add(kopf, btn('ws-x', '✕', function () { if (pos === 0 || confirm('Übung beenden? · هل تريد إنهاء التمرين؟')) kapitelSeite(D); }), bar, zahl);
+    var comboEl = el('span', 'ws-combo'); comboEl.hidden = true;
+    add(kopf, btn('ws-x', '✕', function () { if (pos === 0 || confirm('Übung beenden? · هل تريد إنهاء التمرين؟')) kapitelSeite(D); }), bar, comboEl, zahl);
+    function zeigeCombo() {
+      comboEl.hidden = combo < 3; if (combo < 3) return;
+      comboEl.textContent = '🔥 ' + combo; comboEl.classList.remove('pop'); void comboEl.offsetWidth; comboEl.classList.add('pop');
+    }
+    function xpFlug(t) { var f = el('span', 'ws-xpflug', t); kopf.appendChild(f); setTimeout(function () { f.remove(); }, 1000); }
     var buehne = el('div');
     add(box, kopf, buehne); app.appendChild(box);
     var tasten = null;
@@ -421,11 +485,15 @@
       fortschritt(); leeren(buehne); tasten = null;
       var it = queue[pos]; INTERN.it = it;
       var r = RENDER[it.typ](it, D, function (res, info) { fertig(it, res, info || {}); }, function (f) { tasten = f; });
+      r.classList.add('typ-' + (it.hoeren ? 'hoeren' : it.typ));
       buehne.appendChild(r);
       var inp = r.querySelector('input'); if (inp) setTimeout(function () { inp.focus(); }, 60);
     }
     function fertig(it, res, info) {
+      if (info.neu) { pos++; return weiter(); }
       var erstversuch = !it._wdh;
+      if (erstversuch && !opt.karten) { combo = res === true ? combo + 1 : 0; zeigeCombo(); }
+      if (res === true && !opt.karten) xpFlug('+10 XP');
       if (erstversuch) wertung.push(res === true ? 1 : res === 'fast' ? 0.5 : 0);
       if (it.w && it.typ !== 'paare') lernen(D, it.w, res);
       if (res === false && erstversuch) fehler.push(it);
@@ -442,11 +510,14 @@
       tasten = null; document.onkeydown = null; bi.style.width = '100%'; zahl.textContent = '';
       var sum = wertung.reduce(function (a, b) { return a + b; }, 0), pz = wertung.length ? Math.round(sum / wertung.length * 100) : 0;
       if (opt.test) { var alt = S.best[dKey(D)]; if (alt == null || pz > alt) S.best[dKey(D)] = pz; xpPlus(pz >= 90 ? 50 : pz >= 75 ? 25 : 0); speichern(); }
+      var erstmals = false;
+      if (opt.station) { var sk = opt.station.key; erstmals = S.st[sk] == null; if (erstmals || pz > S.st[sk]) S.st[sk] = pz; if (erstmals) xpPlus(20); speichern(); }
       obenStats(); leeren(buehne); ton('ende');
       var e = el('div', 'ws-ende');
       var sterne = pz >= 90 ? 3 : pz >= 70 ? 2 : pz >= 50 ? 1 : 0, sd = el('div', 'ws-sterne');
       for (var i = 0; i < 3; i++) sd.appendChild(el('span', i < sterne ? '' : 'aus', '⭐'));
       var lob = pz >= 90 ? ['Ausgezeichnet!', 'ممتاز!'] : pz >= 70 ? ['Sehr gut!', 'جيد جدًّا!'] : pz >= 50 ? ['Gut gemacht!', 'أحسنت، واصل التدريب!'] : ['Weiter üben!', 'تدرّب أكثر وستتحسّن!'];
+      if (opt.station) lob = [(erstmals ? 'Station ' + opt.station.nr + ' geschafft! ' : '') + lob[0], (erstmals ? 'أنهيت المحطة ' + opt.station.nr + '! ' : '') + lob[1]];
       add(e, sd, el('div', 'prozent', opt.karten ? '✓' : pz + ' %'), el('h2', null, opt.karten ? 'Karten fertig!' : lob[0]), arEl('p', null, opt.karten ? 'أنهيت البطاقات. تدرّب الآن بالتمارين.' : lob[1]));
       var sec = Math.round((Date.now() - start) / 1000);
       var es = el('div', 'ws-ende-stats');
@@ -462,7 +533,11 @@
         e.appendChild(ul);
       }
       var bt = el('div', 'ws-ende-btns');
-      add(bt, opt.neu ? btn('btn', 'Noch einmal · مرة أخرى', opt.neu) : null, btn('btn ws-btn2', 'Zum Kapitel · إلى الدرس', function () { kapitelSeite(D); }));
+      if (opt.station) {
+        var nx = opt.stationen[opt.station.i + 1];
+        add(bt, btn('ws-los', nx ? '▶  Nächste Station · المحطة التالية' : '🏆  Kapitelprüfung · امتحان الدرس', function () { if (nx) stationStart(D, opt.stationen, nx); else modi(D, D.w).pruefung.start(); }),
+          btn('btn ws-btn2', 'Zum Lernweg · إلى الطريق', function () { kapitelSeite(D); }), btn('small-btn', '↻ Noch einmal · أعِد المحطة', opt.neu));
+      } else add(bt, opt.neu ? btn('btn', 'Noch einmal · مرة أخرى', opt.neu) : null, btn('btn ws-btn2', 'Zum Kapitel · إلى الدرس', function () { kapitelSeite(D); }));
       e.appendChild(bt); buehne.appendChild(e);
       if (pz >= 80 || opt.karten) konfetti();
     }
@@ -510,6 +585,18 @@
   function audioZeile(text, gross) { return add(el('div', 'ws-audio-zeile'), audioKnopf(text, gross ? 'gross' : ''), audioKnopf(text, 'langsam', true)); }
 
   var RENDER = {
+    neu: function (it, D, fertig, setTasten) {
+      var w = it.w, card = el('div', 'ws-aufgabe ws-neu');
+      card.appendChild(el('span', 'ws-neu-tag', '✨ Neues Wort · كلمة جديدة'));
+      var wort = wortEl(w, 'div'); wort.className = 'ws-neu-wort';
+      add(card, wort, zusatz(w) ? el('div', 'ws-sub', zusatz(w)) : null, audioZeile(w.de), arEl('div', 'ws-neu-ar', w.ar));
+      if (w.s) { card.appendChild(add(el('div', 'ws-neu-bsp'), audioKnopf(ohneKlammern(w.s), 'klein'), el('span', null, '„' + ohneKlammern(w.s) + '“'))); if (w.sa) card.appendChild(arEl('p', 'ws-sub', w.sa)); }
+      var ok = btn('btn ws-weiter ws-neu-ok', 'Verstanden · فهمت ✓', function () { fertig(true, { neu: true }); });
+      card.appendChild(ok);
+      setTimeout(function () { sprich(w.de); }, 250);
+      setTasten(function (e) { if (e.key === 'Enter') { e.preventDefault(); ok.click(); } });
+      return card;
+    },
     karte: function (it, D, fertig, setTasten) {
       var w = it.w, card = el('div');
       var k = el('div', 'ws-karte'), inn = el('div', 'ws-karte-in');

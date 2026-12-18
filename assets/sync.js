@@ -44,6 +44,7 @@
       r.xp = Math.max(zahl(a.xp), zahl(b.xp));
       r.tage = maxMap(a.tage, b.tage);
       r.best = maxMap(a.best, b.best);
+      r.st = maxMap(a.st, b.st);   // Stationen des Lernwegs: bestes Ergebnis
       var p = {}, pa = obj(a.pruef), pb = obj(b.pruef);   // Kapitelprüfungen: besseres Ergebnis gewinnt
       for (k in pa) if (pa.hasOwnProperty(k)) p[k] = pa[k];
       for (k in pb) if (pb.hasOwnProperty(k) && (!p[k] || zahl(obj(pb[k]).best) > zahl(obj(p[k]).best))) p[k] = pb[k];
