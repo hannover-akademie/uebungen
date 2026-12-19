@@ -1,6 +1,6 @@
 /* Natürliche Aufnahmen für Wortschatz- und Grammatiktrainer.
-   Ein Text → Schlüssel (gleich wie tools/ton-skripte.cjs) → assets/ton/<schluessel>.m4a.
-   Welche Aufnahmen es gibt, steht in assets/ton/liste-<bereich>.js (erzeugt von tools/ton-umwandeln.ps1).
+   Ein Text → Schlüssel (gleich wie tools/ton-skripte.cjs) → Stelle in einer Aufnahme assets/ton/s/<aufnahme>.mp3
+   (von … bis, in 1/100 s). Das steht in assets/ton/liste-<bereich>.js (erzeugt von tools/ton-umwandeln.ps1, HA_TON_KARTE).
    HA_TON.spiele(text, {langsam, ende, fehler}) → true, wenn eine Aufnahme gespielt wird; sonst false
    (dann spricht die Seite wie bisher mit der Gerätestimme). */
 (function () {
@@ -23,6 +23,11 @@
   var d = new Date(), tag = '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate();
   // Aufruf aus liste-<bereich>.js
   window.HA_TON_LISTE = function (bereich, s) { String(s || '').split(' ').forEach(function (k) { if (k) da[k] = 1; }); };
+  // neue Listen: eine Datei pro Aufnahme, jede Zeile = Schlüssel, Datei-Nr., von, bis (1/100 s)
+  window.HA_TON_KARTE = function (bereich, dateien, s) {
+    var d = String(dateien || '').split(' ');
+    String(s || '').split(';').forEach(function (x) { var p = x.split(','); if (p.length === 4 && d[+p[1]]) da[p[0]] = [d[+p[1]], +p[2] / 100, +p[3] / 100]; });
+  };
   function laden(bereich) {
     if (!bereich || geladen[bereich]) return; geladen[bereich] = 1;
     var s = document.createElement('script'); s.src = basis + 'ton/liste-' + bereich + '.js?v=' + tag; s.async = true;
@@ -49,12 +54,21 @@
     if (!o.weiter) schlange = [];
     anhalten();
     try { if (window.speechSynthesis && !o.weiter) window.speechSynthesis.cancel(); } catch (e) {}
-    var a = new Audio(basis + 'ton/' + k + '.m4a'), fertig = false;
+    var v = da[k], stueck = v !== 1;
+    var a = new Audio(stueck ? basis + 'ton/s/' + v[0] + '.mp3#t=' + v[1].toFixed(2) + ',' + v[2].toFixed(2) : basis + 'ton/' + k + '.m4a'), fertig = false, uhr = null;
     a.preload = 'auto';
     if (o.langsam) { a.playbackRate = 0.75; try { a.preservesPitch = true; } catch (e) {} }
-    function ende() { if (fertig || a._weg) return; fertig = true; if (audio === a) audio = null; if (o.ende) o.ende(); naechster(); }
-    function fehl() { if (fertig || a._weg) return; fertig = true; delete da[k]; if (audio === a) audio = null; if (o.fehler) o.fehler(); else if (o.ende) o.ende(); naechster(); }
+    function ende() { if (uhr) clearInterval(uhr); if (fertig || a._weg) return; fertig = true; if (audio === a) audio = null; if (o.ende) o.ende(); naechster(); }
+    function fehl() { if (uhr) clearInterval(uhr); if (fertig || a._weg) return; fertig = true; delete da[k]; if (audio === a) audio = null; if (o.fehler) o.fehler(); else if (o.ende) o.ende(); naechster(); }
     a.onended = ende; a.onerror = fehl;
+    if (stueck) {
+      // Ende der Zeile: der Browser hält bei #t=…,bis an (Ereignis pause); zur Sicherheit auch selbst prüfen
+      a.onpause = function () { if (!a._weg && a.currentTime >= v[2] - 0.2) ende(); };
+      a.onplaying = function () {
+        if (a.currentTime < v[1] - 0.3 || a.currentTime > v[2]) { try { a.currentTime = v[1]; } catch (e) {} }
+        if (!uhr) uhr = setInterval(function () { if (a._weg) { clearInterval(uhr); return; } if (a.currentTime >= v[2]) { try { a.pause(); } catch (e) {} ende(); } }, 40);
+      };
+    }
     audio = a;
     try { var p = a.play(); if (p && p.catch) p.catch(function (e) { if (a._weg) return; if (e && e.name === 'NotAllowedError') { ende(); return; } fehl(); }); }
     catch (e) { fehl(); }
