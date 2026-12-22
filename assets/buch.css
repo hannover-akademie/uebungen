@@ -1,0 +1,40 @@
+/* Audio zum Buch „DTZ sicher bestehen · Band 1“ */
+.bu-main { max-width: 860px; margin: 0 auto; padding: 22px 16px 140px; }
+.bu-tuer { background: #fff; border: 1px solid var(--s-line); border-radius: 16px; padding: 28px 22px; text-align: center; box-shadow: 0 6px 24px rgba(18, 53, 91, .08); }
+.bu-schloss { font-size: 34px; }
+.bu-tuer h2 { margin: 6px 0 4px; color: var(--s-navy); }
+.bu-tuer p { color: var(--s-muted); margin: 0 0 16px; }
+.bu-form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.bu-form input { font: 700 20px/1 'Nunito', sans-serif; letter-spacing: .12em; text-align: center; padding: 12px 14px; width: 250px; max-width: 100%; border: 2px solid var(--s-line); border-radius: 12px; text-transform: uppercase; }
+.bu-form input:focus { outline: none; border-color: #0B7285; box-shadow: 0 0 0 3px rgba(11, 114, 133, .18); }
+.bu-msg { min-height: 1.4em; margin: 14px 0 0; color: var(--s-muted); }
+.bu-msg.err { color: #b3261e; font-weight: 700; }
+.bu-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 18px; direction: ltr; }
+.bu-chip { font: 800 14px 'Nunito', sans-serif; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 10px; }
+.bu-chip.a { background: #0B7285; } .bu-chip.m { background: #6A4C93; }
+.bu-chip:focus-visible, .bu-track:focus-visible, .bu-k:focus-visible { outline: 3px solid var(--s-gold); outline-offset: 2px; }
+.bu-kap { --k: #0B7285; --t: #E7F3F5; background: #fff; border: 1px solid var(--s-line); border-top: 5px solid var(--k); border-radius: 14px; padding: 16px 16px 10px; margin: 0 0 18px; scroll-margin-top: 80px; transition: box-shadow .4s; }
+.bu-kap.m { --k: #6A4C93; --t: #F1ECF7; }
+.bu-kap.ziel { box-shadow: 0 0 0 4px var(--s-gold); }
+.bu-kap h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 20px; direction: ltr; justify-content: flex-end; }
+.bu-code { background: var(--k); color: #fff; font: 800 15px 'Nunito', sans-serif; padding: 4px 10px; border-radius: 8px; }
+.bu-kap h3 { font: 700 14px 'Nunito', sans-serif; color: var(--k); margin: 14px 0 6px; text-align: left; }
+.bu-tracks { list-style: none; margin: 0; padding: 0; }
+.bu-track { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; border-bottom: 1px solid var(--s-line); padding: 10px 6px; cursor: pointer; font: 600 15px 'Nunito', sans-serif; color: var(--s-text); text-align: left; border-radius: 8px; }
+.bu-track:hover { background: var(--t); }
+.bu-track.an { background: var(--t); }
+.bu-play { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--k); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.bu-nr { flex: 0 0 auto; min-width: 74px; font-weight: 800; color: var(--k); }
+.bu-tt { flex: 1; }
+.bu-recht { font-size: 13px; color: var(--s-muted); text-align: center; margin: 22px 0 8px; }
+.bu-abmelden { display: block; margin: 0 auto; background: none; border: 0; color: var(--s-muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; }
+.bu-leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #12355b; color: #fff; display: flex; align-items: center; gap: 8px; padding: 10px max(12px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0, 0, 0, .2); }
+.bu-k { background: rgba(255, 255, 255, .14); color: #fff; border: 0; border-radius: 10px; min-width: 46px; height: 42px; font: 800 14px 'Nunito', sans-serif; cursor: pointer; }
+.bu-pp { background: var(--s-gold); color: #12355b; min-width: 54px; height: 48px; font-size: 18px; border-radius: 50%; }
+.bu-mitte { flex: 1; min-width: 0; }
+.bu-ltitel { font: 700 14px 'Nunito', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bu-bar { width: 100%; accent-color: var(--s-gold); margin: 4px 0 0; }
+.bu-zeit { font: 600 12px 'Nunito', sans-serif; opacity: .85; }
+@media (max-width: 520px) { .bu-nr { min-width: 54px; } .bu-track { font-size: 14px; gap: 9px; } .bu-k { min-width: 40px; } }
+@media (prefers-reduced-motion: reduce) { .bu-kap { transition: none; } }
+.bu-leiste[hidden] { display: none; }
