@@ -43,3 +43,8 @@
 .bu-lbl input { display: block; margin: 8px auto 4px; }
 .bu-kurz { width: 140px !important; font-size: 24px !important; letter-spacing: .3em !important; }
 .bu-akt .s-btn { align-self: center; min-width: 160px; }
+
+/* Spieler sichtbar: Hanna-Knopf und -Fenster über die Leiste schieben (verdeckten sonst Play/Pause) */
+body:has(.bu-leiste:not([hidden])) .hw-blase { bottom: calc(84px + env(safe-area-inset-bottom)); }
+body:has(.bu-leiste:not([hidden])) .hw-panel { bottom: calc(148px + env(safe-area-inset-bottom)); height: min(600px, calc(100vh - 176px)); }
+body:has(.bu-leiste:not([hidden])) main { padding-bottom: 170px; }

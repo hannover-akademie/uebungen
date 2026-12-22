@@ -190,20 +190,28 @@
     for (var i = 0; i < alle.length; i++) { var an = alle[i].dataset.id === spieler.id; alle[i].classList.toggle('an', an); alle[i].firstChild.textContent = an && spieler.laeuft ? '❚❚' : '▶'; }
   }
   function quelleStopp() { if (spieler.src) { spieler.src.onended = null; try { spieler.src.stop(); } catch (e) {} spieler.src.disconnect(); spieler.src = null; } }
+  // Bildschirm anlassen, solange der Ton läuft (Wake Lock; ältere Browser ignorieren es)
+  var wach = null;
+  function wachHalten(an) {
+    if (!('wakeLock' in navigator)) return;
+    if (an && !wach) navigator.wakeLock.request('screen').then(function (w) { wach = w; w.addEventListener('release', function () { if (wach === w) wach = null; }); }).catch(function () {});
+    if (!an && wach) { var w = wach; wach = null; w.release().catch(function () {}); }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && spieler.laeuft) wachHalten(true); });
   function los(ab) {
     quelleStopp();
     var s = ctx.createBufferSource(); s.buffer = spieler.buf; s.connect(ctx.destination);
-    s.onended = function () { if (spieler.src === s) { spieler.src = null; spieler.laeuft = false; spieler.pos = 0; anzeigen(); } };
-    s.start(0, ab); spieler.src = s; spieler.start = ctx.currentTime - ab; spieler.laeuft = true;
+    s.onended = function () { if (spieler.src === s) { spieler.src = null; spieler.laeuft = false; spieler.pos = 0; wachHalten(false); anzeigen(); } };
+    s.start(0, ab); spieler.src = s; spieler.start = ctx.currentTime - ab; spieler.laeuft = true; wachHalten(true);
   }
-  function pause() { if (!spieler.laeuft) return; spieler.pos = jetzt(); quelleStopp(); spieler.laeuft = false; anzeigen(); }
+  function pause() { if (!spieler.laeuft) return; spieler.pos = jetzt(); quelleStopp(); spieler.laeuft = false; wachHalten(false); anzeigen(); }
   function umschalten() {
     if (!spieler.buf) return;
     if (spieler.laeuft) pause(); else { if (ctx.state === 'suspended') ctx.resume(); los(spieler.pos >= spieler.buf.duration ? 0 : spieler.pos); }
     anzeigen();
   }
   function springeZu(t) { if (!spieler.buf) return; t = Math.max(0, Math.min(t, spieler.buf.duration - 0.05)); if (spieler.laeuft) los(t); else spieler.pos = t; anzeigen(); }
-  function stopp() { quelleStopp(); spieler.buf = null; spieler.laeuft = false; spieler.id = null; if (L.box) L.box.hidden = true; }
+  function stopp() { quelleStopp(); wachHalten(false); spieler.buf = null; spieler.laeuft = false; spieler.id = null; if (L.box) L.box.hidden = true; }
   function spielen(t, kap) {
     if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; try { ctx = new AC({ sampleRate: 24000 }); } catch (e) { ctx = new AC(); } }
     if (ctx.state === 'suspended') ctx.resume();
