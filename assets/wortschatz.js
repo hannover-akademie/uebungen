@@ -1487,7 +1487,9 @@
     V: ['Verb', 'الفعل', '#dc2626'],
     E: ['Verb, Teil 2', 'الجزء الثاني من الفعل', '#dc2626'],
     A: ['Akkusativ', 'المفعول به (Akkusativ)', '#15803d'],
-    D: ['Dativ', 'المفعول (Dativ)', '#c2410c'],
+    D: ['Dativ', 'في حالة Dativ', '#c2410c'],
+    O: ['Wo? (Dativ)', 'أين؟ (Dativ)', '#c2410c'],
+    R: ['Wohin? (Akkusativ)', 'إلى أين؟ (Akkusativ)', '#15803d'],
     W: ['W-Wort', 'أداة الاستفهام', '#7c3aed'],
     Z: ['Angabe', 'معلومة إضافية', '#64748b'],
     N: ['Ergänzung', 'المكمّل', '#0f766e'],
@@ -1499,7 +1501,8 @@
     A: ['Wo ist der Akkusativ?', 'أين المفعول به (Akkusativ)؟'],
     W: ['Wo ist das W-Wort?', 'أين أداة الاستفهام؟'],
     D: ['Wo ist der Dativ?', 'أين المفعول في حالة Dativ؟'],
-    K: ['Wo ist der Konnektor?', 'أين أداة الربط؟']
+    K: ['Wo ist der Konnektor?', 'أين أداة الربط؟'],
+    E: ['Wo ist der zweite Verbteil?', 'أين الجزء الثاني من الفعل؟']
   };
   function satzBloecke(x) { return x.b.split('|').map(function (p) { var i = p.lastIndexOf(':'); return { t: p.slice(0, i), r: p.slice(i + 1) }; }); }
   function satzZeichen(de) { var m = /[.!?]$/.exec(String(de || '').trim()); return m ? m[0] : ''; }
@@ -1544,6 +1547,7 @@
     return { ops: ops, kosten: d[m][n] };
   }
   var ARTIKEL_RE = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|kein|keine|keinen|keinem|keiner|mein|meine|meinen|dein|deine|deinen|ihr|ihre|ihren|sein|seine|seinen|unser|unsere|unseren)$/i;
+  var GRAMM_RE = /^(mich|dich|ihn|uns|euch|mir|dir|ihm|ihr|ihnen|zum|zur|im|ins|am|ans|beim|vom|diese|dieser|dieses|diesen|diesem|welche|welcher|welches|welchen|welchem|war|warst|waren|hatte|hattest|hatten|bin|bist|ist|sind|habe|hast|hat|haben)$/i;
   function nomenGenus(D, nomenText) {
     var f = fold(nomenText), hit = null;
     (D.w || []).forEach(function (w) { if (!hit && artikel(w) && fold(nomen(w)) === f) hit = w; });
@@ -1554,7 +1558,8 @@
     if (rolle === 'V') {
       if (erst === 'W') return ['Das Verb steht direkt nach dem W-Wort (Position 2).', 'في سؤال W يأتي الفعل مباشرة بعد أداة الاستفهام، أي في المكان الثاني.'];
       if (erst === 'V') return frage ? ['Ja/Nein-Frage: Das Verb steht auf Position 1.', 'في السؤال الذي جوابه «نعم» أو «لا» يأتي الفعل في أول الجملة.'] : ['Imperativ: Das Verb steht auf Position 1.', 'في جملة الأمر يأتي الفعل في أول الجملة.'];
-      if (erst === 'K') return ['Nach diesem Konnektor steht das Verb am Ende.', 'بعد أداة الربط هذه يأتي الفعل في آخر الجملة.'];
+      if (erst === 'K' && !/^(und|oder|aber|denn|sondern)$/i.test(bl[0].t.replace(/,/g, ''))) return ['Nach diesem Konnektor steht das Verb am Ende.', 'بعد أداة الربط هذه يأتي الفعل في آخر الجملة.'];
+      if (bl.some(function (b) { return b.r === 'K'; })) return ['und, oder, aber, denn: Position 0 – danach Subjekt und Verb.', 'أدوات الربط und وoder وaber وdenn لا تُحسب في ترتيب الجملة: بعدها يأتي الفاعل ثم الفعل في المكان الثاني.'];
       return ['Das Verb steht immer auf Position 2.', 'الفعل يأتي دائمًا في المكان الثاني من الجملة.' + (erst !== 'S' ? ' والجملة هنا تبدأ بـ«' + bl[0].t + '»، لذلك يأتي الفاعل بعد الفعل مباشرة.' : '')];
     }
     if (rolle === 'S') {
@@ -1562,7 +1567,7 @@
       if (erst !== 'S') return ['Position 1 ist besetzt: Das Subjekt steht nach dem Verb.', 'الجملة تبدأ بـ«' + bl[0].t + '»، لذلك يأتي الفاعل بعد الفعل مباشرة.'];
       return ['Das Subjekt steht vor dem Verb.', 'في الجملة الخبرية العادية يأتي الفاعل قبل الفعل.'];
     }
-    if (rolle === 'E') return ['Der zweite Verbteil steht am Ende.', 'الجزء الثاني من الفعل يأتي في آخر الجملة.'];
+    if (rolle === 'E') return ['Satzklammer: Der zweite Verbteil steht am Ende.', 'الجزء الثاني من الفعل (المصدر بعد الفعل المساعد، أو البادئة، أو Partizip II) يأتي في آخر الجملة.'];
     if (rolle === 'W') return ['Das W-Wort steht auf Position 1.', 'أداة الاستفهام تأتي في أول السؤال.'];
     return ['Die Wortstellung stimmt nicht.', 'ترتيب الكلمات غير صحيح. انظر إلى الترتيب الصحيح بالألوان.'];
   }
@@ -1582,8 +1587,39 @@
       var verb = ''; sw.forEach(function (t) { if (!verb && t.r === 'V') verb = t.t; });
       if (r === 'A' && (fb === fa + 'en' || (fa === 'der' && fb === 'den'))) return ['Akkusativ maskulin: der → den, ein → einen, kein → keinen.', 'المفعول به المذكّر بعد الفعل «' + verb + '» يأتي في حالة Akkusativ، فيتغيّر: ' + a + (nom ? ' ' + nom : '') + ' → ' + b + (nom ? ' ' + nom : '') + '.'];
       if (r === 'A' && (fa === fb + 'en' || (fa === 'den' && /^(der|das|die)$/.test(fb)))) return ['Nur maskuline Nomen ändern sich im Akkusativ.', 'المذكّر فقط يتغيّر في Akkusativ. ' + (wn ? '«' + wn.de + '» ليس مذكّرًا، فيبقى: ' : 'الصحيح هنا: ') + b + (nom ? ' ' + nom : '') + '.'];
+      if (r === 'O') return ['Wo? → Dativ: der/das → dem, die → der (im, am, in der, an der)', 'السؤال هنا «Wo?» (أين؟ بلا حركة)، لذلك تأتي حالة Dativ. الصحيح: ' + b + (nom ? ' ' + nom : '')];
+      if (r === 'R') return ['Wohin? → Akkusativ: der → den, das → das, die → die (in den, ins, in die)', 'السؤال هنا «Wohin?» (إلى أين؟ مع حركة)، لذلك تأتي حالة Akkusativ. الصحيح: ' + b + (nom ? ' ' + nom : '')];
+      if (r === 'D') return ['Dativ: der/das → dem, die → der, Plural → den' + (wn ? ' · ' + wn.de : ''), 'بعد حرف الجر هنا تأتي حالة Dativ. الصحيح: ' + b + (nom ? ' ' + nom : '')];
       if (genus) return ['Achten Sie auf den Artikel: ' + wn.de, 'انتبه إلى جنس الاسم: ' + wn.de + ' ← ' + b + ' ' + nom];
       return ['Der Artikel stimmt nicht: ' + b, 'أداة التعريف غير صحيحة هنا، الصحيح: ' + b];
+    }
+    var KURZ = /^(zum|zur|im|ins|am|ans|beim|vom)$/i;
+    if (KURZ.test(a) || KURZ.test(b)) {
+      var kh = ' (zu + dem = zum، zu + der = zur، in + dem = im، in + das = ins، an + dem = am، bei + dem = beim، von + dem = vom)';
+      if (r === 'O') return ['Wo? → Dativ: in + dem = im, an + dem = am', 'السؤال هنا «Wo?» (بلا حركة)، لذلك تأتي حالة Dativ. الصحيح: ' + b];
+      if (r === 'R') return ['Wohin? → Akkusativ: in + das = ins, an + das = ans', 'السؤال هنا «Wohin?» (مع حركة)، لذلك تأتي حالة Akkusativ. الصحيح: ' + b];
+      return ['zu + dem = zum, zu + der = zur, in + dem = im, in + das = ins, bei + dem = beim, von + dem = vom', 'انتبه إلى حرف الجر مع أداة التعريف. الصحيح: ' + b];
+    }
+    var SEIN = /^(bin|bist|ist|sind|seid)$/i, HABEN = /^(habe|hast|hat|haben|habt)$/i;
+    if (r === 'V' && (SEIN.test(a) || HABEN.test(a)) && (SEIN.test(b) || HABEN.test(b))) {
+      var subj0 = sw.filter(function (t) { return t.r === 'S'; }).map(function (t) { return t.t; }).join(' ');
+      if (SEIN.test(a) !== SEIN.test(b)) return ['Perfekt mit ' + (SEIN.test(b) ? 'sein' : 'haben'), SEIN.test(b) ? 'مع أفعال الحركة من مكان إلى مكان (fahren، gehen، kommen) ومع bleiben يأتي Perfekt مع sein. الصحيح: ' + b : 'أغلب الأفعال يأتي Perfekt معها مع haben. الصحيح: ' + b];
+      return ['Achten Sie auf die Verbform: ' + b, 'انتبه إلى تصريف الفعل' + (subj0 ? ' مع الفاعل «' + subj0 + '»' : '') + '. الصحيح: ' + b];
+    }
+    var PRON_A = /^(mich|dich|ihn|sie|es|uns|euch)$/i, PRON_D = /^(mir|dir|ihm|ihr|uns|euch|ihnen)$/i;
+    if ((PRON_A.test(a) || PRON_D.test(a)) && (PRON_A.test(b) || PRON_D.test(b))) {
+      if (r === 'D') return ['Dativ: mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen', 'هنا يأتي الضمير في حالة Dativ. الصحيح: ' + b];
+      if (r === 'A') return ['Akkusativ: mich, dich, ihn, sie, es, uns, euch', 'هنا يأتي الضمير في حالة Akkusativ. الصحيح: ' + b];
+    }
+    var DW = /^(dies|welch)(er|es|e|en|em)$/i;
+    if (DW.test(a) && DW.test(b)) {
+      if (r === 'A' && /en$/i.test(b)) return ['Akkusativ maskulin: dieser → diesen, welcher → welchen', 'مع المذكّر في حالة Akkusativ تكون النهاية ‎-en‎. الصحيح: ' + b];
+      return ['Achten Sie auf die Endung: ' + b, 'نهاية dieser/welcher تتبع جنس الاسم مثل der/das/die (dieser، dieses، diese). الصحيح: ' + b];
+    }
+    if (r === 'E' && fa.length >= 3 && fb.length >= 3) {
+      var hilf = ''; sw.forEach(function (t) { if (!hilf && t.r === 'V') hilf = t.t; });
+      if (SEIN.test(hilf) || HABEN.test(hilf)) return ['Perfekt: Partizip II am Ende – ' + b, 'في Perfekt يأتي في آخر الجملة التصريف الثالث للفعل (Partizip II). الصحيح: ' + b];
+      if (/^(muss|musst|müssen|müsst|kann|kannst|können|könnt|will|willst|wollen|wollt|darf|darfst|dürfen|dürft|soll|sollst|sollen|sollt|möchte|möchtest|möchten|möchtet)$/i.test(hilf)) return ['Nach dem Modalverb: Infinitiv am Ende – ' + b, 'بعد الفعل المساعد (' + hilf + ') يأتي الفعل في صيغة المصدر (Infinitiv) في آخر الجملة. الصحيح: ' + b];
     }
     if ((r === 'V' || r === 'E') && fa.length >= 3 && fb.length >= 3 && fa.slice(0, 3) === fb.slice(0, 3)) {
       var subj = sw.filter(function (t) { return t.r === 'S'; }).map(function (t) { return t.t; }).join(' ');
@@ -1602,6 +1638,11 @@
       if (!best || k < best.k) best = { k: k, a: a, L: L, ki: ki, gleich: gleich, kand: kand };
     });
     var ops = best.a.ops, gruende = [], gesehen = {};
+    for (var oi = 0; oi < ops.length - 1; oi++) {
+      if (ops[oi].typ === 'extra' && ops[oi + 1].typ === 'fehler' && /^(in|an|zu|bei|von|auf)$/i.test(ops[oi].ein) && /^(zum|zur|im|ins|am|ans|beim|vom)$/i.test(ops[oi + 1].soll)) {
+        ops[oi + 1].ein = ops[oi].ein + ' ' + ops[oi + 1].ein; ops.splice(oi, 1);
+      }
+    }
     function grund(g) { if (g && !gesehen[g[1]]) { gesehen[g[1]] = 1; gruende.push(g); } }
     var sw = best.ki === 0 ? satzWoerter(x) : best.L.w.map(function (t) { return { t: t, r: 'Z', bi: -1 }; });
     var swHaupt = satzWoerter(x);
@@ -1614,8 +1655,7 @@
         if (gefunden) return;
         var idx = []; swHaupt.forEach(function (s, i) { if (s.r === ro) idx.push(i); });
         if (!idx.length || best.ki !== 0) return;
-        var w0 = fold(swHaupt[idx[0]].t);
-        if (ist.indexOf(w0) !== soll.indexOf(w0)) { grund(stellungsGrund(x, ro)); gefunden = true; }
+        if (idx.some(function (i) { var w0 = fold(swHaupt[i].t); return ist.indexOf(w0) !== soll.indexOf(w0); })) { grund(stellungsGrund(x, ro)); gefunden = true; }
       });
       if (!gefunden) grund(stellungsGrund(x, rolleVon(E.w[0]) === 'V' ? 'V' : 'X'));
       ops = E.w.map(function (t) { return { typ: 'stelle', ein: t }; });
@@ -1627,7 +1667,7 @@
       Object.keys(fehlt).forEach(function (f) { if (extra[f]) { extra[f].typ = 'stelle'; fehlt[f].typ = 'stelle-soll'; grund(stellungsGrund(x, rolleVon(fehlt[f].soll) || 'X')); schwer++; } });
       ops.forEach(function (o) {
         if (o.typ === 'klein') { leicht++; grund(wortGrund(o, x, D, sw)); }
-        else if (o.typ === 'fehler') { if (tokVergleich(o.ein, o.soll) < 1 && !ARTIKEL_RE.test(o.soll) && !(sw[o.j] && (sw[o.j].r === 'V' || sw[o.j].r === 'E') && fold(o.ein).slice(0, 3) === fold(o.soll).slice(0, 3))) leicht += 2; else schwer++; grund(wortGrund(o, x, D, sw)); }
+        else if (o.typ === 'fehler') { if (tokVergleich(o.ein, o.soll) < 1 && !ARTIKEL_RE.test(o.soll) && !GRAMM_RE.test(o.soll) && !GRAMM_RE.test(o.ein) && !(sw[o.j] && (sw[o.j].r === 'V' || sw[o.j].r === 'E') && fold(o.ein).slice(0, 3) === fold(o.soll).slice(0, 3))) leicht += 2; else schwer++; grund(wortGrund(o, x, D, sw)); }
         else if (o.typ === 'fehlt') { schwer++; grund(['Es fehlt ein Wort: ' + o.soll, 'هناك كلمة ناقصة: ' + o.soll]); }
         else if (o.typ === 'extra') { schwer++; grund(['Dieses Wort ist zu viel: ' + o.ein, 'هذه الكلمة زائدة: ' + o.ein]); }
       });
