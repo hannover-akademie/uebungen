@@ -51,7 +51,8 @@
     });
   }
   function holen(pfad, key) {
-    return fetch(pfad, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('netz'); return r.arrayBuffer(); }).then(function (ab) {
+    // ?v= nach jeder Neuverschlüsselung ändern, sonst nimmt das Handy alte Dateien aus dem Cache
+    return fetch(pfad + '?v=' + ((window.HA_BUCH && HA_BUCH.version) || 1), { cache: /pruef/.test(pfad) ? 'no-store' : 'default' }).then(function (r) { if (!r.ok) throw new Error('netz'); return r.arrayBuffer(); }).then(function (ab) {
       return crypto.subtle.decrypt({ name: 'AES-CBC', iv: new Uint8Array(ab, 0, 16) }, key, new Uint8Array(ab, 16));
     });
   }
@@ -110,7 +111,7 @@
       if (phase === 'code') { neueFrage().catch(function () { fehler('تعذّر الاتصال. تأكّد من الإنترنت وحاول مرة أخرى.'); }); return; }
       if (norm(inp2.value).length !== 3) { fehler('الرمز الصغير مكوَّن من 3 حروف أو أرقام.'); return; }
       server({ schritt: 'aktivieren', code: inp.value, antwort: inp2.value }).then(function (j) {
-        if (j.ok && j.schluessel) return freischalten(j.schluessel);
+        if (j.ok && j.schluessel) return freischalten(j.schluessel).catch(function () { fehler('تم التفعيل، لكن تعذّر فتح الملفات الصوتية على هذا الجهاز. حدِّث الصفحة.'); });
         if (j.fehler === 'FALSCH') {
           var t = j.falsch === 'code' ? 'رمز الدخول غير صحيح.' : 'الرمز الصغير غير صحيح.';
           fehler(t + ' المحاولات المتبقية: ' + j.rest + '. سنسألك عن صفحة أخرى.');
