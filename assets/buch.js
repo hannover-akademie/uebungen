@@ -1,24 +1,53 @@
-/* Hannover Sprachakademie – Audio zum Buch „DTZ sicher bestehen · Band 1“
+/* Hannover Sprachakademie – Audio zum Buch „DTZ sicher bestehen · Band 1“ (Version 2, 22.12.2026)
    Nur Anhören auf der Website, kein Download:
    - Dateien liegen verschlüsselt (AES-256-CBC) in buch/dtz-b1/t/*.bin
-   - Schlüssel = PBKDF2-SHA256(Code aus dem Buch) – der Code steht nirgends auf der Website
+   - Den Schlüssel gibt NUR der Server heraus (Apps Script, Aktion „buch“): nach der Aktivierung mit Buchcode +
+     Seitencode einer zufälligen Buchseite; ein Konto, höchstens zwei Geräte; Sperre nach 5 Fehlversuchen.
    - Abspielen über Web Audio (AudioBuffer im Speicher): kein <audio>-Element, keine Datei-URL, kein Speichern-Menü */
 (function () {
   'use strict';
   var D = window.HA_BUCH; if (!D) return;
-  var SPEICHER = 'ha_buch_dtzb1';
+  var CFG = window.HA_CONFIG || window.CONFIG || {};
   var main = document.getElementById('buch');
   var schluessel = null, ctx = null;
   var spieler = { buf: null, src: null, start: 0, pos: 0, laeuft: false, id: null, titel: '', laden: 0 };
+  var konto = null; try { konto = JSON.parse(localStorage.getItem('ha_konto') || 'null'); } catch (e) {}
 
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function b64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-  function norm(c) { c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 5) c = 'DTZB1' + c; return c; }
+  function norm(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function geraet() {
+    var g = null; try { g = localStorage.getItem('ha_geraet'); } catch (e) {}
+    if (!/^[a-f0-9]{32}$/.test(g || '')) {
+      var a = new Uint8Array(16); crypto.getRandomValues(a);
+      g = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem('ha_geraet', g); } catch (e) {}
+    }
+    return g;
+  }
 
-  function ableiten(code) {
-    var enc = new TextEncoder();
-    return crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']).then(function (basis) {
-      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(D.salz), iterations: D.runden, hash: 'SHA-256' }, basis, { name: 'AES-CBC', length: 256 }, false, ['decrypt']);
+  /* ---------- Anmeldung + Server ---------- */
+  function token() {
+    var t = null;
+    try { t = JSON.parse(sessionStorage.getItem('ha_tok') || 'null'); } catch (e) {}
+    if (t && t.uid === konto.uid && t.bis > Date.now()) return Promise.resolve(t.id);
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(CFG.firebaseApiKey), {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(konto.refreshToken)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.id_token) throw new Error('TOKEN');
+      if (j.refresh_token && j.refresh_token !== konto.refreshToken) {
+        var k = null; try { k = JSON.parse(localStorage.getItem('ha_konto') || 'null'); } catch (e) {}
+        if (k && k.uid === konto.uid) { k.refreshToken = j.refresh_token; konto.refreshToken = j.refresh_token; try { localStorage.setItem('ha_konto', JSON.stringify(k)); } catch (e) {} }
+      }
+      try { sessionStorage.setItem('ha_tok', JSON.stringify({ uid: konto.uid, id: j.id_token, bis: Date.now() + 50 * 60000 })); } catch (e) {}
+      return j.id_token;
+    });
+  }
+  function server(daten) {
+    return token().then(function (tok) {
+      daten.action = 'buch'; daten.idToken = tok; daten.geraet = geraet();
+      return fetch(CFG.apiUrl, { method: 'POST', body: JSON.stringify(daten) }).then(function (r) { return r.json(); });
     });
   }
   function holen(pfad, key) {
@@ -26,42 +55,73 @@
       return crypto.subtle.decrypt({ name: 'AES-CBC', iv: new Uint8Array(ab, 0, 16) }, key, new Uint8Array(ab, 16));
     });
   }
-  function pruefen(code) {
-    return ableiten(code).then(function (key) {
+  function freischalten(b64key) {
+    return crypto.subtle.importKey('raw', b64(b64key), { name: 'AES-CBC' }, false, ['decrypt']).then(function (key) {
       return holen('buch/dtz-b1/pruef.bin', key).then(function (x) {
-        if (new TextDecoder().decode(x) !== 'HA-DTZ-B1-OK') throw new Error('falsch');
-        return key;
-      }, function (e) { if (e && e.message === 'netz') throw e; throw new Error('falsch'); });
+        if (new TextDecoder().decode(x) !== 'HA-DTZ-B1-OK') throw new Error('schluessel');
+        schluessel = key; liste();
+      });
     });
   }
+  var MELDUNG = {
+    GERAETE: 'هذا الحساب مفعَّل على جهازين بالفعل، وهو الحد الأقصى. إذا غيّرت جهازك، تواصل مع الأكاديمية لإعادة التعيين.',
+    GESPERRT: 'تم إيقاف هذا الحساب. تواصل مع الأكاديمية.',
+    SPERRE: 'أدخلت بيانات خاطئة عدة مرات. حاول مرة أخرى بعد 6 ساعات.',
+    UNBESTAETIGT: 'أكِّد بريدك الإلكتروني أولًا، ثم ادخل مرة أخرى.',
+    KONTO: 'انتهت جلسة الدخول. سجِّل الدخول مرة أخرى.',
+    LIMIT: 'الخادم مشغول الآن. حاول بعد دقيقة.',
+    FRAGE: 'انتهت مدة السؤال. حاول مرة أخرى.'
+  };
+  function fehlerText(j) { return (j && MELDUNG[j.fehler]) || 'حدث خطأ. حاول مرة أخرى.'; }
+  function hinweis(text, err) { main.textContent = ''; var b = el('section', 'bu-tuer'); b.appendChild(el('p', 'bu-msg' + (err ? ' err' : ''), text)); main.appendChild(b); return b; }
 
-  /* ---------- Code-Eingabe ---------- */
+  /* ---------- Aktivierung ---------- */
   function tuer(meldung) {
     main.textContent = '';
     var box = el('section', 'bu-tuer');
     box.appendChild(el('div', 'bu-schloss', '🔒'));
-    box.appendChild(el('h2', null, 'أدخل رمز الدخول'));
-    box.appendChild(el('p', null, 'تجد الرمز في الصفحة الأخيرة من الكتاب. تكتبه مرة واحدة فقط على هذا الجهاز.'));
-    var form = el('form', 'bu-form');
-    var inp = el('input'); inp.type = 'text'; inp.dir = 'ltr'; inp.lang = 'de'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'DTZB1-XXXXX'; inp.maxLength = 20; inp.setAttribute('aria-label', 'رمز الدخول');
-    var btn = el('button', 's-btn gold', 'فتح الملفات'); btn.type = 'submit';
-    form.appendChild(inp); form.appendChild(btn); box.appendChild(form);
+    box.appendChild(el('h2', null, 'تفعيل الملفات الصوتية'));
+    box.appendChild(el('p', null, 'التفعيل مرة واحدة فقط لحسابك. بعدها تستمع على هذا الجهاز وعلى جهاز ثانٍ بحد أقصى.'));
+    var form = el('form', 'bu-form bu-akt');
+    var l1 = el('label', 'bu-lbl', '1. رمز الدخول (في الصفحة الأخيرة من الكتاب)');
+    var inp = el('input'); inp.type = 'text'; inp.dir = 'ltr'; inp.lang = 'de'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'DTZB1-XXXXX'; inp.maxLength = 20;
+    l1.appendChild(inp); form.appendChild(l1);
+    var l2 = el('label', 'bu-lbl'); l2.hidden = true;
+    var frage = el('span'); l2.appendChild(frage);
+    var inp2 = el('input', 'bu-kurz'); inp2.type = 'text'; inp2.dir = 'ltr'; inp2.autocomplete = 'off'; inp2.spellcheck = false; inp2.placeholder = 'XXX'; inp2.maxLength = 3;
+    l2.appendChild(inp2); form.appendChild(l2);
+    var btn = el('button', 's-btn gold', 'التالي'); btn.type = 'submit'; form.appendChild(btn);
+    box.appendChild(form);
     var msg = el('p', 'bu-msg', meldung || ''); msg.setAttribute('role', 'status'); box.appendChild(msg);
+    var phase = 'code';
+    function fehler(t) { btn.disabled = false; msg.className = 'bu-msg err'; msg.textContent = t; }
+    function neueFrage() {
+      return server({ schritt: 'frage' }).then(function (j) {
+        if (!j.ok) { if (j.aktiv) return; return fehler(fehlerText(j)); }
+        frage.textContent = '2. افتح الكتاب على الصفحة ' + j.seite + '. في الركن السفلي بجانب رقم الصفحة رمز صغير من 3 حروف أو أرقام. اكتبه هنا:';
+        l2.hidden = false; inp2.value = ''; phase = 'seite'; btn.textContent = 'تفعيل'; btn.disabled = false;
+        msg.className = 'bu-msg'; msg.textContent = ''; inp2.focus();
+      });
+    }
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var code = norm(inp.value); if (code.length < 8) { msg.textContent = 'اكتب الرمز كاملًا كما هو في الكتاب.'; return; }
+      if (norm(inp.value).length < 8) { fehler('اكتب رمز الدخول كاملًا كما هو في الكتاب.'); return; }
       btn.disabled = true; msg.className = 'bu-msg'; msg.textContent = 'جارٍ التحقق…';
-      pruefen(code).then(function (key) {
-        try { localStorage.setItem(SPEICHER, code); } catch (e) {}
-        schluessel = key; liste();
-      }, function (e) {
-        btn.disabled = false; msg.className = 'bu-msg err';
-        msg.textContent = e && e.message === 'netz' ? 'تعذّر الاتصال بالموقع. تأكّد من الإنترنت وحاول مرة أخرى.' : 'الرمز غير صحيح. اكتبه كما هو في الصفحة الأخيرة من الكتاب.';
-      });
+      if (phase === 'code') { neueFrage().catch(function () { fehler('تعذّر الاتصال. تأكّد من الإنترنت وحاول مرة أخرى.'); }); return; }
+      if (norm(inp2.value).length !== 3) { fehler('الرمز الصغير مكوَّن من 3 حروف أو أرقام.'); return; }
+      server({ schritt: 'aktivieren', code: inp.value, antwort: inp2.value }).then(function (j) {
+        if (j.ok && j.schluessel) return freischalten(j.schluessel);
+        if (j.fehler === 'FALSCH') {
+          var t = j.falsch === 'code' ? 'رمز الدخول غير صحيح.' : 'الرمز الصغير غير صحيح.';
+          fehler(t + ' المحاولات المتبقية: ' + j.rest + '. سنسألك عن صفحة أخرى.');
+          if (j.rest > 0) return neueFrage().then(function () { msg.className = 'bu-msg err'; msg.textContent = t + ' المحاولات المتبقية: ' + j.rest + '. هذه صفحة أخرى.'; });
+          return;
+        }
+        fehler(fehlerText(j));
+      }).catch(function () { fehler('تعذّر الاتصال. تأكّد من الإنترنت وحاول مرة أخرى.'); });
     });
     main.appendChild(box); inp.focus();
   }
-
   /* ---------- Liste ---------- */
   function liste() {
     main.textContent = '';
@@ -86,9 +146,6 @@
     });
     var hinweis = el('p', 'bu-recht', 'حقوق الملفات الصوتية محفوظة. الاستماع متاح على هذا الموقع فقط لمن يملك الكتاب، ولا يجوز تسجيلها أو نشرها.');
     main.appendChild(hinweis);
-    var abm = el('button', 'bu-abmelden', 'حذف الرمز من هذا الجهاز'); abm.type = 'button';
-    abm.addEventListener('click', function () { stopp(); try { localStorage.removeItem(SPEICHER); } catch (e) {} schluessel = null; tuer(); });
-    main.appendChild(abm);
     leiste();
     springen();
   }
@@ -162,11 +219,12 @@
   }
 
   /* ---------- Start ---------- */
-  if (!window.crypto || !crypto.subtle) { main.appendChild(el('p', 'bu-msg err', 'هذا المتصفح قديم. افتح الصفحة في Chrome أو Safari حديث.')); return; }
-  var gespeichert = null; try { gespeichert = localStorage.getItem(SPEICHER); } catch (e) {}
-  if (gespeichert) {
-    main.appendChild(el('p', 'bu-msg', 'جارٍ فتح الملفات…'));
-    pruefen(norm(gespeichert)).then(function (key) { schluessel = key; liste(); }, function () { tuer(); });
-  } else tuer();
-  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.bu-kap, .bu-leiste')) e.preventDefault(); });
+  if (!window.crypto || !crypto.subtle) { hinweis('هذا المتصفح قديم. افتح الصفحة في Chrome أو Safari حديث.', true); return; }
+  if (!konto || !konto.refreshToken || !CFG.apiUrl) { hinweis('سجِّل الدخول أولًا.', true); return; }
+  hinweis('جارٍ فتح الملفات…');
+  server({ schritt: 'status' }).then(function (j) {
+    if (j.ok && j.schluessel) return freischalten(j.schluessel);
+    if (j.ok) return tuer();
+    hinweis(fehlerText(j), true);
+  }).catch(function () { hinweis('تعذّر الاتصال. تأكّد من الإنترنت ثم حدِّث الصفحة.', true); });  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.bu-kap, .bu-leiste')) e.preventDefault(); });
 })();
