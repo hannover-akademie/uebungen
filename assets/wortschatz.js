@@ -262,6 +262,7 @@
     }
     D.gruppen.forEach(function (g, gi) { teilen(D.w.filter(function (w) { return w.g === gi; }), gi, g.de, g.ar); });
     teilen(D.w.filter(function (w) { return !(w.g >= 0 && w.g < D.gruppen.length); }), 'x', 'Weitere Wörter', 'كلمات أخرى');
+    out = out.concat(satzStationen(D));
     out.forEach(function (s, i) { s.nr = i + 1; s.i = i; });
     return out;
   }
@@ -283,7 +284,7 @@
     return items;
   }
   function stationStart(D, SS, s) {
-    sitzung(D, 'Station ' + s.nr + ' · ' + s.titel, stationItems(D, s), { station: s, stationen: SS, neu: function () { stationStart(D, SS, s); } });
+    sitzung(D, 'Station ' + s.nr + ' · ' + s.titel, s.satz ? satzItems(D, s) : stationItems(D, s), { station: s, stationen: SS, neu: function () { stationStart(D, SS, s); } });
   }
 
   function kapitelSeite(D, erg) {
@@ -321,13 +322,13 @@
     var FARBEN = ['#1d6fd8', '#16a34a', '#e8730c', '#7c3aed', '#db2777', '#0d9488', '#b45309', '#475569', '#dc2626', '#2563eb'];
     var weg = el('section', 'ws-netz'); weg.dir = 'rtl'; weg.setAttribute('aria-label', 'Lernweg · طريق الدرس');
     var knoten = [], linieEl = null, halte = null, themaNr = 0;
-    function wortVorschau(s) { return s.ws.slice(0, 3).map(function (w) { return w.de; }).join(' · ') + (s.ws.length > 3 ? ' …' : ''); }
+    function wortVorschau(s) { if (s.satz) return s.vorschau; return s.ws.slice(0, 3).map(function (w) { return w.de; }).join(' · ') + (s.ws.length > 3 ? ' …' : ''); }
     SS.forEach(function (s, i) {
       if (!linieEl || s.g !== SS[i - 1].g) {
         themaNr++;
         var farbe = FARBEN[(themaNr - 1) % FARBEN.length];
         linieEl = el('div', 'ws-linie'); linieEl.style.setProperty('--c', farbe);
-        var schild = add(el('div', 'ws-schild'), el('span', 'u', 'U' + themaNr), add(el('span', 'tt'), el('b', null, s.titel), el('small', null, s.ar)));
+        var schild = add(el('div', 'ws-schild'), el('span', 'u', s.satz ? '✍️' : 'U' + themaNr), add(el('span', 'tt'), el('b', null, s.satz ? 'Schreiben: Sätze bilden' : s.titel), el('small', null, s.satz ? 'الكتابة: تكوين الجمل' : s.ar)));
         schild.querySelector('b').dir = 'ltr';
         halte = el('div', 'ws-halte');
         add(linieEl, schild, halte); weg.appendChild(linieEl);
@@ -335,7 +336,7 @@
       var erg = stErg(s), zust = erg != null ? 'fertig' : s === akt ? 'aktuell' : 'offen';
       var naechste = SS[i + 1], erster = i === 0 || SS[i - 1].g !== s.g, letzter = !naechste || naechste.g !== s.g;
       var b = btn('ws-halt ' + zust + (erster ? ' erster' : '') + (letzter ? ' letzter' : ''), null, function () { stationStart(D, SS, s); });
-      b.setAttribute('aria-label', 'Station ' + s.nr + ': ' + s.titel + ' · ' + s.ws.length + ' Wörter');
+      b.setAttribute('aria-label', 'Station ' + s.nr + ': ' + s.titel + (s.satz ? '' : ' · ' + s.ws.length + ' Wörter'));
       var t = el('span', 'tt');
       if (zust === 'aktuell') t.appendChild(el('span', 'hier', '🚋 Sie sind hier · أنت هنا'));
       add(t, el('b', null, 'Station ' + s.nr + ' · المحطة ' + s.nr));
@@ -343,7 +344,7 @@
       add(b, el('span', 'punkt'), t);
       if (zust === 'fertig') { var st = el('span', 'stand'), n = sterneVon(erg), x = '✓ '; for (var k = 0; k < 3; k++) x += k < n ? '★' : '☆'; st.textContent = x; b.appendChild(st); }
       else if (zust === 'aktuell') b.appendChild(el('span', 'ws-los klein', '▶ Start · ابدأ'));
-      else b.appendChild(el('span', 'anz', s.ws.length + ' Wörter · كلمات'));
+      else b.appendChild(el('span', 'anz', s.satz ? s.anz : s.ws.length + ' Wörter · كلمات'));
       halte.appendChild(b); knoten.push(b);
     });
     var ziel = btn('ws-endstation', null, M.pruefung.start);
@@ -580,6 +581,7 @@
     var titel = res === true ? zufall([['Richtig!', 'أحسنت!'], ['Super!', 'رائع!'], ['Sehr gut!', 'ممتاز!'], ['Genau!', 'بالضبط!']]) : res === 'fast' ? ['Fast richtig!', 'قريب جدًّا!'] : ['Leider falsch.', 'إجابة غير صحيحة.'];
     r.appendChild(el('p', 'titel', titel[0] + ' · ' + titel[1]));
     if (info.note) r.appendChild(el('p', 'ws-mini', info.note));
+    if (it.satzS) return satzRueck(r, it, res, info, weiter);
     var w = it.w, l = el('div', 'loes');
     if (res !== true) l.appendChild(el('span', 'ws-mini', 'Richtig ist: '));
     if (it.loesung) { add(l, audioKnopf(it.loesung, 'klein'), el('span', null, it.loesung)); }
@@ -1477,17 +1479,353 @@
   }
 
   // =====================================================================
+  //  Schreiben: Satzbau verstehen und Sätze schreiben (nur Schrift, kein Ton)
+  //  Daten: wortschatz/<kurs>/s<N>.js → window.WS_SATZ['<kurs>-<N>'] = { regeln, saetze }
+  // =====================================================================
+  var ROLLE = {
+    S: ['Subjekt', 'الفاعل', '#1d6fd8'],
+    V: ['Verb', 'الفعل', '#dc2626'],
+    E: ['Verb, Teil 2', 'الجزء الثاني من الفعل', '#dc2626'],
+    A: ['Akkusativ', 'المفعول به (Akkusativ)', '#15803d'],
+    D: ['Dativ', 'المفعول (Dativ)', '#c2410c'],
+    W: ['W-Wort', 'أداة الاستفهام', '#7c3aed'],
+    Z: ['Angabe', 'معلومة إضافية', '#64748b'],
+    N: ['Ergänzung', 'المكمّل', '#0f766e'],
+    K: ['Konnektor', 'أداة الربط', '#a16207']
+  };
+  var FRAGE_ROLLE = {
+    V: ['Wo ist das Verb?', 'أين الفعل؟'],
+    S: ['Wo ist das Subjekt?', 'أين الفاعل؟ (مَن يقوم بالفعل؟)'],
+    A: ['Wo ist der Akkusativ?', 'أين المفعول به (Akkusativ)؟'],
+    W: ['Wo ist das W-Wort?', 'أين أداة الاستفهام؟'],
+    D: ['Wo ist der Dativ?', 'أين المفعول في حالة Dativ؟'],
+    K: ['Wo ist der Konnektor?', 'أين أداة الربط؟']
+  };
+  function satzBloecke(x) { return x.b.split('|').map(function (p) { var i = p.lastIndexOf(':'); return { t: p.slice(0, i), r: p.slice(i + 1) }; }); }
+  function satzZeichen(de) { var m = /[.!?]$/.exec(String(de || '').trim()); return m ? m[0] : ''; }
+  function bloeckeEl(bl, zeichen, mitLabel) {
+    var z = el('div', 'sz-satz' + (mitLabel ? ' mit-label' : '')); z.dir = 'ltr';
+    bl.forEach(function (b, i) {
+      var R = ROLLE[b.r] || ROLLE.Z, s = el('span', 'sz-block'); s.style.setProperty('--c', R[2]);
+      s.appendChild(el('span', 'sz-t', b.t + (i === bl.length - 1 ? zeichen : '')));
+      if (mitLabel) add(s, el('small', 'sz-l', R[0]), arEl('small', 'sz-l', R[1]));
+      z.appendChild(s);
+    });
+    return z;
+  }
+  // Wörter mit ihrer Rolle (für die Erklärung der Fehler)
+  function satzWoerter(x) { var out = []; satzBloecke(x).forEach(function (b, bi) { b.t.split(/\s+/).forEach(function (t) { out.push({ t: t, r: b.r, bi: bi }); }); }); return out; }
+  function tokens(s) {
+    s = String(s || '').replace(/[’`´]/g, "'").replace(/[„“"«»]/g, '').replace(/\s+/g, ' ').trim();
+    var m = /[.!?]+$/.exec(s), z = m ? m[0].slice(-1) : '';
+    s = s.replace(/[.!?]+$/, '').replace(/,/g, ' ').trim();
+    return { w: s ? s.split(/\s+/) : [], z: z };
+  }
+  function tokVergleich(a, b) {
+    if (a === b) return 0;
+    var fa = fold(a), fb = fold(b);
+    if (fa === fb) return 0.2;
+    var d = lev(fa, fb);
+    if ((d === 1 && fb.length >= 3) || (d === 2 && fb.length >= 6)) return 0.6;
+    return 1.05;
+  }
+  function ausrichten(ein, soll) {
+    var m = ein.length, n = soll.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d[i] = []; for (j = 0; j <= n; j++) d[i][j] = i === 0 ? j : j === 0 ? i : 0; }
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + tokVergleich(ein[i - 1], soll[j - 1]));
+    var ops = []; i = m; j = n;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && Math.abs(d[i][j] - (d[i - 1][j - 1] + tokVergleich(ein[i - 1], soll[j - 1]))) < 1e-9) {
+        var c = tokVergleich(ein[i - 1], soll[j - 1]);
+        ops.unshift({ typ: c === 0 ? 'ok' : c < 0.5 ? 'klein' : 'fehler', ein: ein[i - 1], soll: soll[j - 1], j: j - 1 }); i--; j--;
+      } else if (j > 0 && (i === 0 || Math.abs(d[i][j] - (d[i][j - 1] + 1)) < 1e-9)) { ops.unshift({ typ: 'fehlt', soll: soll[j - 1], j: j - 1 }); j--; }
+      else { ops.unshift({ typ: 'extra', ein: ein[i - 1] }); i--; }
+    }
+    return { ops: ops, kosten: d[m][n] };
+  }
+  var ARTIKEL_RE = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|kein|keine|keinen|keinem|keiner|mein|meine|meinen|dein|deine|deinen|ihr|ihre|ihren|sein|seine|seinen|unser|unsere|unseren)$/i;
+  function nomenGenus(D, nomenText) {
+    var f = fold(nomenText), hit = null;
+    (D.w || []).forEach(function (w) { if (!hit && artikel(w) && fold(nomen(w)) === f) hit = w; });
+    return hit;
+  }
+  function stellungsGrund(x, rolle) {
+    var bl = satzBloecke(x), erst = bl[0].r, frage = satzZeichen(x.de) === '?';
+    if (rolle === 'V') {
+      if (erst === 'W') return ['Das Verb steht direkt nach dem W-Wort (Position 2).', 'في سؤال W يأتي الفعل مباشرة بعد أداة الاستفهام، أي في المكان الثاني.'];
+      if (erst === 'V') return frage ? ['Ja/Nein-Frage: Das Verb steht auf Position 1.', 'في السؤال الذي جوابه «نعم» أو «لا» يأتي الفعل في أول الجملة.'] : ['Imperativ: Das Verb steht auf Position 1.', 'في جملة الأمر يأتي الفعل في أول الجملة.'];
+      if (erst === 'K') return ['Nach diesem Konnektor steht das Verb am Ende.', 'بعد أداة الربط هذه يأتي الفعل في آخر الجملة.'];
+      return ['Das Verb steht immer auf Position 2.', 'الفعل يأتي دائمًا في المكان الثاني من الجملة.' + (erst !== 'S' ? ' والجملة هنا تبدأ بـ«' + bl[0].t + '»، لذلك يأتي الفاعل بعد الفعل مباشرة.' : '')];
+    }
+    if (rolle === 'S') {
+      if (erst === 'V' || erst === 'W') return ['Das Subjekt steht hier nach dem Verb.', 'في السؤال وفي جملة الأمر يأتي الفاعل بعد الفعل.'];
+      if (erst !== 'S') return ['Position 1 ist besetzt: Das Subjekt steht nach dem Verb.', 'الجملة تبدأ بـ«' + bl[0].t + '»، لذلك يأتي الفاعل بعد الفعل مباشرة.'];
+      return ['Das Subjekt steht vor dem Verb.', 'في الجملة الخبرية العادية يأتي الفاعل قبل الفعل.'];
+    }
+    if (rolle === 'E') return ['Der zweite Verbteil steht am Ende.', 'الجزء الثاني من الفعل يأتي في آخر الجملة.'];
+    if (rolle === 'W') return ['Das W-Wort steht auf Position 1.', 'أداة الاستفهام تأتي في أول السؤال.'];
+    return ['Die Wortstellung stimmt nicht.', 'ترتيب الكلمات غير صحيح. انظر إلى الترتيب الصحيح بالألوان.'];
+  }
+  function wortGrund(op, x, D, sw) {
+    var a = op.ein, b = op.soll, j = op.j, r = sw[j] ? sw[j].r : 'Z', fa = fold(a), fb = fold(b);
+    if (fa === fb) {
+      if (a.toLowerCase() === b.toLowerCase()) {
+        if (j === 0 && /^[A-ZÄÖÜ]/.test(b) && !/^[A-ZÄÖÜ]/.test(a)) return ['Großschreibung am Satzanfang: ' + b, 'الجملة تبدأ دائمًا بحرف كبير: ' + b];
+        if (b === 'Sie' && j > 0) return ['Sie (formell) schreibt man groß.', '«Sie» للمخاطَب باحترام (حضرتك) يُكتب دائمًا بحرف كبير.'];
+        if (/^[A-ZÄÖÜ]/.test(b)) return ['Nomen schreibt man groß: ' + b, 'الأسماء في الألمانية تبدأ دائمًا بحرف كبير: ' + b];
+        return ['Kleinschreibung: ' + b, 'هذه الكلمة تُكتب بحرف صغير: ' + b];
+      }
+      return ['Achten Sie auf ä, ö, ü oder ß: ' + b, 'انتبه إلى حروف Umlaut (ä, ö, ü) أو حرف ß: ' + b];
+    }
+    if (ARTIKEL_RE.test(a) && ARTIKEL_RE.test(b)) {
+      var nom = sw[j + 1] && sw[j + 1].bi === (sw[j] && sw[j].bi) ? sw[j + 1].t : '', wn = nom ? nomenGenus(D, nom) : null, genus = wn ? artikel(wn) : null;
+      var verb = ''; sw.forEach(function (t) { if (!verb && t.r === 'V') verb = t.t; });
+      if (r === 'A' && (fb === fa + 'en' || (fa === 'der' && fb === 'den'))) return ['Akkusativ maskulin: der → den, ein → einen, kein → keinen.', 'المفعول به المذكّر بعد الفعل «' + verb + '» يأتي في حالة Akkusativ، فيتغيّر: ' + a + (nom ? ' ' + nom : '') + ' → ' + b + (nom ? ' ' + nom : '') + '.'];
+      if (r === 'A' && (fa === fb + 'en' || (fa === 'den' && /^(der|das|die)$/.test(fb)))) return ['Nur maskuline Nomen ändern sich im Akkusativ.', 'المذكّر فقط يتغيّر في Akkusativ. ' + (wn ? '«' + wn.de + '» ليس مذكّرًا، فيبقى: ' : 'الصحيح هنا: ') + b + (nom ? ' ' + nom : '') + '.'];
+      if (genus) return ['Achten Sie auf den Artikel: ' + wn.de, 'انتبه إلى جنس الاسم: ' + wn.de + ' ← ' + b + ' ' + nom];
+      return ['Der Artikel stimmt nicht: ' + b, 'أداة التعريف غير صحيحة هنا، الصحيح: ' + b];
+    }
+    if ((r === 'V' || r === 'E') && fa.length >= 3 && fb.length >= 3 && fa.slice(0, 3) === fb.slice(0, 3)) {
+      var subj = sw.filter(function (t) { return t.r === 'S'; }).map(function (t) { return t.t; }).join(' ');
+      return ['Achten Sie auf die Verbform: ' + b, 'انتبه إلى تصريف الفعل' + (subj ? ' مع الفاعل «' + subj + '»' : '') + '. الصحيح: ' + b];
+    }
+    if (op.typ === 'fehler' && tokVergleich(a, b) < 1) return ['Rechtschreibung: ' + b, 'خطأ في كتابة الكلمة. الصحيح: ' + b];
+    return ['Hier passt ein anderes Wort: ' + b, 'هذه الكلمة غير صحيحة هنا. الصحيح: ' + b];
+  }
+  // Ergebnis: { res: true | 'fast' | false, gruende: [[de, ar]], ops, x (Lösung), alt (andere richtige Form getroffen) }
+  function satzKorrektur(eingabe, x, D) {
+    var E = tokens(eingabe), best = null;
+    [x.de].concat(x.alt || []).forEach(function (kand, ki) {
+      var L = tokens(kand), a = ausrichten(E.w, L.w);
+      var gleich = E.w.map(fold).sort().join(' ') === L.w.map(fold).sort().join(' ') && fold(E.w.join(' ')) !== fold(L.w.join(' '));
+      var k = gleich ? 1.5 : a.kosten;
+      if (!best || k < best.k) best = { k: k, a: a, L: L, ki: ki, gleich: gleich, kand: kand };
+    });
+    var ops = best.a.ops, gruende = [], gesehen = {};
+    function grund(g) { if (g && !gesehen[g[1]]) { gesehen[g[1]] = 1; gruende.push(g); } }
+    var sw = best.ki === 0 ? satzWoerter(x) : best.L.w.map(function (t) { return { t: t, r: 'Z', bi: -1 }; });
+    var swHaupt = satzWoerter(x);
+    function rolleVon(t) { var f = fold(t), r = null; swHaupt.forEach(function (s) { if (!r && fold(s.t) === f) r = s.r; }); return r; }
+    var schwer = 0, leicht = 0;
+    if (best.gleich) {
+      // gleiche Wörter, falsche Reihenfolge: welches Satzglied steht falsch?
+      var soll = best.L.w.map(fold), ist = E.w.map(fold), rollen = ['W', 'V', 'S', 'E', 'K'], gefunden = false;
+      rollen.forEach(function (ro) {
+        if (gefunden) return;
+        var idx = []; swHaupt.forEach(function (s, i) { if (s.r === ro) idx.push(i); });
+        if (!idx.length || best.ki !== 0) return;
+        var w0 = fold(swHaupt[idx[0]].t);
+        if (ist.indexOf(w0) !== soll.indexOf(w0)) { grund(stellungsGrund(x, ro)); gefunden = true; }
+      });
+      if (!gefunden) grund(stellungsGrund(x, rolleVon(E.w[0]) === 'V' ? 'V' : 'X'));
+      ops = E.w.map(function (t) { return { typ: 'stelle', ein: t }; });
+      schwer = 1;
+    } else {
+      // verschobene Wörter: fehlt X + extra X → Wortstellung
+      var fehlt = {}, extra = {};
+      ops.forEach(function (o) { if (o.typ === 'fehlt') fehlt[fold(o.soll)] = o; if (o.typ === 'extra') extra[fold(o.ein)] = o; });
+      Object.keys(fehlt).forEach(function (f) { if (extra[f]) { extra[f].typ = 'stelle'; fehlt[f].typ = 'stelle-soll'; grund(stellungsGrund(x, rolleVon(fehlt[f].soll) || 'X')); schwer++; } });
+      ops.forEach(function (o) {
+        if (o.typ === 'klein') { leicht++; grund(wortGrund(o, x, D, sw)); }
+        else if (o.typ === 'fehler') { if (tokVergleich(o.ein, o.soll) < 1 && !ARTIKEL_RE.test(o.soll) && !(sw[o.j] && (sw[o.j].r === 'V' || sw[o.j].r === 'E') && fold(o.ein).slice(0, 3) === fold(o.soll).slice(0, 3))) leicht += 2; else schwer++; grund(wortGrund(o, x, D, sw)); }
+        else if (o.typ === 'fehlt') { schwer++; grund(['Es fehlt ein Wort: ' + o.soll, 'هناك كلمة ناقصة: ' + o.soll]); }
+        else if (o.typ === 'extra') { schwer++; grund(['Dieses Wort ist zu viel: ' + o.ein, 'هذه الكلمة زائدة: ' + o.ein]); }
+      });
+    }
+    var zSoll = best.L.z;
+    if (zSoll === '?' && E.z !== '?') { leicht++; grund(['Eine Frage endet mit „?“.', 'السؤال ينتهي دائمًا بعلامة الاستفهام (?).']); }
+    else if (zSoll !== '?' && E.z === '?') { leicht++; grund(['Das ist keine Frage: Am Ende steht ein Punkt.', 'هذه ليست جملة سؤال، فتنتهي بنقطة (.) وليس بعلامة استفهام.']); }
+    var res = schwer ? false : leicht === 0 ? true : leicht <= 2 ? 'fast' : false;
+    return { res: res, gruende: gruende, ops: ops, x: x, alt: best.ki > 0 ? best.kand : null };
+  }
+  // Deutsche Wörter im arabischen Text als eigene LTR-Inseln (sonst springen Pfeile und Klammern)
+  function ltrInseln(s) { return String(s).replace(/[A-Za-zÄÖÜäöüß(][A-Za-zÄÖÜäöüß0-9\s→\-()\/.?!]*[A-Za-zÄÖÜäöüß0-9)?!.]|[A-Za-zÄÖÜäöüß]/g, function (m) { return '\u2066' + m + '\u2069'; }); }
+  function korrekturEl(K) {
+    var box = el('div', 'sz-korr');
+    if (K.res !== true || K.gruende.length) {
+      var z = el('div', 'sz-ein'); z.dir = 'ltr';
+      z.appendChild(el('span', 'ws-mini', 'Ihre Antwort: '));
+      K.ops.forEach(function (o) {
+        if (o.typ === 'ok') z.appendChild(el('span', 'sz-w ok', o.ein));
+        else if (o.typ === 'klein' || o.typ === 'fehler') z.appendChild(add(el('span', 'sz-w'), el('s', 'sz-falsch', o.ein), el('span', 'sz-rich', o.soll)));
+        else if (o.typ === 'fehlt') z.appendChild(el('span', 'sz-w sz-fehlt', '+ ' + o.soll));
+        else if (o.typ === 'extra') z.appendChild(el('s', 'sz-w sz-falsch', o.ein));
+        else if (o.typ === 'stelle') z.appendChild(el('span', 'sz-w sz-stelle', o.ein));
+      });
+      box.appendChild(z);
+    }
+    if (K.gruende.length) {
+      var ul = el('ul', 'sz-gruende'); ul.dir = 'rtl';
+      K.gruende.forEach(function (g) { var li = el('li'); add(li, el('span', 'ar', ltrInseln(g[1])), el('small', 'de', g[0])); li.lastChild.dir = 'ltr'; ul.appendChild(li); });
+      box.appendChild(ul);
+    }
+    if (K.alt && K.res === true) box.appendChild(add(el('p', 'ws-mini'), document.createTextNode('Auch richtig · صحيح أيضًا: '), el('b', null, K.alt)));
+    return box;
+  }
+
+  function satzStationen(D) {
+    var X = D.satz; if (!X || !(X.saetze || []).length) return [];
+    return [
+      { key: dKey(D) + '#s.0', g: 's', satz: 'bau', titel: 'Satzbau verstehen', ar: 'افهم تركيب الجملة', vorschau: 'Satzbau verstehen: Regel · Satzteile · Sätze bauen', anz: 'Regel + 6 Aufgaben · قاعدة + 6 تمارين', ws: [] },
+      { key: dKey(D) + '#s.1', g: 's', satz: 'schreiben', titel: 'Sätze schreiben', ar: 'اكتب الجمل بنفسك', vorschau: 'Sätze schreiben · mit Korrektur', anz: '8 Sätze · 8 جمل', ws: [] }
+    ];
+  }
+  function satzItems(D, s) {
+    var X = D.satz, SA = shuffle(X.saetze), items = [];
+    if (s.satz === 'bau') {
+      (X.regeln || []).forEach(function (r) { items.push({ typ: 'regel', regel: r }); });
+      var mitRolle = SA.filter(function (x) { return satzBloecke(x).length >= 3; });
+      mitRolle.slice(0, 3).forEach(function (x, i) {
+        var bl = satzBloecke(x), da = {}; bl.forEach(function (b) { da[b.r] = (da[b.r] || 0) + 1; });
+        var wahl = Object.keys(FRAGE_ROLLE).filter(function (ro) { return da[ro] === 1; });
+        var ro = i === 0 && da.V === 1 ? 'V' : zufall(wahl.length ? wahl : ['V']);
+        items.push({ typ: 'rolle', satzS: x, rolle: ro });
+      });
+      shuffle(SA.filter(function (x) { return satzBloecke(x).length >= 3; })).slice(0, 3).forEach(function (x) { items.push({ typ: 'bauen', satzS: x }); });
+    } else {
+      var lue = SA.filter(function (x) { return x.l; }).slice(0, 2), rest = SA.filter(function (x) { return lue.indexOf(x) < 0; });
+      lue.forEach(function (x) {
+        var l = luecken(x.l)[0];
+        items.push({ typ: 'tippen', stumm: true, satzS: x, anw: 'Ergänzen Sie das fehlende Wort.', anwAr: 'أكمل الكلمة الناقصة بالشكل الصحيح.', satz: x.l, satzAr: x.ar + (x.li ? '  ·  (' + x.li + ')' : ''), antworten: [l], tipp: l, loesung: ohneKlammern(x.l) });
+      });
+      rest.slice(0, 3).forEach(function (x) { items.push({ typ: 'schreiben', satzS: x, mitWoertern: true }); });
+      rest.slice(3, 6).forEach(function (x) { items.push({ typ: 'schreiben', satzS: x, mitWoertern: false }); });
+    }
+    return items;
+  }
+
+  function satzRueck(r, it, res, info, weiter) {
+    if (info.note) r.appendChild(el('p', 'ws-mini', info.note));
+    if (info.el) r.appendChild(info.el);
+    if (info.text) r.appendChild(el('p', null, info.text));
+    var x = it.satzS, l = el('div', 'loes sz-loes');
+    l.appendChild(el('span', 'ws-mini', res === true ? 'Die Satzteile: · أجزاء الجملة:' : 'Richtig ist: · الإجابة الصحيحة:'));
+    l.appendChild(bloeckeEl(satzBloecke(x), satzZeichen(x.de), true));
+    add(r, l, arEl('p', null, x.ar));
+    var wb = btn('btn ws-weiter', 'Weiter · التالي ↵', weiter);
+    r.appendChild(wb);
+    return r;
+  }
+  RENDER.regel = function (it, D, fertig, setTasten) {
+    var R = it.regel, card = el('div', 'ws-aufgabe sz-regel');
+    card.appendChild(el('span', 'ws-neu-tag', '📐 Grammatik · قاعدة'));
+    var h = el('h3', 'sz-regel-titel', R.de); h.dir = 'ltr';
+    add(card, h, arEl('p', 'sz-regel-ar', R.ar));
+    (R.bsp || []).forEach(function (b) {
+      var bx = el('div', 'sz-bsp');
+      add(bx, bloeckeEl(satzBloecke(b), satzZeichen(b.de), true), arEl('p', 'ws-sub', b.ar));
+      card.appendChild(bx);
+    });
+    if ((R.punkte || []).length) { var ul = el('ul', 'sz-punkte ar'); ul.dir = 'rtl'; R.punkte.forEach(function (p) { ul.appendChild(el('li', null, p)); }); card.appendChild(ul); }
+    var ok = btn('btn ws-weiter ws-neu-ok', 'Verstanden · فهمت ✓', function () { fertig(true, { neu: true }); });
+    card.appendChild(ok);
+    setTasten(function (e) { if (e.key === 'Enter') { e.preventDefault(); ok.click(); } });
+    return card;
+  };
+  RENDER.rolle = function (it, D, fertig, setTasten) {
+    var x = it.satzS, bl = satzBloecke(x), F = FRAGE_ROLLE[it.rolle], card = el('div', 'ws-aufgabe');
+    kopfteil(card, { anw: F[0] + ' Tippen Sie darauf.', anwAr: F[1] + ' اضغط عليه.' });
+    var z = el('div', 'sz-satz sz-wahl'), knoepfe = []; z.dir = 'ltr';
+    var fertigGemacht = false;
+    bl.forEach(function (b, i) {
+      var k = btn('sz-block-btn', b.t + (i === bl.length - 1 ? satzZeichen(x.de) : ''), function () {
+        if (fertigGemacht) return; fertigGemacht = true;
+        var ok = b.r === it.rolle;
+        knoepfe.forEach(function (kk, j) { kk.disabled = true; if (bl[j].r === it.rolle) kk.classList.add('ok'); });
+        if (!ok) k.classList.add('falsch');
+        fertig(ok, { text: ok ? null : 'Das ist: ' + ROLLE[b.r][0] + ' · هذا: ' + ROLLE[b.r][1] });
+      });
+      knoepfe.push(k); z.appendChild(k);
+    });
+    add(card, z, arEl('p', 'ws-sub', x.ar));
+    setTasten(function (e) { var n = parseInt(e.key, 10); if (n >= 1 && n <= knoepfe.length) knoepfe[n - 1].click(); });
+    return card;
+  };
+  RENDER.bauen = function (it, D, fertig, setTasten) {
+    var x = it.satzS, bl = satzBloecke(x), zeichen = satzZeichen(x.de), card = el('div', 'ws-aufgabe');
+    kopfteil(card, { anw: 'Bauen Sie den Satz aus den Teilen.', anwAr: 'رتّب أجزاء الجملة بالترتيب الصحيح.' });
+    card.appendChild(arEl('div', 'ws-frage', x.ar));
+    var zeile = el('div', 'ws-zeile'), bank = el('div', 'ws-bank'), gewaehlt = [];
+    zeile.dir = 'ltr'; bank.dir = 'ltr';
+    var gemischt = shuffle(bl.map(function (b, i) { return { t: b.t, i: i }; }));
+    if (gemischt.every(function (g, i) { return g.i === i; })) gemischt.push(gemischt.shift());
+    var pr = btn('btn ws-pruefen', 'Prüfen · تحقّق', pruefen); pr.disabled = true;
+    var fertigGemacht = false;
+    gemischt.forEach(function (g) {
+      var b = btn('ws-token', g.t, function () {
+        if (b.classList.contains('weg') || fertigGemacht) return;
+        b.classList.add('weg');
+        var c = btn('ws-token', g.t, function () { if (fertigGemacht) return; c.remove(); b.classList.remove('weg'); gewaehlt.splice(gewaehlt.indexOf(g), 1); pr.disabled = gewaehlt.length !== bl.length; });
+        zeile.appendChild(c); gewaehlt.push(g); pr.disabled = gewaehlt.length !== bl.length;
+      });
+      bank.appendChild(b);
+    });
+    function pruefen() {
+      if (fertigGemacht || gewaehlt.length !== bl.length) return; fertigGemacht = true;
+      var satz = gewaehlt.map(function (g) { return g.t; }).join(' ') + zeichen;
+      satz = satz.charAt(0).toUpperCase() + satz.slice(1);
+      var K = satzKorrektur(satz, x, D);
+      var ok = K.res === true || (K.res === 'fast' && !K.ops.some(function (o) { return o.typ !== 'ok' && o.typ !== 'klein'; }));
+      // Beim Bauen zählt nur die Reihenfolge (Großschreibung am Anfang kommt automatisch)
+      zeile.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; pr.hidden = true;
+      fertig(ok ? true : false, { el: ok ? null : korrekturEl(K) });
+    }
+    add(card, zeile, bank, pr);
+    setTasten(function (e) { if (e.key === 'Enter') { e.preventDefault(); pruefen(); } });
+    return card;
+  };
+  RENDER.schreiben = function (it, D, fertig, setTasten) {
+    var x = it.satzS, bl = satzBloecke(x), card = el('div', 'ws-aufgabe');
+    kopfteil(card, it.mitWoertern ? { anw: 'Schreiben Sie den Satz auf Deutsch. Die Wörter helfen Ihnen.', anwAr: 'اكتب الجملة بالألمانية بنفسك. الكلمات تحت تساعدك، لكن رتّبها واكتبها كاملة.' } : { anw: 'Schreiben Sie den Satz auf Deutsch.', anwAr: 'ترجم الجملة إلى الألمانية واكتبها كاملة.' });
+    card.appendChild(arEl('div', 'ws-frage', x.ar));
+    function wolke() { var w = el('div', 'sz-wolke'); w.dir = 'ltr'; shuffle(bl).forEach(function (b) { w.appendChild(el('span', null, b.t)); }); return w; }
+    var wk = null;
+    if (it.mitWoertern) { wk = wolke(); card.appendChild(wk); }
+    var inp = el('textarea', 'ws-eingabe sz-eingabe'); inp.rows = 2; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.lang = 'de'; inp.dir = 'ltr';
+    inp.placeholder = 'Schreiben Sie hier den ganzen Satz … · اكتب الجملة كاملة هنا';
+    card.appendChild(inp);
+    var um = el('div', 'ws-umlaute');
+    ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü', '?'].forEach(function (zch) {
+      var b = btn(null, zch, function () { var p = inp.selectionStart || inp.value.length; inp.value = inp.value.slice(0, p) + zch + inp.value.slice(inp.selectionEnd || p); inp.focus(); inp.setSelectionRange(p + 1, p + 1); pr.disabled = !inp.value.trim(); });
+      b.tabIndex = -1; um.appendChild(b);
+    });
+    card.appendChild(um);
+    var tippGenutzt = false, tippB = null;
+    if (!it.mitWoertern) {
+      tippB = btn('small-btn ws-tipp-btn', '💡 Wörter zeigen · أظهِر الكلمات', function () { tippGenutzt = true; tippB.hidden = true; wk = wolke(); card.insertBefore(wk, inp); inp.focus(); });
+      card.appendChild(tippB);
+    }
+    var pr = btn('btn ws-pruefen', 'Prüfen · تحقّق', pruefen); pr.disabled = true;
+    var wn = btn('small-btn ws-tipp-btn', 'Ich weiß es nicht · لا أعرف', function () { if (fertigGemacht) return; fertigGemacht = true; inp.disabled = true; pr.hidden = true; wn.hidden = true; um.hidden = true; if (tippB) tippB.hidden = true; fertig(false); });
+    add(card, pr, wn);
+    inp.oninput = function () { pr.disabled = !inp.value.trim(); };
+    var fertigGemacht = false;
+    function pruefen() {
+      if (fertigGemacht || !inp.value.trim()) return; fertigGemacht = true;
+      var K = satzKorrektur(inp.value, x, D), res = K.res;
+      if (res === true && tippGenutzt) { res = 'fast'; K.gruende.push(['Richtig – mit Hilfe der Wörter.', 'صحيح، لكن بمساعدة الكلمات.']); }
+      inp.disabled = true; inp.classList.add(res === true ? 'ok' : res === 'fast' ? 'fast' : 'falsch');
+      pr.hidden = true; wn.hidden = true; um.hidden = true; if (tippB) tippB.hidden = true;
+      fertig(res, { el: korrekturEl(K) });
+    }
+    setTasten(function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); pruefen(); } });
+    return card;
+  };
+
+  // =====================================================================
   //  Start
   // =====================================================================
   // für die automatischen Tests (tools\test): keine Geheimnisse, die Daten sind ohnehin öffentlich
-  var INTERN = window.WS_INTERN = { modi: modi, testItems: testItems, pruefeText: pruefeText, pluralAblenker: pluralAblenker, satzListe: satzListe, artikel: artikel, luecken: luecken, kapitelSeite: kapitelSeite, sprechbar: sprechbar, woerterbuch: function (D) { woerterbuch(D); }, pruefung: function (D) { pruefung(D); }, baueTeile: baueTeile, rollenspiel: rollenspiel, sprechkarten: sprechkarten, gespraecheSeite: gespraecheSeite };
+  var INTERN = window.WS_INTERN = { modi: modi, testItems: testItems, pruefeText: pruefeText, pluralAblenker: pluralAblenker, satzListe: satzListe, artikel: artikel, luecken: luecken, kapitelSeite: kapitelSeite, sprechbar: sprechbar, woerterbuch: function (D) { woerterbuch(D); }, pruefung: function (D) { pruefung(D); }, baueTeile: baueTeile, rollenspiel: rollenspiel, sprechkarten: sprechkarten, gespraecheSeite: gespraecheSeite, satzKorrektur: satzKorrektur, satzItems: satzItems, satzStationen: satzStationen, satzBloecke: satzBloecke, tokens: tokens, sitzung: sitzung };
   obenStats();
   if (KURS && KAP) {
     if (window.HA_TON) HA_TON.laden('ws-' + KURS);   // Liste der natürlichen Aufnahmen dieser Stufe
     ladeSkript('wortschatz/' + KURS + '/k' + KAP + '.js').then(function () {
       var D = window.WS_DATA && window.WS_DATA[KURS + '-' + KAP];
       if (!D) { leeren(app); app.appendChild(add(el('section', 'card'), el('h2', null, 'Dieses Kapitel kommt bald.'), arEl('p', null, 'هذا الدرس سيتوفر قريبًا.'))); return; }
-      kapitelSeite(D);
+      var SC = CFG.schreiben || {};
+      if ((SC[KURS] || []).indexOf(+KAP) >= 0) ladeSkript('wortschatz/' + KURS + '/s' + KAP + '.js').then(function () { D.satz = window.WS_SATZ && window.WS_SATZ[KURS + '-' + KAP]; kapitelSeite(D); });
+      else kapitelSeite(D);
     });
   } else { ansicht = 'uebersicht'; uebersicht(); }
 })();

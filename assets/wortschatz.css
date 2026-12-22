@@ -614,3 +614,36 @@ body.ws.ws-im-spiel::before { background: linear-gradient(180deg, rgba(240,244,2
 .ws-halt .anz { font-size: 14.5px; color: #4a5670; }
 .ws-endstation { font-size: 17px; }
 @media (max-width: 600px) { .ws-linie { padding: 10px 6px 6px; } .ws-schild b { font-size: 18px; } .ws-halt .tt b { font-size: 17px; } .ws-halt .tt small { font-size: 15px; } }
+/* ===== Schreiben: Satzbau und Sätze (sz-) ===== */
+.sz-satz{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;align-items:flex-start;margin:10px 0 6px;direction:ltr}
+.sz-block{display:inline-flex;flex-direction:column;align-items:center;padding:6px 10px 5px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,#fff);border-bottom:3px solid var(--c);line-height:1.25}
+.sz-block .sz-t{font-weight:700;font-size:1.12rem;color:#14213d}
+.sz-block .sz-l{font-size:.7rem;color:var(--c);font-weight:700;margin-top:2px}
+.sz-block .sz-l.ar{font-size:.72rem;font-weight:600;margin-top:0}
+.sz-regel-titel{font-size:1.15rem;margin:6px 0 4px;color:#14213d;text-align:center}
+.sz-regel-ar{text-align:center;font-size:1.02rem;margin:0 0 8px}
+.sz-bsp{border-top:1px dashed #d6dbe4;padding-top:6px;margin-top:6px}
+.sz-punkte{margin:10px 0 4px;padding-inline-start:20px;font-size:.95rem;line-height:1.7;text-align:right}
+.sz-wahl{gap:8px}
+.sz-block-btn{font:inherit;font-weight:700;font-size:1.1rem;padding:8px 12px;border-radius:10px;border:2px solid #cfd6e2;background:#fff;color:#14213d;cursor:pointer}
+.sz-block-btn:hover:not(:disabled){border-color:#1d6fd8}
+.sz-block-btn:focus-visible{outline:3px solid #1d6fd8;outline-offset:2px}
+.sz-block-btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,#fff)}
+.sz-block-btn.falsch{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,#fff)}
+.sz-wolke{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 10px}
+.sz-wolke span{padding:4px 10px;border-radius:999px;background:#eef2f8;border:1px solid #d6dde9;font-weight:600;color:#33415c}
+.sz-eingabe{width:100%;min-height:3.2em;resize:vertical;font-size:1.1rem;line-height:1.4}
+.sz-korr{margin:8px 0;text-align:left}
+.sz-ein{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;font-size:1.05rem;direction:ltr;margin-bottom:6px}
+.sz-w{display:inline-flex;gap:4px;align-items:baseline}
+.sz-w.ok{color:#14532d}
+.sz-falsch{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
+.sz-rich{color:#15803d;font-weight:700}
+.sz-fehlt{color:#15803d;font-weight:700;border-bottom:2px dotted #15803d}
+.sz-stelle{color:#b45309;font-weight:700;border-bottom:2px wavy #e8730c}
+.sz-gruende{margin:6px 0;padding-inline-start:20px;text-align:right;line-height:1.6}
+.sz-gruende li{margin-bottom:4px}
+.sz-gruende li .ar{display:block}
+.sz-gruende li .de{display:block;color:#5b6577;font-size:.8rem;text-align:right}
+.sz-loes .sz-satz{justify-content:flex-start}
+@media (max-width:520px){.sz-block .sz-t{font-size:1rem}.sz-block{padding:5px 8px 4px}}
