@@ -9,6 +9,7 @@
   var D = window.HA_BUCH; if (!D) return;
   var CFG = window.HA_CONFIG || window.CONFIG || {};
   var main = document.getElementById('buch');
+  var SLUG = D.slug || 'dtz-b1', PRUEF = D.pruef || 'HA-DTZ-B1-OK';
   var schluessel = null, ctx = null;
   var spieler = { buf: null, src: null, start: 0, pos: 0, laeuft: false, id: null, titel: '', laden: 0 };
   var konto = null; try { konto = JSON.parse(localStorage.getItem('ha_konto') || 'null'); } catch (e) {}
@@ -46,7 +47,7 @@
   }
   function server(daten) {
     return token().then(function (tok) {
-      daten.action = 'buch'; daten.idToken = tok; daten.geraet = geraet();
+      daten.action = 'buch'; if (D.slug) daten.buch = D.slug; daten.idToken = tok; daten.geraet = geraet();
       return fetch(CFG.apiUrl, { method: 'POST', body: JSON.stringify(daten) }).then(function (r) { return r.json(); });
     });
   }
@@ -58,8 +59,8 @@
   }
   function freischalten(b64key) {
     return crypto.subtle.importKey('raw', b64(b64key), { name: 'AES-CBC' }, false, ['decrypt']).then(function (key) {
-      return holen('buch/dtz-b1/pruef.bin', key).then(function (x) {
-        if (new TextDecoder().decode(x) !== 'HA-DTZ-B1-OK') throw new Error('schluessel');
+      return holen('buch/' + SLUG + '/pruef.bin', key).then(function (x) {
+        if (new TextDecoder().decode(x) !== PRUEF) throw new Error('schluessel');
         schluessel = key; liste();
       });
     });
@@ -84,14 +85,14 @@
     box.appendChild(el('h2', null, 'تفعيل الملفات الصوتية'));
     box.appendChild(el('p', null, 'التفعيل مرة واحدة فقط لحسابك. بعدها تستمع على هذا الجهاز وعلى جهاز ثانٍ بحد أقصى. الهاتف والحاسوب (اللابتوب) والجهاز اللوحي: كلٌّ منها يُحسب جهازًا واحدًا.'));
     var form = el('form', 'bu-form bu-akt');
-    var l1 = el('label', 'bu-lbl', '1. رمز الدخول (في الصفحة الأخيرة من الكتاب)');
-    var inp = el('input'); inp.type = 'text'; inp.dir = 'ltr'; inp.lang = 'de'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'DTZB1-XXXXX'; inp.maxLength = 20;
+    var l1 = el('label', 'bu-lbl', (D.nurCode ? '' : '1. ') + 'رمز الدخول (في الصفحة الأخيرة من الكتاب)');
+    var inp = el('input'); inp.type = 'text'; inp.dir = 'ltr'; inp.lang = 'de'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = D.platzhalter || 'DTZB1-XXXXX'; inp.maxLength = 20;
     l1.appendChild(inp); form.appendChild(l1);
     var l2 = el('label', 'bu-lbl'); l2.hidden = true;
     var frage = el('span'); l2.appendChild(frage);
     var inp2 = el('input', 'bu-kurz'); inp2.type = 'text'; inp2.dir = 'ltr'; inp2.autocomplete = 'off'; inp2.spellcheck = false; inp2.placeholder = 'XXX'; inp2.maxLength = 3;
     l2.appendChild(inp2); form.appendChild(l2);
-    var btn = el('button', 's-btn gold', 'التالي'); btn.type = 'submit'; form.appendChild(btn);
+    var btn = el('button', 's-btn gold', D.nurCode ? 'تفعيل' : 'التالي'); btn.type = 'submit'; form.appendChild(btn);
     box.appendChild(form);
     var msg = el('p', 'bu-msg', meldung || ''); msg.setAttribute('role', 'status'); box.appendChild(msg);
     var phase = 'code';
@@ -108,12 +109,14 @@
       ev.preventDefault();
       if (norm(inp.value).length < 8) { fehler('اكتب رمز الدخول كاملًا كما هو في الكتاب.'); return; }
       btn.disabled = true; msg.className = 'bu-msg'; msg.textContent = 'جارٍ التحقق…';
+      if (phase === 'code' && D.nurCode) { phase = 'seite'; }
       if (phase === 'code') { neueFrage().catch(function () { fehler('تعذّر الاتصال. تأكّد من الإنترنت وحاول مرة أخرى.'); }); return; }
-      if (norm(inp2.value).length !== 3) { fehler('الرمز الصغير مكوَّن من 3 حروف أو أرقام.'); return; }
+      if (!D.nurCode && norm(inp2.value).length !== 3) { fehler('الرمز الصغير مكوَّن من 3 حروف أو أرقام.'); return; }
       server({ schritt: 'aktivieren', code: inp.value, antwort: inp2.value }).then(function (j) {
         if (j.ok && j.schluessel) return freischalten(j.schluessel).catch(function () { fehler('تم التفعيل، لكن تعذّر فتح الملفات الصوتية على هذا الجهاز. حدِّث الصفحة.'); });
         if (j.fehler === 'FALSCH') {
           var t = j.falsch === 'code' ? 'رمز الدخول غير صحيح.' : 'الرمز الصغير غير صحيح.';
+          if (D.nurCode) { fehler(t + ' المحاولات المتبقية: ' + j.rest + '.'); phase = 'code'; return; }
           fehler(t + ' المحاولات المتبقية: ' + j.rest + '. سنسألك عن صفحة أخرى.');
           if (j.rest > 0) return neueFrage().then(function () { msg.className = 'bu-msg err'; msg.textContent = t + ' المحاولات المتبقية: ' + j.rest + '. هذه صفحة أخرى.'; });
           return;
@@ -127,17 +130,19 @@
   function liste() {
     main.textContent = '';
     var nav = el('nav', 'bu-nav'); nav.setAttribute('aria-label', 'الفصول');
-    D.kapitel.forEach(function (k) { var a = el('a', 'bu-chip ' + (k.id[0] === 'M' ? 'm' : 'a'), k.id); a.href = '#' + k.id; nav.appendChild(a); });
+    function art(k) { return k.art || (k.id[0] === 'M' ? 'm' : 'a'); }
+    D.kapitel.forEach(function (k) { var a = el('a', 'bu-chip ' + art(k), k.id); a.href = '#' + k.id; nav.appendChild(a); });
     main.appendChild(nav);
     D.kapitel.forEach(function (k) {
-      var sec = el('section', 'bu-kap ' + (k.id[0] === 'M' ? 'm' : 'a')); sec.id = k.id;
+      var sec = el('section', 'bu-kap ' + art(k)); sec.id = k.id;
       var h = el('h2'); h.appendChild(el('span', 'bu-code', k.id)); var ht = el('span', null, k.titel); ht.lang = 'de'; ht.dir = 'ltr'; h.appendChild(ht); sec.appendChild(h);
       k.gruppen.forEach(function (g) {
         var gh = el('h3', null, g.titel); gh.lang = 'de'; gh.dir = 'ltr'; sec.appendChild(gh);
         var ul = el('ul', 'bu-tracks');
         g.tracks.forEach(function (t) {
-          var li = el('li'); var b = el('button', 'bu-track'); b.type = 'button'; b.dataset.id = t.id; b.dir = 'ltr';
+          var li = el('li'); var b = el('button', 'bu-track' + (t.fehlt ? ' fehlt' : '')); b.type = 'button'; b.dataset.id = t.id; b.dir = 'ltr';
           b.appendChild(el('span', 'bu-play', '▶')); b.appendChild(el('span', 'bu-nr', t.nr)); var tt = el('span', 'bu-tt', t.titel); tt.lang = 'de'; b.appendChild(tt);
+          if (t.fehlt) { b.disabled = true; var q = el('span', 'bu-bald', 'قريبًا'); q.dir = 'rtl'; q.lang = 'ar'; b.appendChild(q); li.appendChild(b); ul.appendChild(li); return; }
           b.addEventListener('click', function () { if (spieler.id === t.id) { umschalten(); } else { spielen(t, k.id); } });
           li.appendChild(b); ul.appendChild(li);
         });
@@ -218,7 +223,7 @@
     quelleStopp(); spieler.buf = null; spieler.laeuft = false; spieler.pos = 0; spieler.id = t.id;
     var nr = ++spieler.laden;
     L.box.hidden = false; L.titel.textContent = kap + ' · ' + t.nr + ' · ' + t.titel; L.zeit.textContent = 'جارٍ التحميل…'; L.bar.value = 0;
-    holen('buch/dtz-b1/t/' + t.id + '.bin', schluessel).then(function (mp3) {
+    holen('buch/' + SLUG + '/t/' + t.id + '.bin', schluessel).then(function (mp3) {
       return new Promise(function (ok, nein) { ctx.decodeAudioData(mp3, ok, nein); });
     }).then(function (buf) {
       if (nr !== spieler.laden) return;

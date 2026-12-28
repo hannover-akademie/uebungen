@@ -47,4 +47,11 @@
 /* Spieler sichtbar: Hanna-Knopf und -Fenster über die Leiste schieben (verdeckten sonst Play/Pause) */
 body:has(.bu-leiste:not([hidden])) .hw-blase { bottom: calc(84px + env(safe-area-inset-bottom)); }
 body:has(.bu-leiste:not([hidden])) .hw-panel { bottom: calc(148px + env(safe-area-inset-bottom)); height: min(600px, calc(100vh - 176px)); }
-body:has(.bu-leiste:not([hidden])) main { padding-bottom: 170px; }
+body:has(.bu-leiste:not([hidden])) main { padding-bottom: 170px; }/* Buch Pflege (28.12.2026): Kapitelfarben + noch nicht aufgenommene Tracks */
+.bu-chip.c { background: #13294B; }
+.bu-kap.c { --k: #13294B; --t: #EAF0F7; }
+.bu-track.fehlt { cursor: default; opacity: .55; }
+.bu-track.fehlt:hover { background: none; }
+.bu-track.fehlt .bu-play { background: #9AA7B5; }
+.bu-bald { flex: 0 0 auto; font: 700 12px 'Cairo', sans-serif; color: #5E6B7A; background: #EEF2F6; border-radius: 8px; padding: 2px 8px; }
+.bu-lbl[hidden] { display: none; }
