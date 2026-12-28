@@ -11,14 +11,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b01-1",
                                                "nr":  "B01-1",
-                                               "titel":  "Dialog 1: Nachts im Patientenzimmer",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Nachts im Patientenzimmer"
                                            },
                                            {
                                                "id":  "p-b01-2",
                                                "nr":  "B01-2",
-                                               "titel":  "Dialog 2: Telefonat mit der Ärztin",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Telefonat mit der Ärztin"
                                            }
                                        ]
                         },
@@ -28,8 +26,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b01",
                                                "nr":  "W-B01",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -46,14 +43,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b02-1",
                                                "nr":  "B02-1",
-                                               "titel":  "Dialog 1: Morgens im Patientenzimmer",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Morgens im Patientenzimmer"
                                            },
                                            {
                                                "id":  "p-b02-2",
                                                "nr":  "B02-2",
-                                               "titel":  "Dialog 2: Übergabe um 13:30 Uhr",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Übergabe um 13:30 Uhr"
                                            }
                                        ]
                         },
@@ -63,8 +58,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b02",
                                                "nr":  "W-B02",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -81,8 +75,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b03-1",
                                                "nr":  "B03-1",
-                                               "titel":  "Dialog: Besprechung der Pflegeplanung",
-                                               "fehlt":  true
+                                               "titel":  "Dialog: Besprechung der Pflegeplanung"
                                            }
                                        ]
                         },
@@ -92,8 +85,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b03",
                                                "nr":  "W-B03",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -110,14 +102,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b04-1",
                                                "nr":  "B04-1",
-                                               "titel":  "Dialog 1: Erste Mobilisation nach der Operation",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Erste Mobilisation nach der Operation"
                                            },
                                            {
                                                "id":  "p-b04-2",
                                                "nr":  "B04-2",
-                                               "titel":  "Dialog 2: Ein Sturz im Pflegeheim",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Ein Sturz im Pflegeheim"
                                            }
                                        ]
                         },
@@ -127,8 +117,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b04",
                                                "nr":  "W-B04",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -145,14 +134,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b05-1",
                                                "nr":  "B05-1",
-                                               "titel":  "Dialog 1: Eine Angehörige fragt nach der Isolierung",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Eine Angehörige fragt nach der Isolierung"
                                            },
                                            {
                                                "id":  "p-b05-2",
                                                "nr":  "B05-2",
-                                               "titel":  "Dialog 2: Waschen am Morgen",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Waschen am Morgen"
                                            }
                                        ]
                         },
@@ -162,8 +149,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b05",
                                                "nr":  "W-B05",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -180,14 +166,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b06-1",
                                                "nr":  "B06-1",
-                                               "titel":  "Dialog 1: Mittagessen mit Schluckstörung",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Mittagessen mit Schluckstörung"
                                            },
                                            {
                                                "id":  "p-b06-2",
                                                "nr":  "B06-2",
-                                               "titel":  "Dialog 2: Meldung an die Ärztin",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Meldung an die Ärztin"
                                            }
                                        ]
                         },
@@ -197,8 +181,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b06",
                                                "nr":  "W-B06",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -215,14 +198,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b07-1",
                                                "nr":  "B07-1",
-                                               "titel":  "Dialog 1: Ein Patient fragt nach seinem neuen Medikament",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Ein Patient fragt nach seinem neuen Medikament"
                                            },
                                            {
                                                "id":  "p-b07-2",
                                                "nr":  "B07-2",
-                                               "titel":  "Dialog 2: Tabletten im Nachttisch",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Tabletten im Nachttisch"
                                            }
                                        ]
                         },
@@ -232,8 +213,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b07",
                                                "nr":  "W-B07",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -250,14 +230,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b08-1",
                                                "nr":  "B08-1",
-                                               "titel":  "Dialog 1: Schmerzen nach der Operation",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Schmerzen nach der Operation"
                                            },
                                            {
                                                "id":  "p-b08-2",
                                                "nr":  "B08-2",
-                                               "titel":  "Dialog 2: Nach dem Verbandwechsel",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Nach dem Verbandwechsel"
                                            }
                                        ]
                         },
@@ -267,8 +245,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b08",
                                                "nr":  "W-B08",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -285,14 +262,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b09-1",
                                                "nr":  "B09-1",
-                                               "titel":  "Dialog 1: Das Aufnahmegespräch",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Das Aufnahmegespräch"
                                            },
                                            {
                                                "id":  "p-b09-2",
                                                "nr":  "B09-2",
-                                               "titel":  "Dialog 2: Visite am Morgen",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Visite am Morgen"
                                            }
                                        ]
                         },
@@ -302,8 +277,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b09",
                                                "nr":  "W-B09",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -320,14 +294,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b10-1",
                                                "nr":  "B10-1",
-                                               "titel":  "Dialog 1: Ein Sohn beschwert sich",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Ein Sohn beschwert sich"
                                            },
                                            {
                                                "id":  "p-b10-2",
                                                "nr":  "B10-2",
-                                               "titel":  "Dialog 2: Eine Nachbarin ruft an",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Eine Nachbarin ruft an"
                                            }
                                        ]
                         },
@@ -337,8 +309,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b10",
                                                "nr":  "W-B10",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -355,20 +326,17 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b11-1",
                                                "nr":  "B11-1",
-                                               "titel":  "Dialog 1: „Ich muss nach Hause!“",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: „Ich muss nach Hause!“"
                                            },
                                            {
                                                "id":  "p-b11-2",
                                                "nr":  "B11-2",
-                                               "titel":  "Dialog 2: Biografiegespräch mit der Tochter",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 2: Biografiegespräch mit der Tochter"
                                            },
                                            {
                                                "id":  "p-b11-h1",
                                                "nr":  "B11-H1",
-                                               "titel":  "Meinungen: Demenz-Wohngemeinschaft",
-                                               "fehlt":  true
+                                               "titel":  "Meinungen: Demenz-Wohngemeinschaft"
                                            }
                                        ]
                         },
@@ -378,8 +346,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b11",
                                                "nr":  "W-B11",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -396,14 +363,12 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-b12-1",
                                                "nr":  "B12-1",
-                                               "titel":  "Dialog 1: Nachts ein Notfall",
-                                               "fehlt":  true
+                                               "titel":  "Dialog 1: Nachts ein Notfall"
                                            },
                                            {
                                                "id":  "p-b12-h1",
                                                "nr":  "B12-H1",
-                                               "titel":  "Nachrichten auf dem Anrufbeantworter",
-                                               "fehlt":  true
+                                               "titel":  "Nachrichten auf dem Anrufbeantworter"
                                            }
                                        ]
                         },
@@ -413,8 +378,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-w-b12",
                                                "nr":  "W-B12",
-                                               "titel":  "Fachbegriffe zum Nachsprechen",
-                                               "fehlt":  true
+                                               "titel":  "Fachbegriffe zum Nachsprechen"
                                            }
                                        ]
                         }
@@ -431,26 +395,22 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-c01-h1",
                                                "nr":  "C01-H1",
-                                               "titel":  "Telefonansagen",
-                                               "fehlt":  true
+                                               "titel":  "Telefonansagen"
                                            },
                                            {
                                                "id":  "p-c01-h2",
                                                "nr":  "C01-H2",
-                                               "titel":  "Alltägliche Gespräche",
-                                               "fehlt":  true
+                                               "titel":  "Alltägliche Gespräche"
                                            },
                                            {
                                                "id":  "p-c01-h3",
                                                "nr":  "C01-H3",
-                                               "titel":  "Teambesprechung am Montag",
-                                               "fehlt":  true
+                                               "titel":  "Teambesprechung am Montag"
                                            },
                                            {
                                                "id":  "p-c01-h4",
                                                "nr":  "C01-H4",
-                                               "titel":  "Meinungen: Zwölf-Stunden-Schichten",
-                                               "fehlt":  true
+                                               "titel":  "Meinungen: Zwölf-Stunden-Schichten"
                                            }
                                        ]
                         }
@@ -467,8 +427,7 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-c05-1",
                                                "nr":  "C05-1",
-                                               "titel":  "Musterdiskussion: Handys im Krankenhaus",
-                                               "fehlt":  true
+                                               "titel":  "Musterdiskussion: Handys im Krankenhaus"
                                            }
                                        ]
                         }
@@ -485,26 +444,22 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-d01-h1",
                                                "nr":  "D01-H1",
-                                               "titel":  "Hören Teil 1",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 1"
                                            },
                                            {
                                                "id":  "p-d01-h2",
                                                "nr":  "D01-H2",
-                                               "titel":  "Hören Teil 2",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 2"
                                            },
                                            {
                                                "id":  "p-d01-h3",
                                                "nr":  "D01-H3",
-                                               "titel":  "Hören Teil 3: Übergabe vom Nachtdienst an den Frühdienst",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 3: Übergabe vom Nachtdienst an den Frühdienst"
                                            },
                                            {
                                                "id":  "p-d01-h4",
                                                "nr":  "D01-H4",
-                                               "titel":  "Hören Teil 4",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 4"
                                            }
                                        ]
                         }
@@ -521,26 +476,22 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-d02-h1",
                                                "nr":  "D02-H1",
-                                               "titel":  "Hören Teil 1",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 1"
                                            },
                                            {
                                                "id":  "p-d02-h2",
                                                "nr":  "D02-H2",
-                                               "titel":  "Hören Teil 2",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 2"
                                            },
                                            {
                                                "id":  "p-d02-h3",
                                                "nr":  "D02-H3",
-                                               "titel":  "Hören Teil 3: Teamsitzung im Pflegeheim",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 3: Teamsitzung im Pflegeheim"
                                            },
                                            {
                                                "id":  "p-d02-h4",
                                                "nr":  "D02-H4",
-                                               "titel":  "Hören Teil 4",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 4"
                                            }
                                        ]
                         }
@@ -557,26 +508,22 @@ window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef
                                            {
                                                "id":  "p-d03-h1",
                                                "nr":  "D03-H1",
-                                               "titel":  "Hören Teil 1",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 1"
                                            },
                                            {
                                                "id":  "p-d03-h2",
                                                "nr":  "D03-H2",
-                                               "titel":  "Hören Teil 2",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 2"
                                            },
                                            {
                                                "id":  "p-d03-h3",
                                                "nr":  "D03-H3",
-                                               "titel":  "Hören Teil 3: Fallbesprechung auf der Station",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 3: Fallbesprechung auf der Station"
                                            },
                                            {
                                                "id":  "p-d03-h4",
                                                "nr":  "D03-H4",
-                                               "titel":  "Hören Teil 4",
-                                               "fehlt":  true
+                                               "titel":  "Hören Teil 4"
                                            }
                                        ]
                         }
