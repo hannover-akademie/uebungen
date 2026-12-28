@@ -76,10 +76,16 @@
     return state && a.get('state') === state ? a : new URLSearchParams('sso=fehler');
   }
   var NAME_OK = /^[A-Za-zÀ-ÖØ-öø-ÿ'’-]+( [A-Za-zÀ-ÖØ-öø-ÿ'’-]+){3,}$/;
+  // Admin-Konto der Akademie (Postfach bei der Webfirma): keine Bestätigungs-E-Mail, nur bei Anmeldung über hannover-akademie.com
+  // (Merkmal "sb" der Hauptseite am Konto). Der Server prüft dasselbe noch einmal (mailAusnahme_ in Code.gs).
+  function mailAusnahme(u) {
+    if (String(u.email || '').trim().toLowerCase() !== 'admin@gmail.com') return false;
+    try { return !!JSON.parse(u.customAttributes || '{}').sb; } catch (e) { return false; }
+  }
   function ssoFertig(sitzung, name, tel) {   // sitzung: Antwort von Firebase mit idToken und refreshToken
     return firebase('lookup', { idToken: sitzung.idToken }).then(function (l) {
       var u = (l.users || [])[0] || {};
-      if (!u.emailVerified) return mailBestaetigen(u, sitzung, name, tel);
+      if (!u.emailVerified && !mailAusnahme(u)) return mailBestaetigen(u, sitzung, name, tel);
       var anfrage = { action: 'konto', idToken: sitzung.idToken, telefon: tel || '' };
       if (NAME_OK.test(name || '')) anfrage.name = name;
       return server(anfrage).then(function (s) {
