@@ -72,7 +72,8 @@
     UNBESTAETIGT: 'أكِّد بريدك الإلكتروني أولًا، ثم ادخل مرة أخرى.',
     KONTO: 'انتهت جلسة الدخول. سجِّل الدخول مرة أخرى.',
     LIMIT: 'الخادم مشغول الآن. حاول بعد دقيقة.',
-    FRAGE: 'انتهت مدة السؤال. حاول مرة أخرى.'
+    FRAGE: 'انتهت مدة السؤال. حاول مرة أخرى.',
+    TAG: 'وصل التفعيل اليوم إلى الحدّ الأقصى. حاول غدًا، أو تواصل مع الأكاديمية.'
   };
   function fehlerText(j) { return (j && MELDUNG[j.fehler]) || 'حدث خطأ. حاول مرة أخرى.'; }
   function hinweis(text, err) { main.textContent = ''; var b = el('section', 'bu-tuer'); b.appendChild(el('p', 'bu-msg' + (err ? ' err' : ''), text)); main.appendChild(b); return b; }
@@ -100,7 +101,17 @@
     function neueFrage() {
       return server({ schritt: 'frage' }).then(function (j) {
         if (!j.ok) { if (j.aktiv) return; return fehler(fehlerText(j)); }
-        frage.textContent = '2. افتح الكتاب على الصفحة ' + j.seite + '. في الركن السفلي بجانب رقم الصفحة رمز صغير من 3 حروف أو أرقام. اكتبه هنا:';
+        if (j.kap) {
+          frage.textContent = '';
+          function de(s, cls) { var x = el('span', cls || null, s); x.lang = 'de'; x.dir = 'ltr'; return x; }
+          frage.appendChild(document.createTextNode('2. افتح الكتاب على الفصل '));
+          frage.appendChild(de(j.kap, 'bu-ort'));
+          frage.appendChild(document.createTextNode('، القسم رقم ' + j.nr + ' بعنوان:'));
+          frage.appendChild(de(j.titel, 'bu-abschnitt'));
+          frage.appendChild(document.createTextNode('في نهاية هذا القسم رمز صغير مكتوب بجانبه '));
+          frage.appendChild(de('Audio-Code'));
+          frage.appendChild(document.createTextNode('، من 3 حروف أو أرقام. اكتبه هنا:'));
+        } else frage.textContent = '2. افتح الكتاب على الصفحة ' + j.seite + '. في الركن السفلي بجانب رقم الصفحة رمز صغير من 3 حروف أو أرقام. اكتبه هنا:';
         l2.hidden = false; inp2.value = ''; phase = 'seite'; btn.textContent = 'تفعيل'; btn.disabled = false;
         msg.className = 'bu-msg'; msg.textContent = ''; inp2.focus();
       });
@@ -117,8 +128,8 @@
         if (j.fehler === 'FALSCH') {
           var t = j.falsch === 'code' ? 'رمز الدخول غير صحيح.' : 'الرمز الصغير غير صحيح.';
           if (D.nurCode) { fehler(t + ' المحاولات المتبقية: ' + j.rest + '.'); phase = 'code'; return; }
-          fehler(t + ' المحاولات المتبقية: ' + j.rest + '. سنسألك عن صفحة أخرى.');
-          if (j.rest > 0) return neueFrage().then(function () { msg.className = 'bu-msg err'; msg.textContent = t + ' المحاولات المتبقية: ' + j.rest + '. هذه صفحة أخرى.'; });
+          fehler(t + ' المحاولات المتبقية: ' + j.rest + (D.slug ? '. سنسألك عن قسم آخر.' : '. سنسألك عن صفحة أخرى.'));
+          if (j.rest > 0) return neueFrage().then(function () { msg.className = 'bu-msg err'; msg.textContent = t + ' المحاولات المتبقية: ' + j.rest + (D.slug ? '. هذا قسم آخر.' : '. هذه صفحة أخرى.'); });
           return;
         }
         fehler(fehlerText(j));

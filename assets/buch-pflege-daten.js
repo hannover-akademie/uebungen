@@ -1,5 +1,5 @@
 /* erzeugt von tools/buch-pflege-audio.ps1 - nicht von Hand ändern */
-window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef: "HA-PFLEGE-OK", nurCode: true, platzhalter: "PFL-XXXX-XXXX", version: 1, kapitel: [
+window.HA_BUCH = { buch: "Pflege-Deutsch sicher bestehen", slug: "pflege", pruef: "HA-PFLEGE-OK", platzhalter: "PFL-XXXX-XXXX", version: 1, kapitel: [
     {
         "id":  "B01",
         "titel":  "Der menschliche Körper",
