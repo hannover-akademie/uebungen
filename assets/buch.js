@@ -104,13 +104,16 @@
         if (j.kap) {
           frage.textContent = '';
           function de(s, cls) { var x = el('span', cls || null, s); x.lang = 'de'; x.dir = 'ltr'; return x; }
+          var kName = D.kapitelNamen && D.kapitelNamen[j.kap];
+          var seite = D.seiten && D.seiten[j.kap + '-' + j.nr];
           frage.appendChild(document.createTextNode('2. افتح الكتاب على الفصل '));
           frage.appendChild(de(j.kap, 'bu-ort'));
+          if (kName) { frage.appendChild(document.createTextNode(' ')); frage.appendChild(de('(' + kName + ')')); }
           frage.appendChild(document.createTextNode('، القسم رقم ' + j.nr + ' بعنوان:'));
           frage.appendChild(de(j.titel, 'bu-abschnitt'));
           frage.appendChild(document.createTextNode('في نهاية هذا القسم رمز صغير مكتوب بجانبه '));
           frage.appendChild(de('Audio-Code'));
-          frage.appendChild(document.createTextNode('، من 3 حروف أو أرقام. ستجده بعد آخر سطر في هذا القسم، قبل عنوان القسم التالي مباشرة. أما الرمز الموجود فوق عنوان هذا القسم فهو رمز القسم السابق. اكتبه هنا:'));
+          frage.appendChild(document.createTextNode('، من 3 حروف أو أرقام. ستجده بعد آخر سطر في هذا القسم، قبل عنوان القسم التالي مباشرة. أما الرمز الموجود فوق عنوان هذا القسم فهو رمز القسم السابق.' + (seite ? ' في الكتاب المطبوع تجده في الصفحة ' + seite + '.' : '') + ' اكتبه هنا:'));
         } else frage.textContent = '2. افتح الكتاب على الصفحة ' + j.seite + '. في الركن السفلي بجانب رقم الصفحة رمز صغير من 3 حروف أو أرقام. اكتبه هنا:';
         l2.hidden = false; inp2.value = ''; phase = 'seite'; btn.textContent = 'تفعيل'; btn.disabled = false;
         msg.className = 'bu-msg'; msg.textContent = ''; inp2.focus();
