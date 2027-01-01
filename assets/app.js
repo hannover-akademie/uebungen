@@ -56,7 +56,7 @@
     var old = load();
     if (old && old.name) { state = old; state.hinweise = state.hinweise || {}; state.plays = state.plays || {}; state.korr = state.korr || {}; }
     if (state.submitted && state.result) { renderExercises(); showResult(state.result, true); return; }
-    if (!meinCode()) { renderStart(); return; }                         // Anmeldung mit persönlichem Code nötig
+    if (!meinCode() && !state.konto) { renderStart(); return; }         // Anmeldung mit persönlichem Code (oder mit Konto, wenn das Abo eröffnet ist)
     if (state.submitted) { renderExercises(); abgeben(); return; }   // Abgabe wurde unterbrochen → erneut senden
     if (state.name && state.sid) { renderExercises(); return; }
     renderStart();
@@ -67,7 +67,14 @@
   function meinName() { try { return localStorage.getItem('ha_name') || ''; } catch (e) { return ''; } }
   function abmelden() { try { localStorage.removeItem('ha_code'); localStorage.removeItem('ha_name'); } catch (e) {} }
 
+  // Abo (01.01.2027): ohne Code erst fragen, ob das Abo eröffnet ist. Wenn nein, bleibt alles wie bisher (Code nötig).
+  var aboS = null, mitCode = false;
   function renderStart(meldung) {
+    if (!meinCode() && !mitCode && aboS === null && window.HA_ABO) {
+      app.innerHTML = ''; app.appendChild(el('p', 'sub', 'Einen Moment … · لحظة من فضلك…'));
+      HA_ABO.status().then(function (s) { aboS = s && s.ok ? s : false; renderStart(meldung); });
+      return;
+    }
     app.innerHTML = '';
     var c = el('section', 'card start');
     c.appendChild(el('p', 'sub', U.kurs));
@@ -83,6 +90,12 @@
       var aus = el('button', 'small-btn', 'Nicht Sie? Abmelden · لست أنت؟ تسجيل الخروج');
       aus.onclick = function () { abmelden(); renderStart(); };
       c.appendChild(aus);
+    } else if (aboS && aboS.an && !mitCode) {
+      c.appendChild(el('p', null, 'Sie üben mit Ihrem Konto.'));
+      c.appendChild(el('p', 'ar', 'ستتدرّب بحسابك.'));
+      var mc = el('button', 'small-btn', 'Code von der Lehrkraft? · معك رمز من المحاضر؟');
+      mc.onclick = function () { mitCode = true; renderStart(); };
+      c.appendChild(mc);
     } else {
       c.appendChild(el('p', null, 'Ihr persönlicher Code (von Ihrer Lehrkraft):'));
       c.appendChild(el('p', 'ar', 'اكتب رمزك الشخصي الذي أعطاك إياه المحاضر (مثال: K7MQ-2QXA):'));
@@ -101,18 +114,28 @@
       starten(code).then(function (j) {
         b.disabled = false;
         if (j.ok) {
-          try { localStorage.setItem('ha_code', code); localStorage.setItem('ha_name', j.name); } catch (e) {}
+          if (code) { try { localStorage.setItem('ha_code', code); localStorage.setItem('ha_name', j.name); } catch (e) {} }
           if (state.name !== j.name) state = neu();      // anderer Schüler → leere Übung; sonst Antworten behalten
-          state.name = j.name; state.sid = j.sid; state.submitted = false; state.result = null; save(); renderExercises(); return;
+          state.name = j.name; state.sid = j.sid; state.konto = !code; state.submitted = false; state.result = null; save(); renderExercises(); return;
         }
         if (j.fehler === 'CODE' || j.fehler === 'GESPERRT') { abmelden(); renderStart(HA.fehlerText(j)); return; }
-        err.textContent = HA.fehlerText(j);
+        if (j.fehler === 'ABO' && window.HA_ABO) { app.innerHTML = ''; HA_ABO.status(true).then(function (s) { HA_ABO.paywall(app, s); }); return; }
+        err.textContent = abofehler(j) || HA.fehlerText(j);
       });
     }
     b.onclick = go; if (inp) { inp.onkeydown = function (e) { if (e.key === 'Enter') go(); }; }
     app.appendChild(c); if (inp) inp.focus();
   }
-  function starten(code) { return HA.api('start', { pruefung: U.id, v: U.v, code: code || meinCode() }, 30000); }
+  function abofehler(j) {
+    if (j.fehler === 'GERAETE') return 'Ihr Abo ist schon auf 2 Geräten aktiv. · اشتراكك مفعَّل بالفعل على جهازين، وهذا هو الحد الأقصى. تواصل مع الأكاديمية لتغيير جهاز.';
+    if (j.fehler === 'KONTO') return 'Bitte melden Sie sich erneut an. · سجّل الدخول مرة أخرى.';
+    return '';
+  }
+  function starten(code) {
+    var c = code || meinCode();
+    var tok = window.HA_ABO ? HA_ABO.token() : Promise.resolve('');
+    return tok.then(function (t) { return HA.api('start', { pruefung: U.id, v: U.v, code: c, idToken: t, geraet: HA.geraet() }, 30000); });
+  }
 
   // ---------- Übungen ----------
   var renderers = {};

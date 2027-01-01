@@ -1,0 +1,160 @@
+/* Hannover Sprachakademie – Abo (Plan vom 01.01.2027)
+   HA_ABO.token()            frisches Firebase-ID-Token (aus dem gespeicherten Konto)
+   HA_ABO.status(neu)        Abo-Status vom Server (10 Minuten im Tab gemerkt)
+   HA_ABO.paywall(box, s)    Karte „Weiter mit dem Abo“ (Übungsseite)
+   HA_ABO.karte(box)         Abo-Karte auf „Mein Konto“ (Status, Akademie-Code, Bestellung)
+   Solange im Blatt „Abo-Einstellungen“ „nein“ steht (s.an = false), zeigt keine Seite etwas vom Abo. */
+(function () {
+  'use strict';
+  var CFG = window.HA_CONFIG || {};
+  var MERK = 'ha_abo_status';
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
+  function konto() { try { return JSON.parse(localStorage.getItem('ha_konto') || 'null'); } catch (e) { return null; } }
+
+  function token() {
+    var k = konto();
+    if (!k || !k.refreshToken) return Promise.resolve('');
+    var t = null;
+    try { t = JSON.parse(sessionStorage.getItem('ha_tok') || 'null'); } catch (e) {}
+    if (t && t.uid === k.uid && t.bis > Date.now()) return Promise.resolve(t.id);
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(CFG.firebaseApiKey), {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(k.refreshToken)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.id_token) return '';
+      if (j.refresh_token && j.refresh_token !== k.refreshToken) { k.refreshToken = j.refresh_token; try { localStorage.setItem('ha_konto', JSON.stringify(k)); } catch (e) {} }
+      try { sessionStorage.setItem('ha_tok', JSON.stringify({ uid: k.uid, id: j.id_token, bis: Date.now() + 50 * 60000 })); } catch (e) {}
+      return j.id_token;
+    }).catch(function () { return ''; });
+  }
+
+  function server(daten) {
+    return token().then(function (tok) {
+      if (!tok) return { ok: false, fehler: 'KONTO' };
+      daten.action = 'abo'; daten.idToken = tok;
+      return fetch(CFG.apiUrl, { method: 'POST', body: JSON.stringify(daten) }).then(function (r) { return r.json(); });
+    }).catch(function () { return { ok: false, fehler: 'NETZ' }; });
+  }
+  function merken(s) { try { if (s && s.ok) sessionStorage.setItem(MERK, JSON.stringify({ t: Date.now(), s: s })); else sessionStorage.removeItem(MERK); } catch (e) {} }
+  function status(neu) {
+    if (!neu) {
+      try { var m = JSON.parse(sessionStorage.getItem(MERK) || 'null'); if (m && Date.now() - m.t < 600000) return Promise.resolve(m.s); } catch (e) {}
+    }
+    return server({ was: 'status' }).then(function (s) { merken(s); return s; });
+  }
+
+  function fehlerText(j) {
+    var f = j && j.fehler;
+    if (f === 'NETZ') return 'Keine Verbindung. Bitte erneut versuchen. · تعذّر الاتصال. أعد المحاولة.';
+    if (f === 'CODE') return 'Dieser Code ist nicht bekannt. · هذا الرمز غير معروف. تحقّق منه أو اسأل المحاضر.';
+    if (f === 'GESPERRT') return 'Dieser Code ist nicht mehr aktiv. · هذا الرمز لم يعد مفعَّلًا.';
+    if (f === 'VERGEBEN') return 'Dieser Code gehört zu einem anderen Konto. · هذا الرمز مرتبط بحساب آخر.';
+    if (f === 'OFFEN') return 'Ihre Bestellung wird schon geprüft. · طلبك قيد المراجعة بالفعل.';
+    if (f === 'DATEN') return 'Bitte die Referenznummer aus InstaPay prüfen (6–40 Zeichen). · تحقّق من رقم العملية في إنستاباي (من 6 إلى 40 خانة).';
+    if (f === 'LIMIT') return 'Zu viele Versuche. Bitte später erneut. · محاولات كثيرة. أعد المحاولة لاحقًا.';
+    if (f === 'KONTO') return 'Bitte melden Sie sich erneut an. · سجّل الدخول مرة أخرى.';
+    return 'Fehler. Bitte später erneut versuchen. · حدث خطأ. أعد المحاولة لاحقًا.';
+  }
+  function mbox(text, art) { var m = el('div', 'k-meldung abo-m ' + art); String(text).split(' · ').forEach(function (x, i) { var s = el('span', i ? 'ar' : null, x); if (i) s.dir = 'rtl'; m.appendChild(s); }); return m; }
+  function preisBox(s) { var p = el('p', 'abo-preis'); add(p, el('span', null, s.preis + ' EGP / ' + s.tage + ' Tage'), el('span', 'ar', s.preis + ' جنيهًا لمدة ' + s.tage + ' يومًا')); return p; }
+  function zeile(de, ar) { var p = el('p', 'abo-z'); add(p, el('span', null, de)); if (ar) add(p, el('span', 'ar', ar)); return p; }
+
+  /* ---------- Übungsseite: Kapitel nur mit Abo ---------- */
+  function paywall(box, s) {
+    var c = el('section', 'card abo-wand');
+    add(c, el('div', 'abo-schloss', '🔒'), el('h2', null, 'Weiter mit dem Abo · أكمل بالاشتراك'));
+    if (s && s.ok) {
+      c.appendChild(zeile('Kapitel 1–' + s.frei + ' jedes Niveaus sind kostenlos. Für dieses Kapitel und alle weiteren brauchen Sie ein Abo.',
+        'الفصول من 1 إلى ' + s.frei + ' في كل مستوى مجانية. لهذا الفصل وكل الفصول التالية تحتاج إلى اشتراك.'));
+      c.appendChild(preisBox(s));
+      if (s.akademie) c.appendChild(el('p', 'ar abo-hinweis', 'هذا سعر طلاب الأكاديمية.'));
+      else c.appendChild(el('p', 'ar abo-hinweis', 'طالب في الأكاديمية؟ اكتب رمزك الشخصي في «حسابي» لتحصل على سعر ' + s.preisAk + ' جنيهًا.'));
+      if (s.offen) c.appendChild(zeile('Ihre Bestellung ' + s.offen.nr + ' wird geprüft. Das Abo startet nach der Bestätigung der Zahlung.',
+        'طلبك رقم ' + s.offen.nr + ' قيد المراجعة. يبدأ الاشتراك بعد تأكيد الدفع.'));
+    } else {
+      c.appendChild(zeile('Für dieses Kapitel brauchen Sie ein Abo.', 'هذا الفصل متاح بالاشتراك.'));
+    }
+    var a = el('a', 'btn gold', s && s.offen ? 'Status ansehen · متابعة الطلب' : 'Jetzt abonnieren · اشترك الآن'); a.href = 'konto.html#abo';
+    var z = el('a', 'btn ghost', 'Zu den Übungen · إلى التمارين'); z.href = 'uebungen.html';
+    add(c, add(el('div', 'row'), a, z));
+    box.appendChild(c);
+  }
+
+  /* ---------- Mein Konto: Abo-Karte ---------- */
+  function karte(box) {
+    var c = el('section', 'card k-card abo-karte'); c.id = 'abo'; c.hidden = true;
+    box.appendChild(c);
+    function zeichnen(s, meldung, art) {
+      while (c.firstChild) c.removeChild(c.firstChild);
+      if (!s || !s.ok || !s.an) { c.hidden = true; return; }
+      c.hidden = false;
+      var f = el('div', 'k-form');
+      f.appendChild(el('h2', null, '⭐ Mein Abo · اشتراكي'));
+      if (meldung) { f.appendChild(mbox(meldung, art || 'err')); }
+      if (s.aktiv) {
+        f.appendChild(mbox('Aktiv bis ' + s.bis + ' · اشتراكك ساري حتى ' + s.bis, 'ok'));
+        if (s.rest != null && s.rest >= 0 && s.rest <= 3) f.appendChild(zeile('Ihr Abo endet bald. Verlängern Sie jetzt, damit Sie ohne Pause weiterlernen.',
+          'ينتهي اشتراكك ' + ['اليوم', 'غدًا', 'بعد يومين', 'بعد 3 أيام'][s.rest] + '. جدِّده الآن لتكمل دون انقطاع.'));
+      } else {
+        f.appendChild(zeile('Kapitel 1–' + s.frei + ' jedes Niveaus sind kostenlos. Mit dem Abo öffnen Sie alle Kapitel und Finaltests.',
+          'الفصول من 1 إلى ' + s.frei + ' في كل مستوى مجانية. بالاشتراك تُفتح لك كل الفصول والامتحانات النهائية.'));
+      }
+      f.appendChild(preisBox(s));
+      f.appendChild(el('p', 'ar abo-hinweis', s.akademie ? 'سعر طلاب الأكاديمية (رمزك الشخصي مفعَّل).' : 'السعر العادي. طلاب الأكاديمية يدفعون ' + s.preisAk + ' جنيهًا.'));
+
+      // Akademie-Code
+      if (!s.akademie) {
+        var fa = el('form', 'abo-teil'); fa.noValidate = true;
+        var la = el('label', 'kf'); add(la, add(el('span', 'kf-t'), el('b', null, 'Code von der Lehrkraft'), el('small', 'ar', 'رمزك الشخصي من المحاضر')));
+        var ia = el('input'); ia.type = 'text'; ia.placeholder = 'XXXX-XXXX'; ia.maxLength = 12; ia.autocomplete = 'off'; ia.spellcheck = false; ia.dir = 'ltr';
+        la.appendChild(ia); fa.appendChild(la);
+        var ba = el('button', 'btn ghost', 'Akademie-Preis aktivieren · تفعيل سعر الأكاديمية'); ba.type = 'submit'; fa.appendChild(ba);
+        fa.onsubmit = function (e) {
+          e.preventDefault();
+          var code = ia.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (code.length !== 8) { zeichnen(s, 'Der Code hat 8 Zeichen. · الرمز مكوَّن من 8 خانات.'); return; }
+          ba.disabled = true;
+          server({ was: 'akademie', code: code }).then(function (j) {
+            if (j && j.ok) { merken(j); zeichnen(j, 'Akademie-Preis aktiviert. · تم تفعيل سعر الأكاديمية.', 'ok'); }
+            else { ba.disabled = false; zeichnen(s, fehlerText(j)); }
+          });
+        };
+        f.appendChild(fa);
+      }
+
+      // Bestellung
+      if (s.offen) {
+        f.appendChild(mbox('Bestellung ' + s.offen.nr + ' vom ' + s.offen.am + ' wird geprüft. · طلبك رقم ' + s.offen.nr + ' بتاريخ ' + s.offen.am + ' قيد المراجعة. يبدأ الاشتراك بعد تأكيد الدفع.', 'ok'));
+      } else if (!s.aktiv || (s.rest != null && s.rest <= 3)) {
+        var fb = el('form', 'abo-teil'); fb.noValidate = true;
+        fb.appendChild(el('h3', null, (s.aktiv ? 'Verlängern' : 'Abonnieren') + ' · ' + (s.aktiv ? 'تجديد الاشتراك' : 'الاشتراك')));
+        fb.appendChild(zeile('1. Überweisen Sie ' + s.preis + ' EGP:', '١. حوِّل ' + s.preis + ' جنيهًا:'));
+        fb.appendChild(el('p', 'abo-konto', s.zahlung));
+        fb.appendChild(zeile('2. Schreiben Sie die Referenznummer aus InstaPay:', '٢. اكتب رقم العملية من إنستاباي:'));
+        var ib = el('input'); ib.type = 'text'; ib.maxLength = 40; ib.autocomplete = 'off'; ib.spellcheck = false; ib.dir = 'ltr'; ib.placeholder = 'Referenznummer';
+        var lb = el('label', 'kf'); lb.appendChild(ib); fb.appendChild(lb);
+        fb.appendChild(zeile('3. Wir prüfen die Zahlung. Danach ist Ihr Abo ' + s.tage + ' Tage aktiv.', '٣. نراجع التحويل، ثم يُفعَّل اشتراكك لمدة ' + s.tage + ' يومًا.'));
+        var bb = el('button', 'btn gold', 'Bestellung senden · إرسال الطلب'); bb.type = 'submit'; fb.appendChild(bb);
+        fb.onsubmit = function (e) {
+          e.preventDefault();
+          var ref = ib.value.replace(/\s+/g, '');
+          if (!/^[A-Za-z0-9-]{6,40}$/.test(ref)) { zeichnen(s, fehlerText({ fehler: 'DATEN' })); return; }
+          bb.disabled = true;
+          server({ was: 'bestellen', ref: ref }).then(function (j) {
+            if (j && j.ok) { merken(j); zeichnen(j, 'Danke! Ihre Bestellung ist angekommen. · شكرًا، وصل طلبك.', 'ok'); }
+            else { bb.disabled = false; zeichnen(s, fehlerText(j)); }
+          });
+        };
+        f.appendChild(fb);
+      }
+      f.appendChild(el('p', 'ar abo-hinweis', 'يعمل الاشتراك على جهازين بحدٍّ أقصى. تقدّمك محفوظ دائمًا، حتى بعد انتهاء الاشتراك.'));
+      c.appendChild(f);
+      if (location.hash === '#abo') setTimeout(function () { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    }
+    status(true).then(function (s) { zeichnen(s); });
+  }
+
+  window.HA_ABO = { token: token, status: status, paywall: paywall, karte: karte, fehlerText: fehlerText };
+})();

@@ -375,3 +375,19 @@ header.topbar.banner > .ha-sprache { top: 18px; transform: none; }
 .nav-in { max-width: 1260px; justify-content: safe center; gap: 10px; }
 .nav-gruppe .nav-btn { gap: 6px; padding: 6px 11px 6px 6px; font-size: 14.5px; }
 .nav-gruppe .nav-btn .nav-ic { width: 28px; height: 28px; }
+
+/* ---------- Abo (01.01.2027) ---------- */
+.abo-wand { text-align: center; }
+.abo-wand .row { justify-content: center; flex-wrap: wrap; }
+.abo-schloss { font-size: 46px; }
+.abo-wand h2 { color: var(--navy); margin: 4px 0 10px; }
+.abo-z { margin: 6px 0; }
+.abo-z span { display: block; }
+.abo-preis { display: inline-block; margin: 10px auto; padding: 8px 16px; border-radius: 12px; background: #fff6e6; border: 2px solid var(--gold); color: var(--navy); font-weight: 800; font-size: 18px; }
+.abo-karte .abo-preis { display: block; text-align: center; }
+.abo-hinweis { font-size: 14px; color: var(--muted); }
+.abo-teil { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.abo-teil h3 { margin: 0; color: var(--navy); font-size: 17px; }
+.abo-konto { margin: 0; padding: 10px 12px; border-radius: 10px; background: #eef3f9; color: var(--navy); font-weight: 700; direction: ltr; text-align: left; word-break: break-word; }
+.abo-preis span { display: block; }
+.abo-m span { display: block; } .abo-m span.ar { text-align: right; }

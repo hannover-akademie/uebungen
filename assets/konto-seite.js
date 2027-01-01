@@ -400,6 +400,7 @@
     var zc = add(el('section', 'card k-card k-zert'), el('h2', null, '🎓 Meine Zertifikate · شهاداتي'));
     var zi = el('div', 'k-zert-in'); zi.appendChild(el('p', 'k-laden', 'Laden … · جارٍ التحميل …')); zc.appendChild(zi);
     app.appendChild(zc);
+    if (window.HA_ABO) HA_ABO.karte(app);   // Abo-Karte (unsichtbar, solange das Abo nicht eröffnet ist)
     neuesToken(k).then(function (tok) { return server({ action: 'konto', idToken: tok }); }).then(function (s) {
       while (zi.firstChild) zi.removeChild(zi.firstChild);
       if (!s || !s.ok) { zi.appendChild(el('p', 'ar', 'تعذّر تحميل الشهادات الآن. حاول لاحقًا.')); return; }
