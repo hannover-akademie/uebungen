@@ -1679,8 +1679,16 @@
   // ---------- Start ----------
   if (!M) { uebersicht(); return; }
   if ((window.GR_DATA || {})[M]) { D = window.GR_DATA[M]; modul(); return; }
+  var src = 'grammatik/' + M + '.js?v=20261211x';
+  if (window.HA_ABO) {   // Abo: geschützte Themen verschlüsselt laden (sonst normales <script>)
+    HA_ABO.laden(src).then(function () {
+      D = (window.GR_DATA || {})[M];
+      if (D) modul(); else if (HA_ABO.gesperrt(src)) { leeren(app); HA_ABO.paywallInhalt(app); } else uebersicht();
+    });
+    return;
+  }
   var sc = document.createElement('script');
-  sc.src = 'grammatik/' + M + '.js?v=20261211x';
+  sc.src = src;
   sc.onload = function () { D = (window.GR_DATA || {})[M]; if (D) modul(); else uebersicht(); };
   sc.onerror = uebersicht;
   document.body.appendChild(sc);

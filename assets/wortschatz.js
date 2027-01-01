@@ -173,6 +173,7 @@
 
   // ---------- Daten laden ----------
   function ladeSkript(src) {
+    if (window.HA_ABO) return HA_ABO.laden(src);   // Abo: geschützte Kapitel verschlüsselt laden (sonst normales <script>)
     return new Promise(function (ok) { var s = document.createElement('script'); s.src = src; s.onload = function () { ok(true); }; s.onerror = function () { ok(false); }; document.head.appendChild(s); });
   }
   function kursInfo(id) { return (CFG.kurse || []).filter(function (k) { return k.id === id; })[0]; }
@@ -222,12 +223,13 @@
         var sec = add(el('section', 'card'), el('h2', null, K.name)); sektionen[id] = sec;
         var grid = el('div', 'ws-kap-grid');
         K.kapitel.forEach(function (c) {
-          var D = window.WS_DATA && window.WS_DATA[id + '-' + c.nr], a = el(D ? 'a' : 'div', 'ws-kap' + (D ? '' : ' soon'));
+          var D = window.WS_DATA && window.WS_DATA[id + '-' + c.nr], zu = !D && window.HA_ABO && HA_ABO.gesperrt('wortschatz/' + id + '/k' + c.nr + '.js');
+          var a = el(D || zu ? 'a' : 'div', 'ws-kap' + (D ? '' : zu ? ' zu' : ' soon'));
           var p = D ? kapInfo(D).prozent : 0, ring = el('div', 'ws-ring'); ring.style.setProperty('--p', p);
           ring.appendChild(el('span', null, D ? p + '%' : c.nr));
           var t = el('div', 't', 'Kapitel ' + c.nr + ': ' + c.titel);
-          t.appendChild(el('small', null, D ? D.w.length + ' Wörter und Wendungen · ' + D.w.length + ' كلمة وعبارة' : 'bald · قريبًا'));
-          add(a, ring, t); if (D) a.href = 'wortschatz.html?kurs=' + id + '&k=' + c.nr;
+          t.appendChild(el('small', null, D ? D.w.length + ' Wörter und Wendungen · ' + D.w.length + ' كلمة وعبارة' : zu ? '🔒 mit Abo · بالاشتراك' : 'bald · قريبًا'));
+          add(a, ring, t); if (D) a.href = 'wortschatz.html?kurs=' + id + '&k=' + c.nr; else if (zu) a.href = 'konto.html#abo';
           grid.appendChild(a);
         });
         sec.appendChild(grid); app.appendChild(sec);
@@ -1862,6 +1864,7 @@
     if (window.HA_TON) HA_TON.laden('ws-' + KURS);   // Liste der natürlichen Aufnahmen dieser Stufe
     ladeSkript('wortschatz/' + KURS + '/k' + KAP + '.js').then(function () {
       var D = window.WS_DATA && window.WS_DATA[KURS + '-' + KAP];
+      if (!D && window.HA_ABO && HA_ABO.gesperrt('wortschatz/' + KURS + '/k' + KAP + '.js')) { leeren(app); HA_ABO.paywallInhalt(app); return; }
       if (!D) { leeren(app); app.appendChild(add(el('section', 'card'), el('h2', null, 'Dieses Kapitel kommt bald.'), arEl('p', null, 'هذا الدرس سيتوفر قريبًا.'))); return; }
       var SC = CFG.schreiben || {};
       if ((SC[KURS] || []).indexOf(+KAP) >= 0) ladeSkript('wortschatz/' + KURS + '/s' + KAP + '.js').then(function () { D.satz = window.WS_SATZ && window.WS_SATZ[KURS + '-' + KAP]; kapitelSeite(D); });

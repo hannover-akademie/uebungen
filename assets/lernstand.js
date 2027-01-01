@@ -33,6 +33,7 @@
   function mischen(a, r) { a = a.slice(); r = r || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var skripte = {};
   function laden(src) {
+    if (!skripte[src] && window.HA_ABO) skripte[src] = HA_ABO.laden(src);   // Abo: geschützte Dateien verschlüsselt laden
     if (!skripte[src]) skripte[src] = new Promise(function (ok) { var s = document.createElement('script'); s.src = src; s.onload = function () { ok(true); }; s.onerror = function () { ok(false); }; document.body.appendChild(s); });
     return skripte[src];
   }

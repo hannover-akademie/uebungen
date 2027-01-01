@@ -156,5 +156,72 @@
     status(true).then(function (s) { zeichnen(s); });
   }
 
-  window.HA_ABO = { token: token, status: status, paywall: paywall, karte: karte, fehlerText: fehlerText };
+  /* ---------- Phase 2: geschützte Inhalte (assets/abo-liste.js, tools/abo-build.ps1) ----------
+     laden(src) → Promise<true|false>. Nicht geschützt oder Schutz aus → normales <script>.
+     Geschützt → Schlüssel vom Server (alle Anfragen eines Augenblicks in EINER Anfrage), dann X.abo entschlüsseln. */
+  var L = window.HA_ABO_LISTE || { schutz: false, dateien: [] };
+  var KMERK = 'ha_abo_k', warte = [], timer = null, sperre = '';
+  function geschuetzt(src) { var p = String(src).split('?')[0]; return L.dateien.indexOf(p) >= 0 ? p : ''; }
+  function skript(src) { return new Promise(function (ok) { var s = document.createElement('script'); s.src = src; s.onload = function () { ok(true); }; s.onerror = function () { ok(false); }; document.head.appendChild(s); }); }
+  function geraet() {
+    try {
+      var g = localStorage.getItem('ha_geraet');
+      if (!g || !/^[a-z0-9]{8}$/.test(g)) { g = Math.random().toString(36).slice(2, 10); while (g.length < 8) g += '0'; localStorage.setItem('ha_geraet', g); }
+      return g;
+    } catch (e) { return 'unbekannt'; }
+  }
+  function kLesen() { try { var m = JSON.parse(sessionStorage.getItem(KMERK) || 'null'); if (m && m.v === L.v) return m.k; } catch (e) {} return {}; }
+  function kSchreiben(k) { try { sessionStorage.setItem(KMERK, JSON.stringify({ v: L.v, k: k })); } catch (e) {} }
+  function schluessel(pfade) {
+    return new Promise(function (ok) { warte.push({ p: pfade, ok: ok }); if (!timer) timer = setTimeout(abholen, 0); });
+  }
+  function abholen() {
+    timer = null;
+    var jobs = warte; warte = [];
+    var km = kLesen(), fehlt = [];
+    jobs.forEach(function (j) { j.p.forEach(function (p) { if (!km[p] && fehlt.indexOf(p) < 0) fehlt.push(p); }); });
+    var anfrage = fehlt.length ? server({ was: 'schluessel', dateien: fehlt, geraet: geraet() }) : Promise.resolve({ ok: true, schluessel: {} });
+    anfrage.then(function (j) {
+      if (j && j.ok) { var s = j.schluessel || {}; Object.keys(s).forEach(function (p) { km[p] = s[p]; }); kSchreiben(km); sperre = j.gesperrt || ''; }
+      else sperre = (j && j.fehler) || 'NETZ';
+      jobs.forEach(function (x) { x.ok(km); });
+    });
+  }
+  function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function entschluesseln(p, b64key) {
+    return fetch(p.replace(/\.js$/, '.abo') + '?v=' + L.v).then(function (r) { if (!r.ok) throw new Error('netz'); return r.arrayBuffer(); }).then(function (ab) {
+      return crypto.subtle.importKey('raw', bytes(b64key), { name: 'AES-CBC' }, false, ['decrypt']).then(function (k) {
+        return crypto.subtle.decrypt({ name: 'AES-CBC', iv: new Uint8Array(ab, 0, 16) }, k, new Uint8Array(ab, 16));
+      });
+    }).then(function (buf) {
+      JSON.parse(new TextDecoder().decode(buf)).forEach(function (x) {
+        if (x.z === 'HA_PRUEFUNG.modelle') { var P = window.HA_PRUEFUNG = window.HA_PRUEFUNG || {}; (P.modelle = P.modelle || {})[x.k] = x.w; }
+        else { window[x.z] = window[x.z] || {}; window[x.z][x.k] = x.w; }
+      });
+      return true;
+    }).catch(function () { return false; });
+  }
+  function laden(src) {
+    var p = geschuetzt(src);
+    if (!p || !L.schutz) return skript(src);
+    return schluessel([p]).then(function (km) { return km[p] ? entschluesseln(p, km[p]) : false; });
+  }
+  // true = Datei ist geschützt und gerade nicht freigeschaltet (Abo fehlt / Gerät / Netz)
+  function gesperrt(src) { return !!(L.schutz && geschuetzt(src)); }
+
+  /* Karte für Trainer und Prüfungen */
+  function paywallInhalt(box) {
+    var c = el('section', 'card abo-wand');
+    add(c, el('div', 'abo-schloss', '🔒'), el('h2', null, 'Teil des Abos · متاح بالاشتراك'));
+    if (sperre === 'GERAETE') c.appendChild(zeile('Ihr Abo ist schon auf 2 Geräten aktiv.', 'اشتراكك مفعَّل بالفعل على جهازين، وهذا هو الحد الأقصى. تواصل مع الأكاديمية لتغيير جهاز.'));
+    else if (sperre === 'NETZ' || sperre === 'LIMIT' || sperre === 'SERVER') c.appendChild(zeile('Keine Verbindung zum Server. Bitte später erneut versuchen.', 'تعذّر الاتصال بالخادم. أعد المحاولة لاحقًا.'));
+    c.appendChild(zeile('Kostenlos sind: Kapitel 1–' + (L.frei || 3) + ' jedes Niveaus, die ersten ' + (L.frei || 3) + ' Grammatikthemen jedes Niveaus und Modellsatz 1 jeder Prüfung. Alles andere öffnen Sie mit dem Abo.',
+      'المجاني: الفصول من 1 إلى ' + (L.frei || 3) + ' في كل مستوى، وأول ' + (L.frei || 3) + ' موضوعات قواعد في كل مستوى، والنموذج الأول من كل امتحان. وكل ما عدا ذلك يُفتح بالاشتراك.'));
+    var a = el('a', 'btn gold', 'Jetzt abonnieren · اشترك الآن'); a.href = 'konto.html#abo';
+    add(c, add(el('div', 'row'), a));
+    box.appendChild(c);
+    return c;
+  }
+
+  window.HA_ABO = { token: token, status: status, paywall: paywall, paywallInhalt: paywallInhalt, karte: karte, fehlerText: fehlerText, laden: laden, gesperrt: gesperrt, geschuetzt: function (s) { return !!geschuetzt(s); } };
 })();

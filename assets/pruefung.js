@@ -184,6 +184,7 @@
     });
     vk.appendChild(vr);
     app.appendChild(vk);
+    if (window.HA_ABO_FEHLT && window.HA_ABO) HA_ABO.paywallInhalt(app);   // Abo: weitere Modellsätze gesperrt
     app.appendChild(ar('h2', 'pr-zwischen', '📚 التدريب جزءًا جزءًا (مع الشرح والحل)'));
 
     MODULE.forEach(function (M) {
