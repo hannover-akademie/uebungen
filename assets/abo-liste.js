@@ -1,5 +1,5 @@
 /* erzeugt von tools\abo-build.ps1 – nicht von Hand ändern */
-window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701012345', dateien: [
+window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701020022', dateien: [
   'wortschatz/a1/k10.js',
   'wortschatz/a1/k11.js',
   'wortschatz/a1/k12.js',
@@ -59,6 +59,8 @@ window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701012345', dateien: [
   'grammatik/artikel-interrogativ.js',
   'grammatik/artikel.js',
   'grammatik/b2-angaben.js',
+  'grammatik/b2-feste-praep-akk.js',
+  'grammatik/b2-feste-praep-dat.js',
   'grammatik/b2-hoeflichkeit.js',
   'grammatik/b2-irreale-vergleiche.js',
   'grammatik/b2-irreale-wuensche.js',
@@ -71,8 +73,11 @@ window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701012345', dateien: [
   'grammatik/b2-passiv-alternativen.js',
   'grammatik/b2-passiv-modalverben.js',
   'grammatik/b2-passiv-zeiten.js',
+  'grammatik/b2-praep-ergaenzungen.js',
+  'grammatik/b2-praep-positionen.js',
   'grammatik/b2-temporale-praep-2.js',
   'grammatik/b2-temporale-praep.js',
+  'grammatik/b2-verben-kasus.js',
   'grammatik/b2-verbnah.js',
   'grammatik/b2-wechselpraep.js',
   'grammatik/dativ.js',
