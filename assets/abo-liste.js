@@ -1,5 +1,5 @@
 /* erzeugt von tools\abo-build.ps1 – nicht von Hand ändern */
-window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701021125', dateien: [
+window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701021133', dateien: [
   'wortschatz/a1/k10.js',
   'wortschatz/a1/k11.js',
   'wortschatz/a1/k12.js',
@@ -122,11 +122,15 @@ window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701021125', dateien: [
   'grammatik/b2-wechselpraep.js',
   'grammatik/b2-woerter-da.js',
   'grammatik/c1-artikelwoerter-adjektiv.js',
+  'grammatik/c1-bedeutung-in-an-auf.js',
+  'grammatik/c1-bedeutung-um-bei.js',
   'grammatik/c1-modal-vermutung-verg.js',
+  'grammatik/c1-nominalisierung.js',
   'grammatik/c1-passiv-moeglich.js',
   'grammatik/c1-passiv-ohne-subjekt.js',
   'grammatik/c1-praep-redewiedergabe.js',
   'grammatik/c1-redewiedergabe.js',
+  'grammatik/c1-sprechende-praep.js',
   'grammatik/c1-trennbar-2.js',
   'grammatik/c1-verben-genitiv.js',
   'grammatik/c1-zeiten-ueberblick.js',
