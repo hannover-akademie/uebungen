@@ -51,6 +51,7 @@
     if (f === 'CODE') return 'Dieser Code ist nicht bekannt. · هذا الرمز غير معروف. تحقّق منه أو اسأل المحاضر.';
     if (f === 'GESPERRT') return 'Dieser Code ist nicht mehr aktiv. · هذا الرمز لم يعد مفعَّلًا.';
     if (f === 'VERGEBEN') return 'Dieser Code gehört zu einem anderen Konto. · هذا الرمز مرتبط بحساب آخر.';
+    if (f === 'AUS') return 'Der Verkauf ist noch nicht eröffnet. · البيع لم يبدأ بعد.';
     if (f === 'OFFEN') return 'Ihre Bestellung wird schon geprüft. · طلبك قيد المراجعة بالفعل.';
     if (f === 'DATEN') return 'Bitte die Referenznummer aus InstaPay prüfen (6–40 Zeichen). · تحقّق من رقم العملية في إنستاباي (من 6 إلى 40 خانة).';
     if (f === 'LIMIT') return 'Zu viele Versuche. Bitte später erneut. · محاولات كثيرة. أعد المحاولة لاحقًا.';
@@ -201,16 +202,82 @@
       return true;
     }).catch(function () { return false; });
   }
+  // Schutz an für diese Datei? (schutz = alles; schutzPruefung = nur die Modellsätze der Prüfungen, Prüfungskauf)
+  function schutzFuer(p) { return !!p && (L.schutz || (L.schutzPruefung && /^pruefung\//.test(p))); }
   function laden(src) {
     var p = geschuetzt(src);
-    if (!p || !L.schutz) return skript(src);
+    if (!schutzFuer(p)) return skript(src);
     return schluessel([p]).then(function (km) { return km[p] ? entschluesseln(p, km[p]) : false; });
   }
   // true = Datei ist geschützt und gerade nicht freigeschaltet (Abo fehlt / Gerät / Netz)
-  function gesperrt(src) { return !!(L.schutz && geschuetzt(src)); }
+  function gesperrt(src) { return schutzFuer(geschuetzt(src)); }
+
+  /* ---------- Prüfungskauf (02.01.2027): jede Prüfung einzeln, Modellsatz 1 frei ----------
+     window.HA_ABO_PRUEFUNG = Kennung der Prüfung (assets/abo-start.js), z. B. 'dtz-b1' */
+  function betragText(s) { return s.waehrung === 'EUR' ? [s.betrag + ' €', s.betrag + ' يورو'] : [s.betrag + ' EGP', s.betrag + ' جنيه']; }
+  function prKarte(box, p) {
+    var c = el('section', 'card abo-wand abo-pr');
+    box.appendChild(c);
+    function zeichnen(s, meldung, art) {
+      while (c.firstChild) c.removeChild(c.firstChild);
+      add(c, el('div', 'abo-schloss', '🔒'), el('h2', null, 'Alle Modellsätze öffnen · افتح كل نماذج الامتحان'));
+      if (meldung) c.appendChild(mbox(meldung, art || 'err'));
+      if (!konto()) {
+        c.appendChild(zeile('Modellsatz 1 ist kostenlos. Für alle weiteren Modellsätze melden Sie sich an und kaufen diese Prüfung.',
+          'النموذج الأول مجاني. لفتح باقي النماذج سجّل الدخول، ثم اشترِ هذا الامتحان.'));
+        var a = el('a', 'btn gold', 'Anmelden · تسجيل الدخول'); a.href = 'konto.html';
+        add(c, add(el('div', 'row'), a));
+        return;
+      }
+      if (!s || !s.ok) { if (!meldung) c.appendChild(mbox(fehlerText(s), 'err')); return; }
+      var bt = betragText(s);
+      if (s.aktiv) {
+        if (sperre === 'GERAETE') c.appendChild(zeile('Ihr Kauf ist schon auf ' + s.geraete + ' Geräten aktiv.', 'الشراء مفعَّل بالفعل على الحد الأقصى من الأجهزة (' + s.geraete + '). تواصل مع الأكاديمية لتغيير جهاز.'));
+        else {
+          c.appendChild(mbox('Gekauft – gültig bis ' + s.bis + '. Bitte laden Sie die Seite neu. · تم الشراء، وهو ساري حتى ' + s.bis + '. أعد تحميل الصفحة.', 'ok'));
+          var nb = el('button', 'btn gold', 'Seite neu laden · إعادة تحميل الصفحة'); nb.type = 'button'; nb.onclick = function () { try { sessionStorage.removeItem(KMERK); } catch (e) {} location.reload(); };
+          add(c, add(el('div', 'row'), nb));
+        }
+        return;
+      }
+      c.appendChild(zeile('Modellsatz 1 ist kostenlos. Mit dem Kauf öffnen Sie alle Modellsätze von „' + s.name + '“ für ' + s.tage + ' Tage.',
+        'النموذج الأول مجاني. بالشراء تُفتح لك كل نماذج «' + s.name + '» لمدة ' + s.tage + ' يومًا.'));
+      var pb = el('p', 'abo-preis'); add(pb, el('span', null, bt[0] + ' · ' + s.name), el('span', 'ar', bt[1] + ' للامتحان كاملًا'));
+      c.appendChild(pb);
+      if (s.offen) {
+        c.appendChild(mbox('Bestellung ' + s.offen.nr + ' vom ' + s.offen.am + ' wird geprüft. · طلبك رقم ' + s.offen.nr + ' بتاريخ ' + s.offen.am + ' قيد المراجعة. تُفتح النماذج بعد تأكيد الدفع.', 'ok'));
+        return;
+      }
+      var f = el('form', 'abo-teil'); f.noValidate = true;
+      f.appendChild(el('h3', null, 'Prüfung kaufen · شراء الامتحان'));
+      f.appendChild(zeile('1. Überweisen Sie ' + bt[0] + ':', '١. حوِّل ' + bt[1] + ':'));
+      f.appendChild(el('p', 'abo-konto', s.zahlung));
+      f.appendChild(zeile('2. Schreiben Sie die Referenznummer der Zahlung:', '٢. اكتب رقم العملية (من إنستاباي أو من إيصال التحويل البنكي):'));
+      var ib = el('input', 'abo-ref'); ib.type = 'text'; ib.maxLength = 40; ib.autocomplete = 'off'; ib.spellcheck = false; ib.dir = 'ltr'; ib.placeholder = 'Referenznummer';
+      f.appendChild(ib);
+      f.appendChild(zeile('3. Wir prüfen die Zahlung. Danach sind alle Modellsätze ' + s.tage + ' Tage offen.', '٣. نراجع التحويل، ثم تُفتح لك كل النماذج لمدة ' + s.tage + ' يومًا.'));
+      var bb = el('button', 'btn gold', 'Bestellung senden · إرسال الطلب'); bb.type = 'submit'; f.appendChild(bb);
+      f.onsubmit = function (e) {
+        e.preventDefault();
+        var ref = ib.value.replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9-]{6,40}$/.test(ref)) { zeichnen(s, 'Bitte die Referenznummer prüfen (6–40 Zeichen). · تحقّق من رقم العملية (من 6 إلى 40 خانة).'); return; }
+        bb.disabled = true;
+        server({ was: 'pkaufen', p: p, ref: ref }).then(function (j) {
+          if (j && j.ok) zeichnen(j, 'Danke! Ihre Bestellung ist angekommen. · شكرًا، وصل طلبك.', 'ok');
+          else { bb.disabled = false; zeichnen(s, fehlerText(j)); }
+        });
+      };
+      c.appendChild(f);
+      c.appendChild(el('p', 'ar abo-hinweis', 'يعمل الشراء على جهازين بحدٍّ أقصى. كل امتحان يُشترى وحده.'));
+    }
+    if (!konto()) zeichnen(null);
+    else { c.appendChild(el('p', 'abo-hinweis', '…')); server({ was: 'pstatus', p: p }).then(function (s) { zeichnen(s); }); }
+    return c;
+  }
 
   /* Karte für Trainer und Prüfungen */
   function paywallInhalt(box) {
+    if (window.HA_ABO_PRUEFUNG && L.schutzPruefung) return prKarte(box, window.HA_ABO_PRUEFUNG);
     var c = el('section', 'card abo-wand');
     add(c, el('div', 'abo-schloss', '🔒'), el('h2', null, 'Teil des Abos · متاح بالاشتراك'));
     if (sperre === 'GERAETE') c.appendChild(zeile('Ihr Abo ist schon auf 2 Geräten aktiv.', 'اشتراكك مفعَّل بالفعل على جهازين، وهذا هو الحد الأقصى. تواصل مع الأكاديمية لتغيير جهاز.'));

@@ -6,6 +6,9 @@
   var me = document.currentScript;
   function liste(a) { return String(me.getAttribute(a) || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x; }); }
   var dateien = liste('data-dateien'), danach = liste('data-danach');
+  // Prüfungskauf: Kennung der Prüfung aus dem ersten Modellsatz (pruefung/dtz-b1-modell2.js → dtz-b1)
+  var m = dateien.length && /^pruefung\/([a-z0-9-]+?)-modell\d+\.js/.exec(dateien[0]);
+  if (m) window.HA_ABO_PRUEFUNG = m[1];
   function weiter(i) {
     if (i >= danach.length) return;
     var s = document.createElement('script'); s.src = danach[i];

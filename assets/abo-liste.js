@@ -1,5 +1,5 @@
 /* erzeugt von tools\abo-build.ps1 – nicht von Hand ändern */
-window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701021144', dateien: [
+window.HA_ABO_LISTE = { schutz: false, schutzPruefung: false, frei: 3, v: '202701021300', dateien: [
   'wortschatz/a1/k10.js',
   'wortschatz/a1/k11.js',
   'wortschatz/a1/k12.js',

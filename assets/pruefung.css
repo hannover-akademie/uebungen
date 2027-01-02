@@ -402,3 +402,10 @@ a.pe-pruef:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(37,9
 .pr-bild-karte.an { border-color: #e0a100; box-shadow: 0 0 0 3px #ffe08a; }
 .pr-bild-credits { font-size: 11px; color: #888; margin: 4px 0 0; }
 @media (max-width: 620px) { .pr-rand-feld { width: 104px; } .pr-ein-rand { width: 58px; } .pr-rand-text { font-size: 14px; } }
+/* Prüfungskauf (02.01.2027) */
+.abo-pr .abo-teil { text-align: start; max-width: 520px; margin: 12px auto 0; }
+.abo-pr .abo-ref { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; }
+.abo-pr .abo-ref:focus { outline: none; border-color: var(--navy-2); }
+.abo-pr .k-meldung { padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; margin: 8px 0; }
+.abo-pr .k-meldung.err { background: var(--bad-bg); color: var(--bad); }
+.abo-pr .k-meldung.ok { background: var(--ok-bg); color: var(--ok); }
