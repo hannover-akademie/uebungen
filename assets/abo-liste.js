@@ -1,5 +1,5 @@
 /* erzeugt von tools\abo-build.ps1 – nicht von Hand ändern */
-window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701020924', dateien: [
+window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701020932', dateien: [
   'wortschatz/a1/k10.js',
   'wortschatz/a1/k11.js',
   'wortschatz/a1/k12.js',
@@ -64,9 +64,11 @@ window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701020924', dateien: [
   'grammatik/b2-dass-infinitiv.js',
   'grammatik/b2-doppelkonnektoren.js',
   'grammatik/b2-drei-deklinationen.js',
+  'grammatik/b2-es.js',
   'grammatik/b2-feste-praep-akk.js',
   'grammatik/b2-feste-praep-dat.js',
   'grammatik/b2-final-modal.js',
+  'grammatik/b2-funktionsverbgefuege-1.js',
   'grammatik/b2-futur.js',
   'grammatik/b2-genitiv.js',
   'grammatik/b2-genusregeln.js',
@@ -81,6 +83,7 @@ window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701020924', dateien: [
   'grammatik/b2-irreale-wuensche.js',
   'grammatik/b2-kausal-konzessiv.js',
   'grammatik/b2-kausale-praep.js',
+  'grammatik/b2-kommaregeln.js',
   'grammatik/b2-komparation.js',
   'grammatik/b2-konditional-adversativ.js',
   'grammatik/b2-konj2-gegenwart.js',
@@ -91,6 +94,7 @@ window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701020924', dateien: [
   'grammatik/b2-lokale-praep.js',
   'grammatik/b2-modal-vermutung.js',
   'grammatik/b2-modale-ns.js',
+  'grammatik/b2-modalpartikeln.js',
   'grammatik/b2-modalverben.js',
   'grammatik/b2-n-deklination.js',
   'grammatik/b2-negation.js',
@@ -116,6 +120,7 @@ window.HA_ABO_LISTE = { schutz: false, frei: 3, v: '202701020924', dateien: [
   'grammatik/b2-vergangenheit-bildung.js',
   'grammatik/b2-vergangenheit-gebrauch.js',
   'grammatik/b2-wechselpraep.js',
+  'grammatik/b2-woerter-da.js',
   'grammatik/dativ.js',
   'grammatik/doppelkonnektoren.js',
   'grammatik/finalsaetze.js',
